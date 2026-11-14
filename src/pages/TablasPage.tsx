@@ -96,7 +96,7 @@ export default function TablasPage() {
       </div>
 
       {/* Saltar entre categorías */}
-      <nav aria-label={t('Categorías')} className="sticky top-[4.5rem] z-30 -mx-4 overflow-x-auto border-b border-linea bg-arena px-4 py-3">
+      <nav aria-label={t('Categorías')} className="md:sticky md:top-[7.5rem] z-30 -mx-4 overflow-x-auto border-b border-linea bg-arena px-4 py-3">
         <ul className="flex gap-2 whitespace-nowrap">
           {porCategoria.map((cat) => (
             <li key={cat.id}>

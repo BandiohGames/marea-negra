@@ -4,7 +4,7 @@ import { NEGOCIO, TABLAS } from '../data';
 import { calcularArriendo } from '../lib/precios';
 import { actualizarItem, quitarDelCarrito, quitarVarios, useCarrito, type ItemCarrito } from '../lib/carrito';
 import { buscarReserva, fechaFinDe, guardarReserva, hoyISO } from '../lib/reservas';
-import { AlertaError, btnPrimario, btnSecundario, campo, Etiqueta, Migaja, Titulo } from '../components/ui';
+import { AlertaError, btnPrimario, btnSecundario, campo, Migaja, Titulo } from '../components/ui';
 import { useIdioma } from '../i18n/idioma';
 
 const TALLAS = ['XS', 'S', 'M', 'L', 'XL'];
@@ -137,8 +137,7 @@ export default function CarritoPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 md:py-16">
       <Migaja items={[{ to: '/', label: 'Inicio' }, { label: 'Carrito' }]} />
-      <Etiqueta>{t('Carrito')}</Etiqueta>
-      <Titulo as="h1" className="mt-3">{t('Tu carrito')}</Titulo>
+      <Titulo as="h1" className="mt-8">{t('Tu carrito')}</Titulo>
 
       <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_340px]">
         <div>
