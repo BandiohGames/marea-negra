@@ -1,6 +1,6 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { CalendarDays, ClipboardList, LayoutDashboard, LogOut, Waves } from 'lucide-react';
+import { CalendarDays, ClipboardList, LayoutDashboard, LogOut, QrCode, Waves } from 'lucide-react';
 import { datosPanel } from '../lib/simulacion';
 import { useIdioma } from '../i18n/idioma';
 import { fijarLocalePanel } from './admin/comun';
@@ -11,6 +11,7 @@ import Resumen from './admin/Resumen';
 import Agenda from './admin/Agenda';
 import Arriendos from './admin/Arriendos';
 import Reservas from './admin/Reservas';
+import Etiquetas from './admin/Etiquetas';
 
 // Panel del dueño. DEMOSTRACIÓN: el "login" vive solo en el navegador (sessionStorage) y no protege
 // nada de verdad; con backend, la sesión la valida el servidor y los datos salen de la base.
@@ -72,6 +73,7 @@ const VISTAS = [
   { id: 'agenda', nombre: 'Agenda de clases', icono: CalendarDays },
   { id: 'arriendos', nombre: 'Arriendos', icono: Waves },
   { id: 'reservas', nombre: 'Reservas', icono: ClipboardList },
+  { id: 'etiquetas', nombre: 'Etiquetas', icono: QrCode },
 ] as const;
 type Vista = (typeof VISTAS)[number]['id'];
 
@@ -140,6 +142,7 @@ export default function AdminPage() {
         {vista === 'agenda' && <Agenda hoy={datos.hoy} reservas={datos.reservas} />}
         {vista === 'arriendos' && <Arriendos hoy={datos.hoy} reservas={datos.reservas} unidades={datos.unidades} />}
         {vista === 'reservas' && <Reservas reservas={datos.reservas} onCambio={() => setVersion((n) => n + 1)} />}
+        {vista === 'etiquetas' && <Etiquetas unidades={datos.unidades} />}
       </main>
     </div>
   );

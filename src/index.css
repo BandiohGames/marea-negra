@@ -14,6 +14,9 @@
 html {
   -webkit-text-size-adjust: 100%;
   scroll-behavior: smooth;
+  /* Reserva siempre el espacio de la barra de desplazamiento: al pasar de una página larga a una
+     corta (pestañas del mostrador y del panel) el contenido centrado no salta de lado */
+  scrollbar-gutter: stable;
 }
 
 body {
@@ -267,6 +270,28 @@ select {
   footer,
   .no-imprimir {
     display: none !important;
+  }
+  /* Hoja de etiquetas QR: A4, 3 por fila, ninguna partida entre páginas */
+  @page {
+    size: A4;
+    margin: 10mm;
+  }
+  body:has(.hoja-etiquetas) {
+    background: #fff !important;
+  }
+  body:has(.hoja-etiquetas) main {
+    padding: 0 !important;
+    max-width: none !important;
+  }
+  .hoja-etiquetas {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 4mm !important;
+  }
+  .etiqueta {
+    break-inside: avoid;
+    border-color: #999 !important;
+    min-width: 0;
   }
 }
 

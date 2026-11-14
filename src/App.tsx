@@ -12,6 +12,7 @@ import FaqPage from './pages/FaqPage';
 import ContactoPage from './pages/ContactoPage';
 import { PrivacidadPage, TerminosPage } from './pages/LegalPages';
 import AdminPage from './pages/AdminPage';
+import MostradorPage from './pages/MostradorPage';
 import NotFoundPage from './pages/NotFoundPage';
 import CarritoPage from './pages/CarritoPage';
 import CreditosPage from './pages/CreditosPage';
@@ -24,6 +25,7 @@ export default function App() {
     <Routes>
       {/* El panel del dueño tiene su propia barra: va fuera del diseño público */}
       <Route path="admin" element={<AdminPage />} />
+      <Route path="mostrador" element={<MostradorPage />} />
       <Route element={<Layout />}>
         <Route index element={<HomePage />} />
         <Route path="tablas" element={<TablasPage />} />

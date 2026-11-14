@@ -119,8 +119,8 @@ export function ProveedorIdioma({ children }: { children: ReactNode }) {
     const precioCompacto = (montoBrl: number) => {
       const v = Math.round(montoBrl * TASA_DESDE_BRL[moneda]);
       if (Math.abs(v) < 10000) return precio(montoBrl);
-      // En Chile se escribe "14,7 mil", no "14,7 k"
-      const n = moneda === 'CLP' ? compacto.format(v).replace(/\s?k$/i, ' mil') : compacto.format(v);
+      // En Chile se escribe "14,7 mil" y "14,1 mill." (no "k" ni "M": la M se confunde con mil)
+      const n = moneda === 'CLP' ? compacto.format(v).replace(/\s?k$/i, ' mil').replace(/\s?M$/, ' mill.') : compacto.format(v);
       if (moneda === 'BRL') return `R$ ${n}`;
       if (moneda === 'USD') return `US$ ${n}`;
       return idioma === 'es' ? `$${n}` : `$${n} CLP`;

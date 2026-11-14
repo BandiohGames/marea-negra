@@ -490,7 +490,8 @@ function PieDePagina() {
       <div className="border-t border-arena/15">
         <p className="mx-auto max-w-6xl px-4 py-5 text-[0.8125rem] text-arena/70">
           © {new Date().getFullYear()} {NEGOCIO.nombre}. {t('Demostración: precios, datos y opiniones son ilustrativos.')}{' '}
-          <Link to="/admin" className="underline underline-offset-2 hover:text-arena">{t('Panel del dueño')}</Link>
+          <Link to="/admin" className="underline underline-offset-2 hover:text-arena">{t('Panel del dueño')}</Link>{' · '}
+          <Link to="/mostrador" className="underline underline-offset-2 hover:text-arena">{t('Mostrador')}</Link>
         </p>
       </div>
     </footer>

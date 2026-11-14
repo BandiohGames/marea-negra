@@ -99,6 +99,8 @@ function esFinde(iso: string) {
 // ---------- Generación ----------
 function estadoSegunFecha(az: ReturnType<typeof crearAzar>, inicio: string, fin: string, hoy: string): Estado {
   if (fin < hoy) return az.r() < 0.05 ? 'CANCELADA' : 'COMPLETADA';
+  // De las que empiezan hoy, algunas todavía no pasan a retirar
+  if (inicio === hoy && az.r() < 0.45) return 'CONFIRMADA';
   if (inicio <= hoy) return 'ACTIVA';
   return az.r() < 0.25 ? 'PENDIENTE' : 'CONFIRMADA';
 }
