@@ -1,0 +1,38 @@
+import { Route, Routes } from 'react-router-dom';
+import Layout from './components/Layout';
+import HomePage from './pages/HomePage';
+import TablasPage from './pages/TablasPage';
+import TablaDetallePage from './pages/TablaDetallePage';
+import EscuelaPage from './pages/EscuelaPage';
+import ReservarPage from './pages/ReservarPage';
+import ConfirmacionPage from './pages/ConfirmacionPage';
+import ConsultarPage from './pages/ConsultarPage';
+import NosotrosPage from './pages/NosotrosPage';
+import FaqPage from './pages/FaqPage';
+import ContactoPage from './pages/ContactoPage';
+import { PrivacidadPage, TerminosPage } from './pages/LegalPages';
+import AdminPage from './pages/AdminPage';
+import NotFoundPage from './pages/NotFoundPage';
+
+export default function App() {
+  return (
+    <Routes>
+      <Route element={<Layout />}>
+        <Route index element={<HomePage />} />
+        <Route path="tablas" element={<TablasPage />} />
+        <Route path="tablas/:slug" element={<TablaDetallePage />} />
+        <Route path="escuela" element={<EscuelaPage />} />
+        <Route path="reservar" element={<ReservarPage />} />
+        <Route path="reserva-confirmada/:codigo" element={<ConfirmacionPage />} />
+        <Route path="consultar" element={<ConsultarPage />} />
+        <Route path="nosotros" element={<NosotrosPage />} />
+        <Route path="preguntas-frecuentes" element={<FaqPage />} />
+        <Route path="contacto" element={<ContactoPage />} />
+        <Route path="privacidad" element={<PrivacidadPage />} />
+        <Route path="terminos" element={<TerminosPage />} />
+        <Route path="admin" element={<AdminPage />} />
+        <Route path="*" element={<NotFoundPage />} />
+      </Route>
+    </Routes>
+  );
+}
