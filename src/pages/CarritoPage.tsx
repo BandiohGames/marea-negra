@@ -149,20 +149,20 @@ function ArticuloCarrito({ it, problema }: { it: ItemCarrito; problema: Problema
           <span className={etiquetaCampo}>{t('Equipamiento')}</span>
           <label className="flex min-h-11 cursor-pointer items-center gap-3 text-[0.9375rem]">
             <input type="checkbox" className="h-5 w-5 accent-tinta" checked={it.traje} onChange={(e) => actualizarItem(it.id, { traje: e.target.checked })} />
-            {t('Traje 4/3 mm')}
+            {t('Lycra UV')}
           </label>
           {it.traje && (
             <div className="pb-2">
-              <label htmlFor={`${p}-talla`} className="sr-only">{t('Talla del traje')}</label>
+              <label htmlFor={`${p}-talla`} className="sr-only">{t('Talla de la lycra')}</label>
               <select id={`${p}-talla`} className={`${campo} mt-0 ${!it.talla ? 'border-aviso' : ''}`} value={it.talla} onChange={(e) => actualizarItem(it.id, { talla: e.target.value })}>
-                <option value="">{t('Talla del traje')}…</option>
+                <option value="">{t('Talla de la lycra')}…</option>
                 {TALLAS.map((tl) => <option key={tl}>{tl}</option>)}
               </select>
             </div>
           )}
           <label className="flex min-h-11 cursor-pointer items-center gap-3 text-[0.9375rem]">
             <input type="checkbox" className="h-5 w-5 accent-tinta" checked={it.botines} onChange={(e) => actualizarItem(it.id, { botines: e.target.checked })} />
-            {t('Botines de agua fría')}
+            {t('Escarpines para roca')}
           </label>
         </div>
       </div>
@@ -206,7 +206,7 @@ export default function CarritoPage() {
     ...items.map((it) => {
       const { tabla, dias } = resumenItem(it);
       const cuando = it.modo === 'medio' ? `${fecha(it.inicio)}, ${t('medio día')}` : `${fecha(it.inicio)}, ${dias} ${t('día(s)')}`;
-      const extras = [it.traje ? `${t('traje')} ${it.talla}`.trim() : '', it.botines ? t('botines') : ''].filter(Boolean).join(', ');
+      const extras = [it.traje ? `${t('lycra')} ${it.talla}`.trim() : '', it.botines ? t('escarpines') : ''].filter(Boolean).join(', ');
       const diseno = tabla?.unidades.find((u) => u.id === it.unidad)?.nombre;
       return `- ${tabla ? nombreDe(tabla) : ''}${diseno ? ` ${t(diseno)}` : ''}: ${cuando}${extras ? ` (${extras})` : ''}`;
     }),
@@ -219,7 +219,7 @@ export default function CarritoPage() {
     if (enviando || items.length === 0) return;
     setError('');
     if (conProblema > 0) return setError('Hay tablas con problemas en el carrito. Corrígelas antes de reservar.');
-    if (items.some((it) => it.traje && !it.talla)) return setError('Elige la talla del traje en cada tabla que lo necesite.');
+    if (items.some((it) => it.traje && !it.talla)) return setError('Elige la talla de la lycra en cada tabla que la necesite.');
     if (nombre.trim().length < 3) return setError('Escribe tu nombre completo.');
     if (!EMAIL.test(email.trim())) return setError('Revisa el correo: falta algo como nombre@dominio.cl');
     if (!/^\d{8,15}$/.test(telefono.replace(/[\s+()-]/g, ''))) return setError('Ingresa un teléfono o WhatsApp válido (mínimo 8 dígitos).');

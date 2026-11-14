@@ -12,4 +12,11 @@ Son fotos de ejemplo: no corresponden a los modelos exactos del catálogo.
 | `tabla-colores.jpg` | Fila de tablas de colores contra un muro y cielo azul | Monica Bourgeau | https://unsplash.com/photos/assorted-color-surfboard-standing-under-white-and-blue-sky-B_b6D7imuQQ |
 | `tabla-pared.jpg` | Tablas de madera apoyadas en una pared de cañas, con luz de tarde | Juliano Cersosimo | https://unsplash.com/photos/a-surfboard-leaning-up-against-a-wooden-wall-Yopicul4dDY |
 
+## Foto de la playa (portada, sección «Antes de ir»)
+
+`playa-ferrugem.jpg`: Praia da Ferrugem, Garopaba (SC), Brasil. Autor: António João.
+Licencia CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/), exige atribución.
+Fuente: https://commons.wikimedia.org/wiki/File:Praia_da_Ferrugem_-Garopaba-SC_-_panoramio.jpg
+Cambio hecho: recorte del cielo (se quitó el 30 % superior). Los números se dibujan encima en HTML.
+
 Pendiente: fotos de tablas específicas (softboard, fish, longboard) y de clases con niños.

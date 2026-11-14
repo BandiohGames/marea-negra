@@ -4,7 +4,7 @@ import { useIdioma } from '../i18n/idioma';
 
 const VALORES = [
   { t: 'Oficio oceánico', d: 'Enseñamos a leer el mar, las corrientes y las prioridades antes de pararse en la tabla.' },
-  { t: 'Material cuidado', d: 'Tablas revisadas después de cada uso, resinas en buen estado y trajes sellados sin filtraciones.' },
+  { t: 'Material cuidado', d: 'Tablas revisadas después de cada uso, resinas en buen estado y lycras limpias en todas las tallas.' },
   { t: 'Hospitalidad local', d: 'Un café caliente al salir del agua y respeto por la rompiente y por quienes surfean allí hace años.' },
 ];
 
@@ -16,10 +16,10 @@ export default function NosotrosPage() {
 
       <div className="mt-8 grid gap-10 lg:grid-cols-[1fr_0.9fr]">
         <div>
-          <Titulo as="h1" className="mt-6">{t('Agua fría, tablas cuidadas y ganas de aprender')}</Titulo>
+          <Titulo as="h1" className="mt-6">{t('Agua tibia, tablas cuidadas y ganas de aprender')}</Titulo>
           <div className="mt-6 space-y-4 text-[1.0625rem] text-roca">
             <p>
-              {t('Quila Surf Club nace frente a la playa de ejemplo, en la costa de ejemplo, donde el surf es otro: agua de 12 a 15 °C, costa de roca volcánica y viento sur que cambia la ola cada día.')}
+              {t('Quila Surf Club nace frente a la playa de ejemplo, en el litoral de Brasil, donde se surfea todo el año: agua de 22 a 26 °C, fondo de arena con puntas de roca y un viento que cambia la ola cada día.')}
             </p>
             <p>
               {t('Queríamos una escuela y un arriendo que no se parecieran a un puesto de playa: tablas bien mantenidas, reserva clara y un instructor que te explica lo que va a pasar antes de entrar al agua.')}

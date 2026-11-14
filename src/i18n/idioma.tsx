@@ -11,27 +11,37 @@ export type Moneda = 'CLP' | 'BRL' | 'USD';
 const CLAVE_IDIOMA = 'quila-idioma-v1';
 const CLAVE_MONEDA = 'quila-moneda-v1';
 
-// Tasas ilustrativas: 1 CLP = BRL 1/180 = USD 1/950. Solo para mostrar equivalencias.
-const TASA_DESDE_CLP: Record<Moneda, number> = { CLP: 1, BRL: 1 / 180, USD: 1 / 950 };
+// El negocio está en Brasil: los precios de los datos van en reales (BRL).
+// Tasas ilustrativas: 1 BRL = 180 CLP = 0,19 USD. Solo para mostrar equivalencias.
+const TASA_DESDE_BRL: Record<Moneda, number> = { BRL: 1, CLP: 180, USD: 1 / 5.3 };
 
 const DICCIONARIOS: Record<Idioma, Record<string, string> | null> = { es: null, pt: PT, en: EN };
 const LOCALES: Record<Idioma, string> = { es: 'es-CL', pt: 'pt-BR', en: 'en-US' };
 
+// Primera visita: el idioma del navegador si es español o inglés; si no, portugués (el del lugar).
+function idiomaDelNavegador(): Idioma {
+  const n = (typeof navigator !== 'undefined' ? navigator.language : '').toLowerCase();
+  if (n.startsWith('es')) return 'es';
+  if (n.startsWith('en')) return 'en';
+  return 'pt';
+}
+
 function leerIdioma(): Idioma {
   try {
     const v = window.localStorage.getItem(CLAVE_IDIOMA);
-    return v === 'pt' || v === 'en' ? v : 'es';
+    return v === 'pt' || v === 'en' || v === 'es' ? v : idiomaDelNavegador();
   } catch {
-    return 'es';
+    return idiomaDelNavegador();
   }
 }
 
+// La moneda parte en reales (la del negocio); el visitante puede ver equivalencias.
 function leerMoneda(): Moneda {
   try {
     const v = window.localStorage.getItem(CLAVE_MONEDA);
-    return v === 'BRL' || v === 'USD' ? v : 'CLP';
+    return v === 'CLP' || v === 'USD' ? v : 'BRL';
   } catch {
-    return 'CLP';
+    return 'BRL';
   }
 }
 
@@ -43,8 +53,8 @@ export interface ContextoIdioma {
   cambiar: (nuevo: Idioma) => void;
   cambiarMoneda: (nueva: Moneda) => void;
   t: (texto: string) => string;
-  /** Precio base en CLP, mostrado en la moneda elegida. */
-  precio: (montoClp: number) => string;
+  /** Precio base en BRL (reales), mostrado en la moneda elegida. */
+  precio: (montoBrl: number) => string;
 }
 
 const Contexto = createContext<ContextoIdioma | null>(null);
@@ -89,8 +99,8 @@ export function ProveedorIdioma({ children }: { children: ReactNode }) {
     // es ambiguo (peso chileno o dólar): en español es el uso normal en Chile; en los
     // otros idiomas se le agrega "CLP" para que nadie lo lea como dólares.
     const numero = new Intl.NumberFormat(LOCALES[idioma], { maximumFractionDigits: 0 });
-    const precio = (montoClp: number) => {
-      const n = numero.format(Math.round(montoClp * TASA_DESDE_CLP[moneda]));
+    const precio = (montoBrl: number) => {
+      const n = numero.format(Math.round(montoBrl * TASA_DESDE_BRL[moneda]));
       if (moneda === 'BRL') return `R$ ${n}`;
       if (moneda === 'USD') return `US$ ${n}`;
       return idioma === 'es' ? `$${n}` : `$${n} CLP`;

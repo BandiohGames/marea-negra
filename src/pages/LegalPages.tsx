@@ -37,7 +37,7 @@ export function TerminosPage() {
       <h2 className="font-display text-[1.125rem] font-extrabold text-tinta">{t('Cancelaciones')}</h2>
       <p>{t('Más de 48 horas: devolución completa. Entre 24 y 48 horas: 50 %. Menos de 24 horas: sin devolución, salvo cambio de fecha.')}</p>
       <h2 className="font-display text-[1.125rem] font-extrabold text-tinta">{t('Seguridad')}</h2>
-      <p>{t('En el agua fría el riesgo es real. Sigue las indicaciones del instructor, usa el leash y no entres si el mar no es seguro. El instructor decide ese día.')}</p>
+      <p>{t('El mar siempre tiene riesgo. Sigue las indicaciones del instructor, usa el leash y no entres si el mar no es seguro. El instructor decide ese día.')}</p>
     </Pagina>
   );
 }

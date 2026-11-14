@@ -42,8 +42,8 @@ export default function ReservarPage() {
   const [modo, setModo] = useState<'medio' | 'dias'>(params.get('modo') === 'medio' ? 'medio' : 'dias');
   const [dias, setDias] = useState(Number(params.get('dias')) || 2);
   const [inicio, setInicio] = useState(params.get('inicio') ?? hoyISO());
-  const [traje, setTraje] = useState(params.get('traje') === '1');
-  const [botines, setBotines] = useState(params.get('botines') === '1');
+  const [traje, setTraje] = useState(params.get('lycra') === '1');
+  const [botines, setBotines] = useState(params.get('escarpines') === '1');
   const [horario, setHorario] = useState(HORARIOS[0]);
   const [participantes, setParticipantes] = useState(1);
   const [nivel, setNivel] = useState(NIVELES_CLASE[0]);
@@ -73,7 +73,7 @@ export default function ReservarPage() {
     const fin = modo === 'medio' ? inicio : fechaFinDe(inicio, d.dias);
     resumenFechas = modo === 'medio' ? `${t('Medio día')} · ${inicio}` : `${inicio} ${t('al')} ${fin} · ${d.dias} ${t('día(s)')}`;
   } else if (programa) {
-    total = programa.precioClp * participantes;
+    total = programa.precioBrl * participantes;
     resumenFechas = `${inicio} · ${horario} ${t('hrs')}`;
   }
 
@@ -86,10 +86,10 @@ export default function ReservarPage() {
     if (!/^\d{8,15}$/.test(digitos)) e.telefono = 'Ingresa un teléfono o WhatsApp válido (mínimo 8 dígitos).';
     if (!inicio || inicio < hoyISO()) e.inicio = 'La fecha debe ser hoy o más adelante.';
     if (tipo === 'arriendo' && modo === 'dias' && (dias < 1 || dias > 7)) e.dias = 'Elige entre 1 y 7 días.';
-    if (tipo === 'arriendo' && traje && !talla) e.talla = 'Elige la talla del traje.';
+    if (tipo === 'arriendo' && traje && !talla) e.talla = 'Elige la talla de la lycra.';
     if (tipo === 'clase') {
       if (!HORARIOS.includes(horario)) e.horario = 'Elige un bloque horario.';
-      if (necesitaEquipo && !talla) e.talla = 'Elige la talla del traje.';
+      if (necesitaEquipo && !talla) e.talla = 'Elige la talla de la lycra.';
       if (programa && (participantes < 1 || participantes > programa.maxAlumnos)) {
         e.participantes = 'Este programa admite entre 1 y {max} persona(s).'.replace('{max}', String(programa.maxAlumnos));
       }
@@ -199,7 +199,7 @@ export default function ReservarPage() {
                   <option value="">{t('Selecciona…')}</option>
                   {tipo === 'arriendo'
                     ? TABLAS.map((tb) => <option key={tb.slug} value={tb.slug}>{nombreDe(tb)} · {precio(tb.precioMedioDia)} {t('medio día')}</option>)
-                    : PROGRAMAS.map((p) => <option key={p.slug} value={p.slug}>{p.nombre} · {precio(p.precioClp)} {t('por persona')}</option>)}
+                    : PROGRAMAS.map((p) => <option key={p.slug} value={p.slug}>{p.nombre} · {precio(p.precioBrl)} {t('por persona')}</option>)}
                 </select>
               </Campo>
             </div>
@@ -227,14 +227,14 @@ export default function ReservarPage() {
                 <div className="space-y-3">
                   <label className="flex min-h-12 cursor-pointer items-center gap-3">
                     <input type="checkbox" className="h-5 w-5 accent-tinta" checked={traje} onChange={(e) => setTraje(e.target.checked)} />
-                    {t('Arriendo traje 4/3 mm')} · {precio(NEGOCIO.precioTrajeDia)} {t('por día')}
+                    {t('Arriendo de lycra')} · {precio(NEGOCIO.precioTrajeDia)} {t('por día')}
                   </label>
                   <label className="flex min-h-12 cursor-pointer items-center gap-3">
                     <input type="checkbox" className="h-5 w-5 accent-tinta" checked={botines} onChange={(e) => setBotines(e.target.checked)} />
-                    {t('Botines de agua fría')} · {precio(NEGOCIO.precioBotinesDia)} {t('por día')}
+                    {t('Escarpines para roca')} · {precio(NEGOCIO.precioBotinesDia)} {t('por día')}
                   </label>
                   {traje && (
-                    <Campo id="talla" label={t('Talla del traje')} error={errores.talla ? t(errores.talla) : undefined}>
+                    <Campo id="talla" label={t('Talla de la lycra')} error={errores.talla ? t(errores.talla) : undefined}>
                       <select id="talla" className={campo} value={talla} onChange={(e) => setTalla(e.target.value)} aria-invalid={!!errores.talla}>
                         <option value="">{t('Selecciona…')}</option>
                         {TALLAS.map((tl) => <option key={tl}>{tl}</option>)}
@@ -277,10 +277,10 @@ export default function ReservarPage() {
                 <div className="space-y-3">
                   <label className="flex min-h-12 cursor-pointer items-center gap-3">
                     <input type="checkbox" className="h-5 w-5 accent-tinta" checked={necesitaEquipo} onChange={(e) => setNecesitaEquipo(e.target.checked)} />
-                    {t('Necesito traje y tabla (incluidos en el programa)')}
+                    {t('Necesito lycra y tabla (incluidas en el programa)')}
                   </label>
                   {necesitaEquipo && (
-                    <Campo id="talla" label={t('Talla del traje')} error={errores.talla ? t(errores.talla) : undefined}>
+                    <Campo id="talla" label={t('Talla de la lycra')} error={errores.talla ? t(errores.talla) : undefined}>
                       <select id="talla" className={campo} value={talla} onChange={(e) => setTalla(e.target.value)} aria-invalid={!!errores.talla}>
                         <option value="">{t('Selecciona…')}</option>
                         {TALLAS.map((tl) => <option key={tl}>{tl}</option>)}

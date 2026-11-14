@@ -1,11 +1,13 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, MessageCircle } from 'lucide-react';
-import { CATEGORIAS, FAQ, INSTRUCTORES, PROGRAMAS, TESTIMONIOS } from '../data';
+import { CATEGORIAS, FAQ, INSTRUCTORES, PROGRAMAS } from '../data';
 import { AnchoEstable, Seccion, Titulo } from '../components/ui';
 import { useIdioma } from '../i18n/idioma';
 import { DivisorOla } from '../components/Olas';
 import { HeroEditorial } from '../components/HeroEditorial';
+import { PizarraDelDia } from '../components/Pizarra';
+import { AntesDeIr } from '../components/AntesDeIr';
 import { enlaceWhatsApp } from '../lib/whatsapp';
 
 // Buscador en forma de frase: "Quiero arrendar una tabla de tipo Fish".
@@ -58,13 +60,13 @@ function BuscadorRapido() {
         </label>
         {/* La segunda mitad de la frase ocupa siempre el espacio de la más larga de las dos:
             cambiar "arrendar una tabla" por "tomar una clase" no mueve nada. */}
-        <span className="flex items-center gap-3">
+        <span className="flex min-w-0 max-w-full items-center gap-3">
           <AnchoEstable variantes={[t('de tipo'), t('para nivel')]} className="justify-items-end">
             {que === 'tabla' ? t('de tipo') : t('para nivel')}
           </AnchoEstable>
           <label className="min-w-0">
             <span className="sr-only">{que === 'tabla' ? t('Tipo de tabla') : t('Tu nivel')}</span>
-            <AnchoEstable variantes={[selectorSegundo('tabla', true), selectorSegundo('clase', true)]} className="w-full">
+            <AnchoEstable variantes={[selectorSegundo('tabla', true), selectorSegundo('clase', true)]} className="w-full [grid-template-columns:minmax(0,max-content)]">
               {selectorSegundo(que, false)}
             </AnchoEstable>
           </label>
@@ -80,12 +82,6 @@ function BuscadorRapido() {
   );
 }
 
-const PASOS = [
-  { t: 'Elige tu tabla y tus fechas', d: 'Mira la ficha técnica, el volumen en litros y el precio por día en CLP.' },
-  { t: 'Agrega el traje si lo necesitas', d: 'Traje de neopreno 4/3 mm y botines, con talla que indicas al reservar.' },
-  { t: 'Retira en la arena', d: 'Te confirmamos la solicitud, pagas en el local y sales al agua.' },
-];
-
 export default function HomePage() {
   const { t } = useIdioma();
 
@@ -97,19 +93,8 @@ export default function HomePage() {
         <BuscadorRapido />
       </Seccion>
 
-      {/* Cómo funciona: es una secuencia real, por eso va numerada */}
-      <Seccion className="border-t border-linea">
-        <Titulo>{t('Tres pasos, sin llamadas')}</Titulo>
-        <ol className="mt-10 grid gap-10 md:grid-cols-3 md:gap-8">
-          {PASOS.map((p, i) => (
-            <li key={p.t} className="grid grid-cols-[auto_1fr] gap-x-4">
-              <span className="ancho-max row-span-2 text-[3.5rem] font-black leading-[0.85] text-copihue" aria-hidden="true">{i + 1}</span>
-              <h3 className="font-display text-[1.25rem] font-extrabold leading-[1.2]">{t(p.t)}</h3>
-              <p className="mt-2 text-roca">{t(p.d)}</p>
-            </li>
-          ))}
-        </ol>
-      </Seccion>
+      {/* Las condiciones del día y la tabla recomendada (en vez de los clásicos "tres pasos") */}
+      <PizarraDelDia />
 
       {/* Escuela */}
       <div className="bg-arena">
@@ -119,7 +104,7 @@ export default function HomePage() {
         <div className="mx-auto max-w-6xl px-4 pb-16 pt-6 md:pb-24">
           <div className="grid gap-6 md:grid-cols-[1.2fr_1fr] md:items-end">
             <h2 id="titulo-escuela" className="font-display text-[1.875rem] font-extrabold leading-[1.05] tracking-[-0.025em] md:text-[2.5rem]">{t('Aprende con quien conoce la costa')}</h2>
-            <p className="text-arena/85">{t('Todos los programas incluyen traje y tabla. Tú solo llegas con ganas de remar.')}</p>
+            <p className="text-arena/85">{t('Todos los programas incluyen lycra y tabla. Tú solo llegas con ganas de remar.')}</p>
           </div>
           <ul className="mt-10 grid gap-3 md:grid-cols-2 lg:grid-cols-4">
             {PROGRAMAS.map((p) => (
@@ -133,49 +118,31 @@ export default function HomePage() {
               </li>
             ))}
           </ul>
+          {/* Quiénes enseñan, dentro de la escuela (antes era una sección aparte) */}
+          <div className="mt-10 border-t border-arena/20 pt-8">
+            <h3 className="ancho-condensado text-[0.9375rem] font-bold text-sol">{t('Quiénes te enseñan')}</h3>
+            <ul className="mt-4 grid gap-4 md:grid-cols-2">
+              {INSTRUCTORES.map((i) => (
+                <li key={i.nombre} className="flex items-center gap-4">
+                  <span className="ancho-max flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-sol text-[1.125rem] font-black text-tinta" aria-hidden="true">
+                    {t(i.nombre).trim().slice(-1)}
+                  </span>
+                  <p className="text-[0.9375rem] leading-snug text-arena/85">
+                    <span className="block font-display text-[1.0625rem] font-extrabold text-arena">{t(i.nombre)}</span>
+                    {t(i.rol)}, {i.anios} {t('años')}. {t(i.idiomas)}.
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </div>
           <Link to="/escuela" className="mt-10 inline-flex min-h-12 items-center rounded-full border-2 border-arena px-6 font-bold hover:bg-arena hover:text-cochayuyo">
             {t('Ver clases y horarios')}
           </Link>
         </div>
       </section>
 
-      {/* Instructores y opiniones */}
-      <Seccion>
-        <div className="grid gap-14 lg:grid-cols-2">
-          <div>
-            <Titulo>{t('Quiénes te enseñan')}</Titulo>
-            <ul className="mt-8 space-y-6">
-              {INSTRUCTORES.map((i) => (
-                <li key={i.nombre} className="flex gap-4">
-                  <span className="ancho-max flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-sol text-[1.25rem] font-black" aria-hidden="true">
-                    {t(i.nombre).trim().slice(-1)}
-                  </span>
-                  <div>
-                    <h3 className="font-display text-[1.125rem] font-extrabold">{t(i.nombre)}</h3>
-                    <p className="text-[0.9375rem] text-roca">{t(i.rol)}, {i.anios} {t('años')}. {t(i.especialidad)}. {t(i.idiomas)}.</p>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div>
-            <div className="flex items-baseline justify-between gap-4">
-              <Titulo>{t('Lo que cuentan')}</Titulo>
-              <span className="ancho-condensado text-[0.875rem] font-bold text-aviso">{t('Demostrativo')}</span>
-            </div>
-            <div className="mt-8 space-y-8">
-              {TESTIMONIOS.map((tm) => (
-                <figure key={tm.texto} className="m-0">
-                  <blockquote className="font-display text-[1.25rem] font-extrabold leading-[1.4] text-tinta">“{t(tm.texto)}”</blockquote>
-                  <figcaption className="mt-3 text-[0.875rem] text-roca">
-                    {t(tm.autor)}, {t(tm.origen)}. {t(tm.servicio)}.
-                  </figcaption>
-                </figure>
-              ))}
-            </div>
-          </div>
-        </div>
-      </Seccion>
+      {/* Lo práctico: plano de la playa, qué incluye y qué traer (en vez de testimonios inventados) */}
+      <AntesDeIr />
 
       {/* Preguntas */}
       <Seccion className="border-t border-linea">

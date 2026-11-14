@@ -157,11 +157,11 @@ export default function TablaDetallePage() {
               <legend className={etiquetaCampo}>{t('Equipamiento')}</legend>
               <label className="flex min-h-12 cursor-pointer items-center gap-3 text-[0.9375rem]">
                 <input type="checkbox" checked={traje} onChange={(e) => setTraje(e.target.checked)} className="h-5 w-5 accent-tinta" />
-                <span>{t('Traje 4/3 mm sellado')} <span className="text-roca">{precio(NEGOCIO.precioTrajeDia)} {t('por día')}</span></span>
+                <span>{t('Lycra con protección UV')} <span className="text-roca">{precio(NEGOCIO.precioTrajeDia)} {t('por día')}</span></span>
               </label>
               {traje && (
                 <div className="pb-2 pl-8">
-                  <label htmlFor="talla" className={etiquetaCampo}>{t('Talla del traje')}</label>
+                  <label htmlFor="talla" className={etiquetaCampo}>{t('Talla de la lycra')}</label>
                   <select id="talla" className={campo} value={talla} onChange={(e) => setTalla(e.target.value)}>
                     <option value="">{t('Selecciona…')}</option>
                     {TALLAS.map((tl) => <option key={tl}>{tl}</option>)}
@@ -170,7 +170,7 @@ export default function TablaDetallePage() {
               )}
               <label className="flex min-h-12 cursor-pointer items-center gap-3 text-[0.9375rem]">
                 <input type="checkbox" checked={botines} onChange={(e) => setBotines(e.target.checked)} className="h-5 w-5 accent-tinta" />
-                <span>{t('Botines de agua fría')} <span className="text-roca">{precio(NEGOCIO.precioBotinesDia)} {t('por día')}</span></span>
+                <span>{t('Escarpines para roca')} <span className="text-roca">{precio(NEGOCIO.precioBotinesDia)} {t('por día')}</span></span>
               </label>
             </fieldset>
 
@@ -179,8 +179,8 @@ export default function TablaDetallePage() {
               {desglose.descuentoPct > 0 && (
                 <div className="flex justify-between font-semibold text-ok"><dt>{t('Descuento')} {desglose.descuentoPct}%</dt><dd className="tabular-nums">−{precio(desglose.descuento)}</dd></div>
               )}
-              {traje && <div className="flex justify-between"><dt>{t('Traje')}</dt><dd className="tabular-nums">{precio(desglose.traje)}</dd></div>}
-              {botines && <div className="flex justify-between"><dt>{t('Botines')}</dt><dd className="tabular-nums">{precio(desglose.botines)}</dd></div>}
+              {traje && <div className="flex justify-between"><dt>{t('Lycra')}</dt><dd className="tabular-nums">{precio(desglose.traje)}</dd></div>}
+              {botines && <div className="flex justify-between"><dt>{t('Escarpines')}</dt><dd className="tabular-nums">{precio(desglose.botines)}</dd></div>}
               <div className="flex items-baseline justify-between border-t border-tinta pt-3">
                 <dt className="font-bold">{t('Total')}</dt>
                 <dd className="text-[1.375rem] font-black tabular-nums">{precio(desglose.total)}</dd>
@@ -190,7 +190,7 @@ export default function TablaDetallePage() {
               <p className="mt-1 text-[0.8125rem] text-roca">{t('Desde 3 días tienes 10 % de descuento en la tabla.')}</p>
             )}
 
-            {traje && !talla && <p className="mt-4 text-[0.875rem] font-semibold text-aviso">{t('Elige la talla del traje para continuar.')}</p>}
+            {traje && !talla && <p className="mt-4 text-[0.875rem] font-semibold text-aviso">{t('Elige la talla de la lycra para continuar.')}</p>}
 
             {agregado ? (
               <div className="aviso-entra mt-4 rounded-xl bg-cochayuyo p-4 text-arena" role="status">
@@ -272,7 +272,7 @@ export default function TablaDetallePage() {
               <p className="mt-2 text-roca">
                 {t('Cuidado: enjuaga la tabla con agua dulce después de cada sesión y guárdala a la sombra. Pequeños golpes en el arriendo son normales.')}
               </p>
-              <p className="mt-3 text-[0.875rem] text-roca">{t('Ruta de retiro: Costa de ejemplo. Descuentos: 10 % desde 3 días y 20 % desde 7 días.')}</p>
+              <p className="mt-3 text-[0.875rem] text-roca">{t('Retiro en el local: Playa de ejemplo. Descuentos: 10 % desde 3 días y 20 % desde 7 días.')}</p>
             </div>
           </div>
         </div>

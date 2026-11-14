@@ -36,6 +36,17 @@ export default function CreditosPage() {
             </ul>
           </section>
         ))}
+        <section aria-labelledby="cr-playa">
+          <h2 id="cr-playa" className="font-display text-[1.25rem] font-extrabold">{t('Foto de la playa (portada)')}</h2>
+          <div className="mt-3 flex gap-3 rounded-xl bg-espuma p-3">
+            <img src="/fotos/playa-ferrugem.jpg" alt="" loading="lazy" className="h-20 w-28 shrink-0 rounded-lg object-cover" />
+            <p className="text-[0.875rem] text-roca">
+              Praia da Ferrugem, Garopaba (SC). António João,{' '}
+              <a href="https://commons.wikimedia.org/wiki/File:Praia_da_Ferrugem_-Garopaba-SC_-_panoramio.jpg" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-tinta">Wikimedia Commons</a>,{' '}
+              <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-tinta">CC BY-SA 3.0</a>.
+            </p>
+          </div>
+        </section>
       </div>
     </div>
   );

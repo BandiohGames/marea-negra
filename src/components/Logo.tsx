@@ -49,7 +49,7 @@ export function Logo({ className = '', variante = 'completo' }: LogoProps) {
         </span>
         {variante === 'completo' && (
           <span className="mt-1 text-[0.75rem] font-semibold text-roca">
-            Surf Club · Costa de ejemplo
+            Surf Club · Brasil
           </span>
         )}
       </span>

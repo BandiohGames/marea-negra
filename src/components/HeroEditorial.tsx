@@ -34,7 +34,7 @@ export function HeroEditorial() {
 
   const datos = [
     { etiqueta: t('Agua'), valor: CONDICIONES.agua },
-    { etiqueta: t('Traje'), valor: t(CONDICIONES.traje) },
+    { etiqueta: t('Lycra'), valor: t(CONDICIONES.traje) },
     { etiqueta: t('Abierto'), valor: CONDICIONES.horario },
   ];
 
@@ -45,11 +45,11 @@ export function HeroEditorial() {
           id="titulo-portada"
           className="ancho-max text-[2.6rem] font-black leading-[0.92] tracking-[-0.03em] text-tinta sm:text-[3.75rem] lg:text-[4.75rem]"
         >
-          {t('Tablas con alma para olas de agua fría.')}
+          {t('Tablas con alma para olas de agua tibia.')}
         </h1>
         <div className="space-y-6 md:pb-2">
           <p className="max-w-md text-[1.0625rem] leading-[1.6] text-roca">
-            {t('Arrienda tu quiver o aprende a leer el mar en la costa de ejemplo. Tablas revisadas, trajes sellados y clases con instructores que explican cada paso.')}
+            {t('Arrienda tu quiver o aprende a leer el mar en la playa de ejemplo. Tablas revisadas, lycras con protección UV y clases con instructores que explican cada paso.')}
           </p>
           <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
             <Link to="/tablas" className={`${btnPrimario} whitespace-nowrap`}>{t('Explorar quiver en arriendo')}</Link>

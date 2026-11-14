@@ -242,7 +242,7 @@ export function Segmentos<T extends string>({
       {opciones.map(([v, l]) => (
         <label
           key={v}
-          className={`flex min-h-11 cursor-pointer items-center justify-center rounded-full px-3 text-center text-[0.9375rem] font-bold transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 ${valor === v ? 'bg-tinta text-arena' : 'text-tinta hover:bg-arena-profunda'}`}
+          className={`flex min-h-11 min-w-0 cursor-pointer items-center justify-center rounded-full px-2 text-center text-[0.875rem] font-bold sm:px-3 sm:text-[0.9375rem] transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 ${valor === v ? 'bg-tinta text-arena' : 'text-tinta hover:bg-arena-profunda'}`}
         >
           <input type="radio" name={nombre} value={v} checked={valor === v} onChange={() => onChange(v)} className="sr-only" />
           {t(l)}
@@ -349,7 +349,7 @@ export function TarjetaPrograma({ programa }: { programa: Programa }) {
       </p>
       <p className="mt-3 text-[0.9375rem] text-roca">{t(programa.resumen)}</p>
       <div className="mt-auto flex flex-wrap items-center justify-between gap-4 pt-6">
-        <p className="text-[1.125rem] font-bold text-tinta">{precio(programa.precioClp)} <span className="text-[0.8125rem] font-normal text-roca">{t('por persona')}</span></p>
+        <p className="text-[1.125rem] font-bold text-tinta">{precio(programa.precioBrl)} <span className="text-[0.8125rem] font-normal text-roca">{t('por persona')}</span></p>
         <Link to={`/reservar?tipo=clase&ref=${programa.slug}`} className={btnPrimario}>
           {t('Reservar clase')}
         </Link>

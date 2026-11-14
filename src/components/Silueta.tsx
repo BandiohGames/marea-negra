@@ -163,27 +163,24 @@ export function SiluetaHorizontal({ tabla, estatura, className = '' }: { tabla: 
   );
 }
 
-/** Figura de persona de pie, en cm: pies en y = 0, cabeza en y = -h, centrada en x = 0. */
+// Pictograma "hombre" de la serie AIGA/DOT (1974), dominio público:
+// https://commons.wikimedia.org/wiki/File:Aiga_toiletsq_men.svg
+// Coordenadas originales; sus límites (medidos con getBBox) van de x 179,52 a 564,57
+// y de y 41,99 (coronilla) a 1020,21 (pies).
+const AIGA_CUERPO =
+  'm 302.07468,1018.9879 c -15.81897,-5.1904 -28.34737,-16.8655 -31.92586,-29.75162 -1.42594,-5.13478 -2.10543,-110.17978 -2.11301,-326.65896 l -0.0112,-319.09031 h -8.01483 -8.01483 v 120.45053 c 0,118.07986 -0.0815,120.59391 -4.14303,127.73631 -5.26073,9.25131 -11.16854,13.58617 -22.73067,16.67855 -17.09376,4.5719 -35.7878,-4.15819 -42.50097,-19.84788 -4.3193,-10.09485 -4.038,-279.33842 0.30928,-296.02878 9.79916,-37.6215 41.53277,-68.44297 78.54331,-76.28567 19.49608,-4.1313 199.75046,-4.18226 219.18913,-0.062 19.80013,4.19692 36.80657,13.69012 51.85463,28.94588 15.47834,15.69199 22.70364,28.42132 28.09297,49.4934 3.75647,14.68761 3.96364,22.55346 3.96364,150.49169 0,116.94951 -0.41197,135.98001 -3.08199,142.37026 -4.15156,9.9361 -8.42366,14.40454 -17.95694,18.78224 -15.82006,7.2646 -35.92704,2.59108 -45.28163,-10.52495 l -4.81104,-6.74554 -0.54573,-122.72704 -0.54575,-122.72704 h -7.97001 -7.97002 v 320.65745 c 0,351.50048 0.79525,328.16116 -11.62761,341.25028 -9.81312,10.3393 -19.82011,14.2505 -36.46136,14.2505 -16.64124,0 -26.64824,-3.9112 -36.46135,-14.2505 -12.18104,-12.83433 -11.62761,-2.8865 -11.62761,-209.00564 V 607.97631 h -8.01483 -8.01483 V 796.3891 c 0,153.54409 -0.50003,189.60605 -2.70192,194.86049 -4.03669,9.63291 -12.81825,19.13041 -22.03661,23.83331 -8.88472,4.5326 -29.05582,6.6393 -37.38936,3.905 z';
+const AIGA = { izq: 179.52, der: 564.57, arriba: 41.99, abajo: 1020.21, cabeza: { cx: 371.88, cy: 117.73, rx: 77.84, ry: 75.74 } };
+/** Ancho de la figura como fracción de su altura. */
+export const PROPORCION_PERSONA = (AIGA.der - AIGA.izq) / (AIGA.abajo - AIGA.arriba);
+
+/** Figura de persona de pie, en cm: pies en y = 0, coronilla en y = -h, centrada en x = 0. */
 function Persona({ h }: { h: number }) {
-  const y = (f: number) => -h + f * h;
-  const w = (f: number) => f * h;
-  // Pictograma de trazos redondeados, con proporciones de señalética: hombros al ~18 % de la
-  // altura (desde la cabeza) y las puntas de los dedos a media pierna, cerca del 61 %.
-  const pierna = w(0.085);
-  const brazo = w(0.06);
+  const s = h / (AIGA.abajo - AIGA.arriba);
+  const cx = (AIGA.izq + AIGA.der) / 2;
   return (
-    <g fill="#0F2A30" stroke="#0F2A30" strokeLinecap="round" strokeLinejoin="round">
-      <circle cx={0} cy={y(0.065)} r={w(0.065)} stroke="none" />
-      {/* Torso */}
-      <rect x={-w(0.1)} y={y(0.155)} width={w(0.2)} height={w(0.375)} rx={w(0.03)} stroke="none" />
-      {/* Barra de hombros: une torso y brazos en una sola pieza, sin huecos */}
-      <line x1={-w(0.13)} y1={y(0.19)} x2={w(0.13)} y2={y(0.19)} strokeWidth={w(0.07)} />
-      {/* Brazos: nacen en el hombro y llegan a media pierna */}
-      <line x1={-w(0.13)} y1={y(0.19)} x2={-w(0.145)} y2={y(0.585)} strokeWidth={brazo} />
-      <line x1={w(0.13)} y1={y(0.19)} x2={w(0.145)} y2={y(0.585)} strokeWidth={brazo} />
-      {/* Piernas: el remate redondo llega justo al suelo */}
-      <line x1={-w(0.05)} y1={y(0.5)} x2={-w(0.055)} y2={-pierna / 2} strokeWidth={pierna} />
-      <line x1={w(0.05)} y1={y(0.5)} x2={w(0.055)} y2={-pierna / 2} strokeWidth={pierna} />
+    <g transform={`scale(${s}) translate(${-cx} ${-AIGA.abajo})`} fill="#0F2A30">
+      <path d={AIGA_CUERPO} />
+      <ellipse cx={AIGA.cabeza.cx} cy={AIGA.cabeza.cy} rx={AIGA.cabeza.rx} ry={AIGA.cabeza.ry} />
     </g>
   );
 }
@@ -197,7 +194,7 @@ export function TuYLaTabla({ tabla, estatura, pxPorCm, className = '' }: { tabla
   const idRecorte = useId();
   const L = tabla.largoCm;
   const W = tabla.anchoCm;
-  const anchoPersona = estatura * 0.36;
+  const anchoPersona = estatura * PROPORCION_PERSONA;
   const hueco = 14;
   const alto = Math.max(estatura, L) + 2;
   const ancho = anchoPersona + hueco + W + 6;
@@ -221,7 +218,7 @@ export function TuYLaTabla({ tabla, estatura, pxPorCm, className = '' }: { tabla
         <Persona h={estatura} />
       </g>
       {/* Punteado suave desde tu cabeza (con aire, sin tocarla) hasta la tabla */}
-      <line x1={anchoPersona / 2 + estatura * 0.1} y1={-estatura} x2={xTabla} y2={-estatura} stroke="#46575B" strokeWidth={1} strokeDasharray="2 3" vectorEffect="non-scaling-stroke" />
+      <line x1={anchoPersona / 2 + estatura * 0.11} y1={-estatura} x2={xTabla} y2={-estatura} stroke="#46575B" strokeWidth={1} strokeDasharray="2 3" vectorEffect="non-scaling-stroke" />
       <g transform={`translate(${xTabla} ${-L})`}>
         {falta && (
           // Lo que le falta a la tabla para llegar a tu altura: su propia nariz, subida hasta tu

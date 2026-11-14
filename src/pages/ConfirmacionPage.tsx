@@ -80,7 +80,7 @@ export default function ConfirmacionPage() {
           )}
           {(reserva.traje || reserva.necesitaEquipo) && (
             <div className="grid gap-1 py-4 sm:grid-cols-[160px_1fr]">
-              <dt className="text-[0.875rem] font-semibold text-roca">{t('Traje')}</dt>
+              <dt className="text-[0.875rem] font-semibold text-roca">{t('Lycra')}</dt>
               <dd>{t('Talla')} {reserva.tallaTraje}{reserva.botines ? ` · ${t('con botines')}` : ''}</dd>
             </div>
           )}

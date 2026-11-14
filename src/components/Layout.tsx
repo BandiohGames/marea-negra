@@ -31,7 +31,7 @@ function SelectoresUtiles({ claro = false }: { claro?: boolean }) {
     { valor: 'pt', etiqueta: 'PT', nombre: 'Português' },
     { valor: 'en', etiqueta: 'EN', nombre: 'English' },
   ];
-  const monedas: Moneda[] = ['CLP', 'BRL', 'USD'];
+  const monedas: Moneda[] = ['BRL', 'USD', 'CLP'];
   return (
     <div className="flex items-center gap-4">
       <div role="group" aria-label={t('Idioma')} className="flex">
@@ -70,9 +70,9 @@ function BarraCondiciones() {
     <div className="hidden bg-tinta text-arena md:block">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-1 px-4 py-1 text-[0.8125rem] font-semibold">
         <div className="flex flex-wrap gap-x-5 gap-y-1">
-          <span>Costa de ejemplo</span>
+          <span>{t(NEGOCIO.ciudad)}</span>
           <span>{t('Agua')} {CONDICIONES.agua}</span>
-          <span className="hidden lg:inline">{t('Traje')} {t(CONDICIONES.traje)}</span>
+          <span className="hidden lg:inline">{t('Lycra')} {t(CONDICIONES.traje)}</span>
           <span className="hidden lg:inline">Swell {CONDICIONES.swell}</span>
           <span>{t('Abierto')} {CONDICIONES.horario}</span>
           <span className="sr-only">{t('Datos de ejemplo')}</span>
@@ -198,7 +198,7 @@ function PieDePagina() {
         <div>
           <span className="inline-flex rounded-full bg-arena py-1.5 pl-1.5 pr-4"><Logo variante="compacto" /></span>
           <p className="mt-5 max-w-xs text-[0.9375rem] leading-relaxed text-arena/80">
-            {t('Tablas bien mantenidas y clases para aprender a leer el mar frío de la costa de ejemplo.')}
+            {t('Tablas bien mantenidas y clases para aprender a leer el mar de la playa de ejemplo.')}
           </p>
         </div>
 
@@ -230,7 +230,7 @@ function PieDePagina() {
           <p className="ancho-condensado mb-2 text-[0.9375rem] font-bold text-sol">{t('Contacto')}</p>
           <p>{t(NEGOCIO.direccion)}</p>
           <p className="mt-2">{t(NEGOCIO.telefono)}</p>
-          <p className="mt-1">{t(NEGOCIO.email)}</p>
+          <p className="mt-1 break-words">{t(NEGOCIO.email)}</p>
           <a data-whatsapp href={enlaceWhatsApp(t('Hola, tengo una consulta.'))} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full bg-whatsapp px-4 font-bold text-white hover:brightness-110">
             <MessageCircle size={18} aria-hidden="true" /> WhatsApp
           </a>
