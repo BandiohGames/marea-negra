@@ -1,32 +1,38 @@
-# React + TypeScript + Vite
+# Marea Negra · Demo
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Demostración de sitio para un arriendo de tablas de surf y una escuela en Pichilemu, Chile.
 
-Currently, two official plugins are available:
+Es solo frontend. Las reservas se guardan en el navegador (localStorage), no en una base de datos.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Requisitos
 
-## React Compiler
+- Node.js 20 o superior
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Comandos
 
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+npm run dev      # desarrollo en http://localhost:5173
+npm run build    # compilación de producción en dist/
+npm run preview  # sirve dist/ para probar la compilación
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+## Qué incluye
+
+- Arriendo de tablas: catálogo con filtros, ficha técnica, calculadora en CLP (descuentos por 3 y 7 días, traje y botines) y reserva con código `MN-ARR-…`.
+- Escuela: programas, temario, horarios por bloque con cupo máximo y reserva con código `MN-CLS-…`.
+- Consulta de reserva por código y panel de administración de demostración (sin login).
+- Páginas de FAQ, nosotros, contacto, privacidad, términos y 404.
+
+## Limitaciones de la demo
+
+- Los datos (precios, instructores, testimonios, dirección, teléfono) son ilustrativos.
+- Las reservas solo existen en el navegador donde se hicieron.
+- El panel de administración no tiene protección real.
+- Las fotos son recuadros de ejemplo.
+
+## Próximos pasos previstos
+
+- Backend Express con validación, PostgreSQL (Neon) y reglas de stock en el servidor.
+- Login real para el panel de administración.
+- Despliegue en Render.
