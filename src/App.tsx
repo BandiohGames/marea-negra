@@ -19,6 +19,8 @@ import CreditosPage from './pages/CreditosPage';
 export default function App() {
   return (
     <Routes>
+      {/* El panel del dueño tiene su propia barra: va fuera del diseño público */}
+      <Route path="admin" element={<AdminPage />} />
       <Route element={<Layout />}>
         <Route index element={<HomePage />} />
         <Route path="tablas" element={<TablasPage />} />
@@ -33,7 +35,6 @@ export default function App() {
         <Route path="contacto" element={<ContactoPage />} />
         <Route path="privacidad" element={<PrivacidadPage />} />
         <Route path="terminos" element={<TerminosPage />} />
-        <Route path="admin" element={<AdminPage />} />
         <Route path="creditos" element={<CreditosPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>

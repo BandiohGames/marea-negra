@@ -5,6 +5,7 @@ import { CATEGORIAS, TABLAS, type Nivel } from '../data';
 import { rangoLitros } from '../lib/precios';
 import { campo, ControlEstatura, SelectorUnidades, EstadoVacio, Migaja, TarjetaTabla, Titulo } from '../components/ui';
 import { useIdioma } from '../i18n/idioma';
+import { BandaFoto } from '../components/Fondos';
 
 const NIVELES: Nivel[] = ['Principiante', 'Intermedio', 'Avanzado'];
 const ORDEN_CATEGORIA = new Map(CATEGORIAS.map((c, i) => [c.id, i]));
@@ -142,7 +143,10 @@ export default function TablasPage() {
   const hayFiltros = !!(categoriaParam || q || nivel !== 'Todos' || lmin || lmax);
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10 md:py-16">
+    <>
+      {/* Encabezado con foto: el título se monta sobre la parte desvanecida */}
+      <BandaFoto nombre="arriendo" />
+      <div className="relative mx-auto -mt-24 max-w-6xl px-4 pb-10 sm:-mt-28 md:-mt-36 md:pb-16">
       <Migaja items={[{ to: '/', label: 'Inicio' }, { label: 'Arriendo de tablas' }]} />
       <Titulo as="h1" className="mt-6">{t('Elige tu tabla')}</Titulo>
       <p className="mt-3 max-w-2xl text-roca">{t('Medidas en centímetros, con su equivalente en pies y pulgadas. Precios ilustrativos para esta demostración.')}</p>
@@ -224,5 +228,6 @@ export default function TablasPage() {
         )}
       </div>
     </div>
+    </>
   );
 }

@@ -2,6 +2,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { INSTRUCTORES, PROGRAMAS, HORARIOS } from '../data';
 import { btnPrimario, Migaja, TarjetaPrograma, Titulo } from '../components/ui';
 import { useIdioma } from '../i18n/idioma';
+import { BandaFoto } from '../components/Fondos';
 
 const BLOQUES = ['Marea baja, agua más calma', 'Mediodía, buena luz', 'Sesión de tarde'];
 
@@ -11,7 +12,10 @@ export default function EscuelaPage() {
   const nivelParam = params.get('nivel');
   const programas = nivelParam ? PROGRAMAS.filter((p) => p.nivel === nivelParam || p.nivel === 'Todos') : PROGRAMAS;
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10 md:py-16">
+    <>
+      {/* Encabezado con foto: el título se monta sobre la parte desvanecida */}
+      <BandaFoto nombre="escuela" />
+      <div className="relative mx-auto -mt-24 max-w-6xl px-4 pb-10 sm:-mt-28 md:-mt-36 md:pb-16">
       <Migaja items={[{ to: '/', label: 'Inicio' }, { label: 'Escuela de surf' }]} />
       <Titulo as="h1" className="mt-6">{t('Aprende a leer el mar')}</Titulo>
       <p className="mt-4 max-w-2xl text-[1.0625rem] text-roca">
@@ -70,5 +74,6 @@ export default function EscuelaPage() {
         <Link to="/reservar?tipo=clase" className={btnPrimario}>{t('Reservar clase')}</Link>
       </div>
     </div>
+    </>
   );
 }

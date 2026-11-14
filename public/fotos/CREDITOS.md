@@ -19,4 +19,20 @@ Licencia CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/), exige a
 Fuente: https://commons.wikimedia.org/wiki/File:Praia_da_Ferrugem_-Garopaba-SC_-_panoramio.jpg
 Cambio hecho: recorte del cielo (se quitó el 30 % superior). Los números se dibujan encima en HTML.
 
+## Fotos de fondo (`fondos/`, en WebP a 640, 1280 y 1920 px)
+
+Todas de Wikimedia Commons. Licencias CC BY / CC BY-SA: exigen atribución (también en la página /creditos).
+
+| Archivo | Lugar | Autor | Licencia | Fuente | Cambios |
+|---|---|---|---|---|---|
+| `arriendo-*.webp` | Praia da Joaquina, Florianópolis | Rodrigo Soldon | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Joaquina_(3493501653).jpg | recorte, WebP |
+| `escuela-*.webp` | Praia da Joaquina, Florianópolis | Rodrigo Soldon | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Joaquina_(3494332656).jpg | recorte, WebP |
+| `club-*.webp` | Praia do Moçambique, Florianópolis | Adriana Cigognini | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Praia_do_Mo%C3%A7ambique.jpg | recorte, WebP |
+| `franja-*.webp` | Sunset Beach, Hawái | Ben Warren | CC0 | https://commons.wikimedia.org/wiki/File:A_surfer_surfing_on_the_ocean_(Unsplash).jpg | recorte, WebP |
+| `cierre-*.webp` | Rio de Janeiro | Ptérodactyl Ivo | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Carioca_Surfing_-11_(6047432295).jpg | reflejada en espejo; en la página se tiñe de rojo con CSS |
+
+`portada-*.webp` (portada, fondo del rack): "Heavenly Seychelles", Yannick Bakker, CC0 (dominio público),
+https://commons.wikimedia.org/wiki/File:Heavenly_Seychelles_(Unsplash).jpg. Sin recorte; en la página se
+le pone un velo azul en el cielo y se funde arriba y abajo.
+
 Pendiente: fotos de tablas específicas (softboard, fish, longboard) y de clases con niños.

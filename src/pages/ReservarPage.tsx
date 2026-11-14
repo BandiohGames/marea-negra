@@ -4,10 +4,11 @@ import { HORARIOS, NEGOCIO, PROGRAMAS, TABLAS } from '../data';
 import { calcularArriendo } from '../lib/precios';
 import { cupoUsado, fechaFinDe, guardarReserva, hoyISO } from '../lib/reservas';
 import { AlertaError, AnchoEstable, btnPrimario, btnTexto, campo, Contador, Migaja, panel, Segmentos, Titulo } from '../components/ui';
-import { MessageCircle } from 'lucide-react';
+
 import { enlaceWhatsApp } from '../lib/whatsapp';
 import { useIdioma } from '../i18n/idioma';
 import { useNombreTabla } from '../lib/estatura';
+import { IconoWhatsApp } from '../components/IconoWhatsApp';
 
 type Tipo = 'arriendo' | 'clase';
 type Errores = Partial<Record<'ref' | 'nombre' | 'email' | 'telefono' | 'inicio' | 'dias' | 'talla' | 'horario' | 'participantes', string>>;
@@ -348,7 +349,7 @@ export default function ReservarPage() {
             rel="noopener noreferrer"
             className={`${btnTexto} mt-4 text-whatsapp`}
           >
-            <MessageCircle size={18} aria-hidden="true" /> {t('¿Dudas? Escríbenos por WhatsApp')}
+            <IconoWhatsApp size={20} /> {t('¿Dudas? Escríbenos por WhatsApp')}
           </a>
         </aside>
       </div>

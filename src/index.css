@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Shrikhand&display=swap');
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -53,6 +53,24 @@ select {
   background-repeat: no-repeat;
   background-position: right 1rem center;
   padding-right: 2.5rem;
+}
+
+/* Parallax de la franja de foto: animación ligada al scroll (scroll-driven animations).
+   Solo donde el navegador la soporta; si no, la foto queda quieta. */
+@supports (animation-timeline: view()) {
+  .franja-parallax {
+    animation: franja-parallax linear both;
+    animation-timeline: view();
+    animation-range: cover;
+  }
+}
+@keyframes franja-parallax {
+  from {
+    transform: translate3d(0, -9%, 0);
+  }
+  to {
+    transform: translate3d(0, 9%, 0);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -234,6 +252,9 @@ select {
   .paso-ola {
     display: none;
   }
+  .franja-parallax {
+    animation: none;
+  }
   .revelar-on [data-revelar] {
     opacity: 1;
     transform: none;
@@ -258,4 +279,12 @@ select {
 }
 [data-revelar-grupo] > [data-revelar]:nth-child(4n + 4) {
   --i: 3;
+}
+
+/* ---------- Portada: escena de playa ---------- */
+/* Tipografía retro de surf, solo para el gran titular de la portada. */
+.font-retro {
+  font-family: 'Shrikhand', 'Archivo', system-ui, sans-serif;
+  font-weight: 400;
+  letter-spacing: 0.005em;
 }

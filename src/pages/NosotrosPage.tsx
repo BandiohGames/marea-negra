@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Migaja, Titulo } from '../components/ui';
 import { useIdioma } from '../i18n/idioma';
+import { BandaFoto } from '../components/Fondos';
 
 const VALORES = [
   { t: 'Oficio oceánico', d: 'Enseñamos a leer el mar, las corrientes y las prioridades antes de pararse en la tabla.' },
@@ -11,7 +12,10 @@ const VALORES = [
 export default function NosotrosPage() {
   const { t } = useIdioma();
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10 md:py-16">
+    <>
+      {/* Encabezado con foto: el título se monta sobre la parte desvanecida */}
+      <BandaFoto nombre="club" />
+      <div className="relative mx-auto -mt-24 max-w-6xl px-4 pb-10 sm:-mt-28 md:-mt-36 md:pb-16">
       <Migaja items={[{ to: '/', label: 'Inicio' }, { label: 'El club' }]} />
 
       <div className="mt-8 grid gap-10 lg:grid-cols-[1fr_0.9fr]">
@@ -51,5 +55,6 @@ export default function NosotrosPage() {
         </Link>
       </div>
     </div>
+    </>
   );
 }

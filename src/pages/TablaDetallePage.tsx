@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
-import { Check, MessageCircle } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { agregarAlCarrito } from '../lib/carrito';
 import { NEGOCIO, TABLAS } from '../data';
 import { calcularArriendo } from '../lib/precios';
@@ -12,6 +12,7 @@ import { useEstatura } from '../lib/estatura';
 import { Galeria } from '../components/Galeria';
 import { useIdioma } from '../i18n/idioma';
 import { useNombreTabla } from '../lib/estatura';
+import { IconoWhatsApp } from '../components/IconoWhatsApp';
 
 const TALLAS = ['XS', 'S', 'M', 'L', 'XL'];
 
@@ -226,7 +227,7 @@ export default function TablaDetallePage() {
                 {t('Reservar solo esta')}
               </Link>
               <a href={enlaceWhatsApp(mensaje)} target="_blank" rel="noopener noreferrer" className={`${btnTexto} text-whatsapp`}>
-                <MessageCircle size={18} aria-hidden="true" /> {t('Preguntar por WhatsApp')}
+                <IconoWhatsApp size={20} /> {t('Preguntar por WhatsApp')}
               </a>
             </div>
             <p className="mt-3 text-[0.75rem] text-roca">{t('Valores ilustrativos. Se paga en el local.')}</p>

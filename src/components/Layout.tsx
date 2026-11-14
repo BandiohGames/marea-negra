@@ -1,11 +1,12 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useOutlet } from 'react-router-dom';
-import { MessageCircle, Menu, ShoppingBag, X } from 'lucide-react';
+import { Menu, ShoppingBag, X } from 'lucide-react';
 import { enlaceWhatsApp } from '../lib/whatsapp';
 import { Logo } from './Logo';
 import { CONDICIONES, NEGOCIO } from '../data';
 import { useIdioma, type Idioma, type Moneda } from '../i18n/idioma';
 import { useCarrito } from '../lib/carrito';
+import { IconoWhatsApp } from './IconoWhatsApp';
 
 const NAV = [
   { to: '/tablas', label: 'Arriendo de tablas' },
@@ -128,21 +129,129 @@ function Revelador() {
   return null;
 }
 
+const MONEDAS: { valor: Moneda; simbolo: string; nombre: string }[] = [
+  { valor: 'BRL', simbolo: 'R$', nombre: 'Real brasileño' },
+  { valor: 'USD', simbolo: 'US$', nombre: 'Dólar estadounidense' },
+  { valor: 'CLP', simbolo: '$', nombre: 'Peso chileno' },
+];
+
+/**
+ * Selector de moneda propio (el menú nativo del sistema no se puede estilizar y se veía genérico).
+ * Patrón "listbox": botón con aria-expanded, lista con aria-selected; flechas, Enter y Esc;
+ * se cierra al hacer clic fuera.
+ */
+function MenuMoneda({ claro = false }: { claro?: boolean }) {
+  const { moneda, cambiarMoneda, t } = useIdioma();
+  const [abierto, setAbierto] = useState(false);
+  const [activa, setActiva] = useState(0);
+  const caja = useRef<HTMLDivElement>(null);
+  const boton = useRef<HTMLButtonElement>(null);
+  const opciones = useRef<(HTMLLIElement | null)[]>([]);
+  const idLista = useId();
+  const actual = MONEDAS.find((m) => m.valor === moneda) ?? MONEDAS[0];
+
+  useEffect(() => {
+    if (!abierto) return;
+    const fuera = (e: MouseEvent) => { if (!caja.current?.contains(e.target as Node)) setAbierto(false); };
+    document.addEventListener('mousedown', fuera);
+    return () => document.removeEventListener('mousedown', fuera);
+  }, [abierto]);
+  useEffect(() => { if (abierto) opciones.current[activa]?.focus(); }, [abierto, activa]);
+
+  function abrir() {
+    setActiva(Math.max(0, MONEDAS.findIndex((m) => m.valor === moneda)));
+    setAbierto(true);
+  }
+  function elegir(i: number) {
+    cambiarMoneda(MONEDAS[i].valor);
+    setAbierto(false);
+    boton.current?.focus();
+  }
+  function teclas(e: React.KeyboardEvent) {
+    if (e.key === 'ArrowDown') { e.preventDefault(); setActiva((i) => (i + 1) % MONEDAS.length); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); setActiva((i) => (i - 1 + MONEDAS.length) % MONEDAS.length); }
+    else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); elegir(activa); }
+    else if (e.key === 'Escape' || e.key === 'Tab') { setAbierto(false); boton.current?.focus(); }
+  }
+
+  const ficha = 'inline-flex h-6 w-10 shrink-0 items-center justify-center rounded-full bg-sol text-[0.75rem] font-black text-tinta';
+  return (
+    <div ref={caja} className="relative">
+      <button
+        ref={boton}
+        type="button"
+        aria-haspopup="listbox"
+        aria-expanded={abierto}
+        aria-controls={idLista}
+        aria-label={`${t('Moneda')}: ${t(actual.nombre)}`}
+        onClick={() => (abierto ? setAbierto(false) : abrir())}
+        onKeyDown={(e) => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); abrir(); } }}
+        className={`inline-flex min-h-11 items-center gap-2 rounded-full py-1 pl-1.5 pr-3 text-[0.8125rem] font-bold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-sol ${
+          claro ? 'border border-tinta text-tinta hover:bg-arena-profunda' : `text-arena ${abierto ? 'bg-arena/15' : 'hover:bg-arena/10'}`
+        }`}
+      >
+        <span className={ficha} aria-hidden="true">{actual.simbolo}</span>
+        {actual.valor}
+        <svg aria-hidden="true" viewBox="0 0 12 12" className={`h-3 w-3 transition-transform ${abierto ? 'rotate-180' : ''}`}>
+          <path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </button>
+      {abierto && (
+        <ul
+          id={idLista}
+          role="listbox"
+          aria-label={t('Moneda')}
+          onKeyDown={teclas}
+          className={`aviso-entra absolute z-50 mt-2 w-60 overflow-hidden rounded-2xl border border-arena/15 bg-tinta p-1.5 text-arena shadow-[0_14px_40px_rgba(15,42,48,0.35)] right-0`}
+        >
+          {MONEDAS.map((m, i) => {
+            const elegida = m.valor === moneda;
+            return (
+              <li
+                key={m.valor}
+                ref={(el) => { opciones.current[i] = el; }}
+                role="option"
+                aria-selected={elegida}
+                tabIndex={-1}
+                onClick={() => elegir(i)}
+                onMouseEnter={() => setActiva(i)}
+                className={`flex cursor-pointer items-center gap-3 rounded-xl px-2.5 py-2 text-[0.875rem] outline-none ${i === activa ? 'bg-arena/15' : ''}`}
+              >
+                <span className={ficha} aria-hidden="true">{m.simbolo}</span>
+                <span className="flex-1">
+                  <span className="block font-bold">{m.valor}</span>
+                  <span className="block text-[0.8125rem] text-arena/70">{t(m.nombre)}</span>
+                </span>
+                {elegida && (
+                  <svg aria-hidden="true" viewBox="0 0 16 16" className="h-4 w-4 text-sol">
+                    <path d="M3 8.5 6.5 12 13 4.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 // Selectores de idioma y moneda: van en la barra superior, fuera del camino principal.
 function SelectoresUtiles({ claro = false }: { claro?: boolean }) {
-  const { idioma, cambiar, moneda, cambiarMoneda, t } = useIdioma();
+  const { idioma, cambiar, t } = useIdioma();
   const idiomas: { valor: Idioma; etiqueta: string; nombre: string }[] = [
     { valor: 'es', etiqueta: 'ES', nombre: 'Español' },
     { valor: 'pt', etiqueta: 'PT', nombre: 'Português' },
     { valor: 'en', etiqueta: 'EN', nombre: 'English' },
   ];
-  const monedas: Moneda[] = ['BRL', 'USD', 'CLP'];
   return (
     <div className="flex items-center gap-4">
-      <div role="group" aria-label={t('Idioma')} className="flex">
-        {idiomas.map((o) => (
+      <div role="group" aria-label={t('Idioma')} className="flex items-center">
+        {idiomas.map((o, i) => (
+          <span key={o.valor} className="flex items-center">
+          {/* Punto separador entre idiomas (decorativo) */}
+          {i > 0 && <span aria-hidden="true" className={`select-none text-[0.875rem] font-black ${claro ? 'text-tinta/35' : 'text-arena/40'}`}>·</span>}
           <button
-            key={o.valor}
             type="button"
             lang={o.valor === 'pt' ? 'pt-BR' : o.valor === 'en' ? 'en' : 'es-CL'}
             aria-pressed={idioma === o.valor}
@@ -152,19 +261,10 @@ function SelectoresUtiles({ claro = false }: { claro?: boolean }) {
           >
             {o.etiqueta}
           </button>
+          </span>
         ))}
       </div>
-      <label className="flex items-center gap-2 text-[0.8125rem] font-semibold">
-        <span className="sr-only">{t('Moneda')}</span>
-        <select
-          value={moneda}
-          onChange={(e) => cambiarMoneda(e.target.value as Moneda)}
-          className={`min-h-11 rounded-full bg-transparent bg-none px-3 text-[0.8125rem] font-bold ${claro ? 'border border-tinta text-tinta' : 'text-arena'}`}
-          aria-label={t('Moneda')}
-        >
-          {monedas.map((m) => <option key={m} value={m} className="text-tinta">{m}</option>)}
-        </select>
-      </label>
+      <MenuMoneda claro={claro} />
     </div>
   );
 }
@@ -337,13 +437,14 @@ function PieDePagina() {
           <p className="mt-2">{t(NEGOCIO.telefono)}</p>
           <p className="mt-1 break-words">{t(NEGOCIO.email)}</p>
           <a data-whatsapp href={enlaceWhatsApp(t('Hola, tengo una consulta.'))} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full bg-whatsapp px-4 font-bold text-white hover:brightness-110">
-            <MessageCircle size={18} aria-hidden="true" /> WhatsApp
+            <IconoWhatsApp size={20} /> WhatsApp
           </a>
         </div>
       </div>
       <div className="border-t border-arena/15">
         <p className="mx-auto max-w-6xl px-4 py-5 text-[0.8125rem] text-arena/70">
-          © {new Date().getFullYear()} {NEGOCIO.nombre}. {t('Demostración: precios, datos y opiniones son ilustrativos.')}
+          © {new Date().getFullYear()} {NEGOCIO.nombre}. {t('Demostración: precios, datos y opiniones son ilustrativos.')}{' '}
+          <Link to="/admin" className="underline underline-offset-2 hover:text-arena">{t('Panel del dueño')}</Link>
         </p>
       </div>
     </footer>
@@ -394,7 +495,7 @@ function WhatsAppFlotante() {
       tabIndex={otroVisible ? -1 : 0}
       className={`no-imprimir fixed bottom-4 right-4 z-30 inline-flex h-14 items-center gap-2 rounded-full bg-whatsapp px-4 font-bold text-white shadow-[0_6px_20px_rgba(15,42,48,0.35)] transition duration-200 hover:brightness-110 md:bottom-6 md:right-6 ${otroVisible ? 'pointer-events-none translate-y-4 opacity-0' : 'opacity-100'}`}
     >
-      <MessageCircle size={24} aria-hidden="true" />
+      <IconoWhatsApp size={26} />
       <span className="hidden sm:inline">WhatsApp</span>
     </a>
   );

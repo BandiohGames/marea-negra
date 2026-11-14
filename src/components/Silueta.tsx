@@ -76,32 +76,83 @@ export function contorno(tabla: Tabla): string {
   return `M ${n(cx)} 0 ${der.join(' ')} ${cola} ${izq.join(' ')} Z`;
 }
 
-function Cuerpo({ tabla, color, clipId }: { tabla: Tabla; color: string; clipId: string }) {
+function Cuerpo({ tabla, color, clipId, realista = false }: { tabla: Tabla; color: string; clipId: string; realista?: boolean }) {
   const f = FORMAS[tabla.categoria];
   const d = contorno(tabla);
   const L = tabla.largoCm;
-  const cx = tabla.anchoCm / 2;
+  const W = tabla.anchoCm;
+  const cx = W / 2;
   const trazo = color === '#1F4A3D' || color === '#C93A2F' || color === '#2F6F7E' ? '#F7F9F7' : '#0F2A30';
+  const id = (s: string) => `${clipId}-${s}`;
   return (
     <>
       <defs>
         <clipPath id={clipId}>
           <path d={d} />
         </clipPath>
+        {realista && (
+          <>
+            {/* Difuminados para la sombra de canto y el brillo (en cm, relativos al ancho) */}
+            <filter id={id('canto')} x="-20%" y="-5%" width="140%" height="110%">
+              <feGaussianBlur stdDeviation={W * 0.055} />
+            </filter>
+            <filter id={id('brillo')} x="-60%" y="-20%" width="220%" height="140%">
+              <feGaussianBlur stdDeviation={W * 0.16} />
+            </filter>
+            {/* Nariz apenas más iluminada y cola apenas más en sombra */}
+            <linearGradient id={id('largo')} x1="0" x2="0" y1="0" y2="1">
+              <stop offset="0" stopColor="#fff" stopOpacity="0.1" />
+              <stop offset="0.25" stopColor="#fff" stopOpacity="0" />
+              <stop offset="0.85" stopColor="#000" stopOpacity="0" />
+              <stop offset="1" stopColor="#000" stopOpacity="0.1" />
+            </linearGradient>
+            {f.blanda && (
+              // Textura de espuma: grano fino y apenas visible
+              <filter id={id('espuma')} x="0" y="0" width="100%" height="100%">
+                <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed={L} result="ruido" />
+                <feColorMatrix in="ruido" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.3 0" />
+                <feComposite in2="SourceGraphic" operator="in" />
+              </filter>
+            )}
+          </>
+        )}
       </defs>
       <path d={d} fill={color} />
       <g clipPath={`url(#${clipId})`}>
-        {f.blanda ? (
+        {realista ? (
+          <>
+            {/* Una tabla vista desde arriba es casi plana: el color domina y solo el filo de los
+                cantos se oscurece. La sombra es el propio contorno difuminado hacia adentro, así
+                sigue la forma exacta (también en la nariz y la cola) en vez de franjas rectas. */}
+            {f.blanda && <rect x={0} y={0} width={W} height={L} fill="#000" filter={`url(#${id('espuma')})`} opacity={0.45} />}
+            {!f.blanda && (
+              // Alma de madera (stringer), fina
+              <rect x={cx - 0.35} y={0} width={0.7} height={L} fill="#b48b52" opacity={0.75} />
+            )}
+            <rect x={0} y={0} width={W} height={L} fill={`url(#${id('largo')})`} />
+            <path d={d} fill="none" stroke="#000" strokeOpacity={0.32} strokeWidth={W * 0.16} filter={`url(#${id('canto')})`} />
+            {/* Brillo: la misma silueta, más chica y muy difusa, corrida hacia la luz (izquierda) */}
+            <path
+              d={d}
+              fill="#fff"
+              opacity={f.blanda ? 0.12 : 0.2}
+              filter={`url(#${id('brillo')})`}
+              transform={`translate(${cx - W * 0.1} ${L * 0.42}) scale(0.42 0.78) translate(${-cx} ${-L / 2})`}
+            />
+            {/* Tapón del leash, al centro de la cola */}
+            <circle cx={cx} cy={L * 0.955} r={Math.max(0.9, W * 0.025)} fill="#0f2a30" opacity={0.5} />
+          </>
+        ) : f.blanda ? (
           // Las tablas de espuma llevan franjas en la cubierta.
           [0.3, 0.42, 0.54].map((p) => (
-            <rect key={p} x={0} y={L * p} width={tabla.anchoCm} height={L * 0.035} fill={trazo} opacity={0.22} />
+            <rect key={p} x={0} y={L * p} width={W} height={L * 0.035} fill={trazo} opacity={0.22} />
           ))
         ) : (
           // Las tablas duras llevan el alma de madera (stringer) al centro.
           <line x1={cx} y1={0} x2={cx} y2={L} stroke={trazo} strokeWidth={1} vectorEffect="non-scaling-stroke" opacity={0.55} />
         )}
       </g>
-      <path d={d} fill="none" stroke="#0F2A30" strokeWidth={1.5} vectorEffect="non-scaling-stroke" />
+      <path d={d} fill="none" stroke={realista ? 'rgba(15,42,48,0.7)' : '#0F2A30'} strokeWidth={realista ? 1.2 : 1.5} vectorEffect="non-scaling-stroke" />
     </>
   );
 }
@@ -128,7 +179,8 @@ export function SiluetaVertical({ tabla, escala, resaltada = false, className = 
           <path d={d} stroke="#F7F9F7" strokeWidth={6} vectorEffect="non-scaling-stroke" />
         </g>
       )}
-      <Cuerpo tabla={tabla} color={colorDe(tabla)} clipId={id} />
+      {/* En el rack de la portada las tablas se ven grandes: ahí va el acabado con volumen */}
+      <Cuerpo tabla={tabla} color={colorDe(tabla)} clipId={id} realista />
     </svg>
   );
 }

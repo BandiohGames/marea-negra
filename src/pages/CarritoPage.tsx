@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { MessageCircle, Trash2 } from 'lucide-react';
+import { Trash2 } from 'lucide-react';
 import { NEGOCIO } from '../data';
 import {
   actualizarItem,
@@ -19,6 +19,7 @@ import { AlertaError, btnPrimario, btnSecundario, campo, Contador, etiquetaCampo
 import { SiluetaHorizontal } from '../components/Silueta';
 import { useIdioma } from '../i18n/idioma';
 import { useNombreTabla } from '../lib/estatura';
+import { IconoWhatsApp } from '../components/IconoWhatsApp';
 
 const TALLAS = ['XS', 'S', 'M', 'L', 'XL'];
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -74,7 +75,7 @@ function Confirmados({ codigos }: { codigos: string[] }) {
       </ul>
       <div className="mt-8 flex flex-col gap-3 sm:flex-row">
         <a href={enlaceWhatsApp(mensaje)} target="_blank" rel="noopener noreferrer" className={btnSecundario}>
-          <MessageCircle size={18} aria-hidden="true" /> {t('Avisar por WhatsApp')}
+          <IconoWhatsApp size={20} /> {t('Avisar por WhatsApp')}
         </a>
         <Link to="/" className={btnPrimario}>{t('Volver al inicio')}</Link>
       </div>
@@ -325,7 +326,7 @@ export default function CarritoPage() {
             {enviando ? t('Enviando solicitud…') : items.length === 1 ? t('Reservar esta tabla') : t('Reservar las {n} tablas').replace('{n}', String(items.length))}
           </button>
           <a href={enlaceWhatsApp(mensajeWhatsApp)} target="_blank" rel="noopener noreferrer" className={`${btnSecundario} w-full`}>
-            <MessageCircle size={18} aria-hidden="true" /> {t('Prefiero pedirlo por WhatsApp')}
+            <IconoWhatsApp size={20} /> {t('Prefiero pedirlo por WhatsApp')}
           </a>
           <p className="text-[0.8125rem] text-roca">{t('Contacto')}: {t(NEGOCIO.email)}</p>
         </form>

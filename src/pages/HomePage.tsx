@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, MessageCircle } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { CATEGORIAS, FAQ, INSTRUCTORES, PROGRAMAS } from '../data';
 import { AnchoEstable, Seccion, Titulo } from '../components/ui';
 import { useIdioma } from '../i18n/idioma';
@@ -9,6 +9,8 @@ import { HeroEditorial } from '../components/HeroEditorial';
 import { PizarraDelDia } from '../components/Pizarra';
 import { AntesDeIr } from '../components/AntesDeIr';
 import { enlaceWhatsApp } from '../lib/whatsapp';
+import { IconoWhatsApp } from '../components/IconoWhatsApp';
+import { FotoFondo, FranjaFoto } from '../components/Fondos';
 
 // Buscador en forma de frase: "Quiero arrendar una tabla de tipo Fish".
 function BuscadorRapido() {
@@ -96,10 +98,13 @@ export default function HomePage() {
       {/* Las condiciones del día y la tabla recomendada (en vez de los clásicos "tres pasos") */}
       <PizarraDelDia />
 
-      {/* Escuela */}
-      <div className="bg-arena">
+      {/* Respiro visual: una ola a todo color entre la pizarra y la escuela. El borde de ola verde
+          de la escuela va montado sobre la foto, así la foto queda siempre bajo el agua. */}
+      <FranjaFoto nombre="franja">
         <DivisorOla color="#1F4A3D" />
-      </div>
+      </FranjaFoto>
+
+      {/* Escuela */}
       <section className="bg-cochayuyo text-arena" aria-labelledby="titulo-escuela">
         <div className="mx-auto max-w-6xl px-4 pb-16 pt-6 md:pb-24">
           <div className="grid gap-6 md:grid-cols-[1.2fr_1fr] md:items-end">
@@ -168,15 +173,21 @@ export default function HomePage() {
       </Seccion>
 
       {/* Cierre */}
-      <section className="bg-copihue text-espuma" aria-labelledby="titulo-cierre">
-        <div className="mx-auto max-w-6xl px-4 py-16 md:py-20">
+      <section className="relative isolate overflow-hidden bg-copihue text-espuma" aria-labelledby="titulo-cierre">
+        {/* Foto teñida en rojo (duotono): en blanco y negro y multiplicada sobre el copihue, así
+            sigue siendo de la paleta; un degradado deja el lado del texto en rojo pleno. */}
+        <div className="absolute inset-0 -z-10" aria-hidden="true">
+          <FotoFondo nombre="cierre" decorativa className="opacity-55 mix-blend-multiply [filter:grayscale(1)_contrast(1.15)]" />
+          <div className="absolute inset-0 bg-gradient-to-r from-copihue via-copihue/70 to-copihue/10" />
+        </div>
+        <div className="mx-auto max-w-6xl px-4 py-20 md:py-28">
           <h2 data-revelar id="titulo-cierre" className="ancho-max text-[2.25rem] font-black leading-[0.95] tracking-[-0.03em] md:text-[3.5rem]">{t('¿Listo para el agua?')}</h2>
           <div className="mt-6 flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
             <p className="max-w-xl text-[1.0625rem] text-espuma/90">{t('Reserva tu tabla o tu clase en un par de minutos. Te respondemos con tu código de seguimiento.')}</p>
             <div className="flex flex-col gap-3 sm:flex-row">
               <Link to="/tablas" className="inline-flex min-h-12 items-center justify-center rounded-full bg-espuma px-6 text-[0.9375rem] font-bold text-copihue-oscuro hover:bg-arena">{t('Elegir mi tabla')}</Link>
               <a data-whatsapp href={enlaceWhatsApp(t('Hola, tengo una consulta.'))} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border-2 border-espuma px-6 text-[0.9375rem] font-bold text-espuma hover:bg-espuma hover:text-copihue-oscuro">
-                <MessageCircle size={18} aria-hidden="true" /> {t('Escribir por WhatsApp')}
+                <IconoWhatsApp size={20} /> {t('Escribir por WhatsApp')}
               </a>
             </div>
           </div>

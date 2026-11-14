@@ -4,6 +4,7 @@ import { Credito } from '../components/Galeria';
 import { Migaja, Titulo } from '../components/ui';
 import { useIdioma } from '../i18n/idioma';
 import { useNombreTabla } from '../lib/estatura';
+import { FONDOS, type NombreFondo } from '../components/Fondos';
 
 // Créditos de todas las fotos de tablas: autor, licencia y fuente de cada una.
 export default function CreditosPage() {
@@ -36,6 +37,35 @@ export default function CreditosPage() {
             </ul>
           </section>
         ))}
+        <section aria-labelledby="cr-fondos">
+          <h2 id="cr-fondos" className="font-display text-[1.25rem] font-extrabold">{t('Fotos de playa y surf')}</h2>
+          <ul className="mt-3 grid gap-4 sm:grid-cols-2">
+            {(Object.keys(FONDOS) as NombreFondo[]).map((n) => {
+              const f = FONDOS[n];
+              return (
+                <li key={n} className="flex gap-3 rounded-xl bg-espuma p-3">
+                  <img src={`/fotos/fondos/${n}-640.webp`} alt="" loading="lazy" className="h-20 w-28 shrink-0 rounded-lg object-cover" />
+                  <p className="text-[0.875rem] text-roca">
+                    {f.lugar}. {f.autor},{' '}
+                    <a href={f.pagina} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-tinta">Wikimedia Commons</a>,{' '}
+                    <a href={f.licenciaUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-tinta">{f.licencia}</a>.
+                    {f.cambios ? ` ${t('Cambios')}: ${t(f.cambios)}.` : ` ${t('Recortada.')}`}
+                  </p>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+        <section aria-labelledby="cr-portada">
+          <h2 id="cr-portada" className="font-display text-[1.25rem] font-extrabold">{t('Foto de la portada')}</h2>
+          <div className="mt-3 flex gap-3 rounded-xl bg-espuma p-3">
+            <img src="/fotos/fondos/portada-1280.webp" alt="" loading="lazy" className="h-20 w-28 shrink-0 rounded-lg object-cover" />
+            <p className="text-[0.875rem] text-roca">
+              Seychelles. Yannick Bakker,{' '}
+              <a href="https://commons.wikimedia.org/wiki/File:Heavenly_Seychelles_(Unsplash).jpg" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-tinta">Wikimedia Commons</a>, CC0.
+            </p>
+          </div>
+        </section>
         <section aria-labelledby="cr-playa">
           <h2 id="cr-playa" className="font-display text-[1.25rem] font-extrabold">{t('Foto de la playa (portada)')}</h2>
           <div className="mt-3 flex gap-3 rounded-xl bg-espuma p-3">
