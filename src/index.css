@@ -1,17 +1,17 @@
-@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Syne:wght@700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Instrument+Sans:wght@400..700&display=swap');
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  --bg-primary: #f5f2eb;
-  --bg-secondary: #eae5d9;
-  --bg-surface: #faf8f5;
-  --color-primary: #111618;
-  --color-secondary: #1b352e;
-  --color-accent: #c85a32;
-  --text-secondary: #4a5458;
-  --border-subtle: #d8d2c5;
+  --bg-primary: #f6ead7;
+  --bg-secondary: #ebd5b2;
+  --bg-surface: #fcf5e9;
+  --color-primary: #1b1a18;
+  --color-secondary: #1f4a3d;
+  --color-accent: #c93a2f;
+  --text-secondary: #5b5249;
+  --border-subtle: #dcc6a4;
 }
 
 html {
@@ -22,7 +22,7 @@ body {
   margin: 0;
   background: var(--bg-primary);
   color: var(--color-primary);
-  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  font-family: 'Instrument Sans', system-ui, sans-serif;
   font-size: 1rem;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;

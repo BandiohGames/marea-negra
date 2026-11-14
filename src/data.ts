@@ -40,7 +40,7 @@ export const TABLAS: Tabla[] = [
     stock: 3,
     descripcion: 'La tabla más estable del quiver. Flota de sobra, pesa poco y perdona las caídas: ideal para tomar la primera ola de verdad.',
     sensacion: 'Se siente como sentarse en un sillón: remas rápido y te paras sin pelear con la tabla.',
-    acento: '#D8D2C5',
+    acento: '#EBD5B2',
   },
   {
     slug: 'softboard-6-6',
@@ -58,7 +58,7 @@ export const TABLAS: Tabla[] = [
     stock: 2,
     descripcion: 'El paso siguiente al softboard grande. Más ágil para girar, todavía muy amable en olas chicas.',
     sensacion: 'Gira más rápido que el 8\'0" sin perder la sensación de flotar.',
-    acento: '#EAE5D9',
+    acento: '#F3E3C6',
   },
   {
     slug: 'mid-7-2',
@@ -76,7 +76,7 @@ export const TABLAS: Tabla[] = [
     stock: 1,
     descripcion: 'Un híbrido entre longboard y shortboard. Mucha velocidad en el traslado y control suficiente para olas con más pared.',
     sensacion: 'Remas con facilidad, bajas la pared con confianza y no te cuesta girar.',
-    acento: '#D8D2C5',
+    acento: '#EBD5B2',
   },
   {
     slug: 'fish-5-10',
@@ -94,7 +94,7 @@ export const TABLAS: Tabla[] = [
     stock: 1,
     descripcion: 'Corta, ancha y con dos quillas. Acelera en olas lentas y se siente suelta en cada curva.',
     sensacion: 'Un juguete de velocidad: cuando las olas son blandas, es la tabla que más te divierte.',
-    acento: '#EAE5D9',
+    acento: '#F3E3C6',
   },
   {
     slug: 'longboard-9-2',
@@ -112,7 +112,7 @@ export const TABLAS: Tabla[] = [
     stock: 2,
     descripcion: 'Para tomar olas largas con calma. Recorridos lentos, caminar por la tabla y disfrutar del paisaje.',
     sensacion: 'Silencio y espacio: la tabla avanza sola y tú decides cuándo cambiar de dirección.',
-    acento: '#D8D2C5',
+    acento: '#EBD5B2',
   },
   {
     slug: 'shortboard-6-0',
@@ -130,7 +130,7 @@ export const TABLAS: Tabla[] = [
     stock: 1,
     descripcion: 'Para quien ya controla la pared. Responde rápido y pide técnica: no es para aprender, es para afinar.',
     sensacion: 'Cada giro se nota. Si entras bien, la tabla te devuelve la energía de la ola.',
-    acento: '#EAE5D9',
+    acento: '#F3E3C6',
   },
 ];
 
@@ -249,7 +249,7 @@ export const CONDICIONES = {
 };
 
 export const NEGOCIO = {
-  nombre: 'Marea Negra',
+  nombre: 'Quila Surf Club',
   descriptor: 'Quiver Club & Escuela de Surf',
   ciudad: 'Pichilemu, Chile',
   direccion: 'Av. Costanera, sector La Puntilla (dirección de ejemplo)',

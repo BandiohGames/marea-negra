@@ -1,4 +1,4 @@
-# Marea Negra · Demo
+# Quila Surf Club · Demo
 
 Demostración de sitio para un arriendo de tablas de surf y una escuela en Pichilemu, Chile.
 
@@ -19,8 +19,8 @@ npm run preview  # sirve dist/ para probar la compilación
 
 ## Qué incluye
 
-- Arriendo de tablas: catálogo con filtros, ficha técnica, calculadora en CLP (descuentos por 3 y 7 días, traje y botines) y reserva con código `MN-ARR-…`.
-- Escuela: programas, temario, horarios por bloque con cupo máximo y reserva con código `MN-CLS-…`.
+- Arriendo de tablas: catálogo con filtros, ficha técnica, calculadora en CLP (descuentos por 3 y 7 días, traje y botines) y reserva con código `QS-ARR-…`.
+- Escuela: programas, temario, horarios por bloque con cupo máximo y reserva con código `QS-CLS-…`.
 - Consulta de reserva por código y panel de administración de demostración (sin login).
 - Páginas de FAQ, nosotros, contacto, privacidad, términos y 404.
 

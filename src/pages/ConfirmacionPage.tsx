@@ -1,8 +1,8 @@
 import { Link, useParams } from 'react-router-dom';
 import { buscarReserva, type Estado } from '../lib/reservas';
-import { formatoClp } from '../lib/precios';
 import { btnPrimario, btnSecundario, EstadoVacio, Etiqueta, Migaja, Titulo } from '../components/ui';
 import { NEGOCIO } from '../data';
+import { useIdioma } from '../i18n/idioma';
 
 const ETIQUETAS: Record<Estado, { texto: string; clase: string }> = {
   PENDIENTE: { texto: 'Solicitud recibida', clase: 'text-aviso' },
@@ -12,23 +12,24 @@ const ETIQUETAS: Record<Estado, { texto: string; clase: string }> = {
   CANCELADA: { texto: 'Cancelada', clase: 'text-peligro' },
 };
 
-function formatoFecha(iso: string) {
-  const [y, m, d] = iso.split('-').map(Number);
-  return new Date(y, m - 1, d).toLocaleDateString('es-CL', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-}
-
 export default function ConfirmacionPage() {
+  const { t, clp, locale } = useIdioma();
   const { codigo = '' } = useParams();
   const reserva = buscarReserva(codigo);
+
+  function formatoFecha(iso: string) {
+    const [y, m, d] = iso.split('-').map(Number);
+    return new Date(y, m - 1, d).toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  }
 
   if (!reserva) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-16">
         <Migaja items={[{ to: '/', label: 'Inicio' }, { label: 'Reserva' }]} />
         <div className="mt-8">
-          <EstadoVacio titulo="No encontramos esa reserva" texto="Revisa el código (por ejemplo MN-ARR-1234) o vuelve a buscarlo." />
+          <EstadoVacio titulo="No encontramos esa reserva" texto="Revisa el código (por ejemplo QS-ARR-1234) o vuelve a buscarlo." />
           <div className="mt-6 flex justify-center">
-            <Link to="/consultar" className={btnSecundario}>Consultar otro código</Link>
+            <Link to="/consultar" className={btnSecundario}>{t('Consultar otro código')}</Link>
           </div>
         </div>
       </div>
@@ -43,77 +44,77 @@ export default function ConfirmacionPage() {
       <Migaja items={[{ to: '/', label: 'Inicio' }, { label: 'Confirmación' }]} />
 
       <div className="mt-8 border-l-4 border-ok bg-espuma p-6">
-        <p role="status" className="font-mono text-[0.8125rem] uppercase text-ok">Solicitud enviada</p>
-        <Titulo className="mt-2">¡Listo, recibimos tu solicitud!</Titulo>
+        <p role="status" className="text-[0.875rem] font-semibold text-ok">{t('Solicitud enviada')}</p>
+        <Titulo className="mt-2">{t('¡Listo, recibimos tu solicitud!')}</Titulo>
         <p className="mt-3 text-roca">
-          Guarda tu código. Te contactaremos a {reserva.email} para confirmar disponibilidad. El pago se hace en el local.
+          {t('Guarda tu código. Te contactaremos a')} {reserva.email} {t('para confirmar disponibilidad. El pago se hace en el local.')}
         </p>
       </div>
 
       <div className="mt-8 border border-linea bg-espuma">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-linea px-6 py-4">
-          <p className="font-mono text-[1.0625rem] font-semibold tracking-[0.04em]" aria-label={`Código de reserva ${reserva.codigo}`}>{reserva.codigo}</p>
-          <p className={`font-mono text-[0.8125rem] uppercase ${estado.clase}`}>{estado.texto}</p>
+          <p className="text-[1.0625rem] font-semibold tracking-[0.04em]" aria-label={`${t('Código de reserva')} ${reserva.codigo}`}>{reserva.codigo}</p>
+          <p className={`text-[0.875rem] font-semibold ${estado.clase}`}>{t(estado.texto)}</p>
         </div>
 
         <dl className="divide-y divide-linea px-6">
           <div className="grid gap-1 py-4 sm:grid-cols-[160px_1fr]">
-            <dt className="font-mono text-[0.8125rem] uppercase text-roca">{esArriendo ? 'Tabla' : 'Programa'}</dt>
+            <dt className="text-[0.875rem] font-semibold text-roca">{esArriendo ? t('Tabla') : t('Programa')}</dt>
             <dd className="font-semibold">{reserva.referenciaNombre}</dd>
           </div>
           <div className="grid gap-1 py-4 sm:grid-cols-[160px_1fr]">
-            <dt className="font-mono text-[0.8125rem] uppercase text-roca">Fecha</dt>
+            <dt className="text-[0.875rem] font-semibold text-roca">{t('Fecha')}</dt>
             <dd>
               {esArriendo && reserva.modo === 'medio'
-                ? `${formatoFecha(reserva.fechaInicio)} · medio día`
-                : `${formatoFecha(reserva.fechaInicio)} al ${formatoFecha(reserva.fechaFin)}`}
-              {esArriendo && reserva.modo === 'dias' && reserva.dias ? ` · ${reserva.dias} día(s)` : ''}
-              {!esArriendo && reserva.horario ? ` · ${reserva.horario} hrs` : ''}
+                ? `${formatoFecha(reserva.fechaInicio)} · ${t('medio día')}`
+                : `${formatoFecha(reserva.fechaInicio)} ${t('al')} ${formatoFecha(reserva.fechaFin)}`}
+              {esArriendo && reserva.modo === 'dias' && reserva.dias ? ` · ${reserva.dias} ${t('día(s)')}` : ''}
+              {!esArriendo && reserva.horario ? ` · ${reserva.horario} ${t('hrs')}` : ''}
             </dd>
           </div>
           {!esArriendo && (
             <div className="grid gap-1 py-4 sm:grid-cols-[160px_1fr]">
-              <dt className="font-mono text-[0.8125rem] uppercase text-roca">Personas</dt>
-              <dd>{reserva.participantes} · nivel: {reserva.nivel}</dd>
+              <dt className="text-[0.875rem] font-semibold text-roca">{t('Personas')}</dt>
+              <dd>{reserva.participantes} · {t('nivel')}: {reserva.nivel && t(reserva.nivel)}</dd>
             </div>
           )}
           {(reserva.traje || reserva.necesitaEquipo) && (
             <div className="grid gap-1 py-4 sm:grid-cols-[160px_1fr]">
-              <dt className="font-mono text-[0.8125rem] uppercase text-roca">Traje</dt>
-              <dd>Talla {reserva.tallaTraje}{reserva.botines ? ' · con botines' : ''}</dd>
+              <dt className="text-[0.875rem] font-semibold text-roca">{t('Traje')}</dt>
+              <dd>{t('Talla')} {reserva.tallaTraje}{reserva.botines ? ` · ${t('con botines')}` : ''}</dd>
             </div>
           )}
           <div className="grid gap-1 py-4 sm:grid-cols-[160px_1fr]">
-            <dt className="font-mono text-[0.8125rem] uppercase text-roca">Nombre</dt>
+            <dt className="text-[0.875rem] font-semibold text-roca">{t('Nombre')}</dt>
             <dd>{reserva.nombre}</dd>
           </div>
           <div className="grid gap-1 py-4 sm:grid-cols-[160px_1fr]">
-            <dt className="font-mono text-[0.8125rem] uppercase text-roca">Total</dt>
-            <dd className="font-mono text-[1.0625rem] font-semibold">{formatoClp.format(reserva.total)} <span className="text-[0.75rem] font-normal text-roca">(ilustrativo)</span></dd>
+            <dt className="text-[0.875rem] font-semibold text-roca">{t('Total')}</dt>
+            <dd className="text-[1.0625rem] font-semibold">{clp(reserva.total)} <span className="text-[0.75rem] font-normal text-roca">({t('ilustrativo')})</span></dd>
           </div>
         </dl>
       </div>
 
       <section className="mt-8 grid gap-6 md:grid-cols-2">
         <div>
-          <Etiqueta>Antes de llegar</Etiqueta>
+          <Etiqueta>{t('Antes de llegar')}</Etiqueta>
           <ul className="mt-3 list-inside list-disc space-y-2 text-[0.9375rem] text-roca">
-            <li>Retiro en {NEGOCIO.direccion}.</li>
-            <li>Llega 15 minutos antes de tu hora.</li>
-            <li>Lleva protector solar y una toalla.</li>
+            <li>{t('Retiro en')} {t(NEGOCIO.direccion)}.</li>
+            <li>{t('Llega 15 minutos antes de tu hora.')}</li>
+            <li>{t('Lleva protector solar y una toalla.')}</li>
           </ul>
         </div>
         <div>
-          <Etiqueta>Cancelación</Etiqueta>
+          <Etiqueta>{t('Cancelación')}</Etiqueta>
           <p className="mt-3 text-[0.9375rem] text-roca">
-            Más de 48 horas: devolución completa. 24 a 48 horas: 50 %. Menos de 24 horas: sin devolución, salvo cambio de fecha.
+            {t('Más de 48 horas: devolución completa. 24 a 48 horas: 50 %. Menos de 24 horas: sin devolución, salvo cambio de fecha.')}
           </p>
         </div>
       </section>
 
       <div className="mt-10 flex flex-col gap-3 sm:flex-row">
-        <button type="button" onClick={() => window.print()} className={btnSecundario}>Imprimir comprobante</button>
-        <Link to="/" className={btnPrimario}>Volver al inicio</Link>
+        <button type="button" onClick={() => window.print()} className={btnSecundario}>{t('Imprimir comprobante')}</button>
+        <Link to="/" className={btnPrimario}>{t('Volver al inicio')}</Link>
       </div>
     </div>
   );

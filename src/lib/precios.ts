@@ -1,11 +1,5 @@
 import { NEGOCIO, type Tabla } from '../data';
 
-export const formatoClp = new Intl.NumberFormat('es-CL', {
-  style: 'currency',
-  currency: 'CLP',
-  maximumFractionDigits: 0,
-});
-
 export interface DesgloseArriendo {
   modo: 'medio' | 'dias';
   dias: number;

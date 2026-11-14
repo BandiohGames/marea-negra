@@ -1,20 +1,26 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { HORARIOS, NEGOCIO, PROGRAMAS, TABLAS } from '../data';
-import { calcularArriendo, formatoClp } from '../lib/precios';
+import { calcularArriendo } from '../lib/precios';
 import { cupoUsado, fechaFinDe, guardarReserva, hoyISO } from '../lib/reservas';
 import { AlertaError, btnPrimario, campo, Etiqueta, Migaja, Titulo } from '../components/ui';
+import { useIdioma } from '../i18n/idioma';
 
 type Tipo = 'arriendo' | 'clase';
 type Errores = Partial<Record<'ref' | 'nombre' | 'email' | 'telefono' | 'inicio' | 'dias' | 'talla' | 'horario' | 'participantes', string>>;
 
 const TALLAS = ['XS', 'S', 'M', 'L', 'XL'];
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const NIVELES_CLASE = [
+  'Nunca me he parado en una tabla',
+  'Me paro, pero me cuesta en olas con pared',
+  'Surfeo con regularidad',
+];
 
 function Campo({ id, label, error, children }: { id: string; label: string; error?: string; children: ReactNode }) {
   return (
     <div>
-      <label htmlFor={id} className="font-mono text-[0.8125rem] uppercase text-roca">{label}</label>
+      <label htmlFor={id} className="text-[0.875rem] font-semibold text-roca">{label}</label>
       {children}
       {error && <p id={`${id}-error`} className="mt-1 text-[0.875rem] text-peligro">{error}</p>}
     </div>
@@ -22,6 +28,7 @@ function Campo({ id, label, error, children }: { id: string; label: string; erro
 }
 
 export default function ReservarPage() {
+  const { t, clp } = useIdioma();
   const [params] = useSearchParams();
   const navigate = useNavigate();
 
@@ -34,7 +41,7 @@ export default function ReservarPage() {
   const [botines, setBotines] = useState(params.get('botines') === '1');
   const [horario, setHorario] = useState(HORARIOS[0]);
   const [participantes, setParticipantes] = useState(1);
-  const [nivel, setNivel] = useState('Principiante');
+  const [nivel, setNivel] = useState(NIVELES_CLASE[0]);
   const [necesitaEquipo, setNecesitaEquipo] = useState(false);
   const [talla, setTalla] = useState('');
   const [nombre, setNombre] = useState('');
@@ -44,9 +51,10 @@ export default function ReservarPage() {
 
   const [errores, setErrores] = useState<Errores>({});
   const [errorGeneral, setErrorGeneral] = useState('');
+  const [errorCupo, setErrorCupo] = useState(1);
   const [enviando, setEnviando] = useState(false);
 
-  const tabla = tipo === 'arriendo' ? TABLAS.find((t) => t.slug === ref) : undefined;
+  const tabla = tipo === 'arriendo' ? TABLAS.find((tb) => tb.slug === ref) : undefined;
   const programa = tipo === 'clase' ? PROGRAMAS.find((p) => p.slug === ref) : undefined;
 
   // Vista previa del total: el servidor (aquí, la misma función) es quien lo confirma.
@@ -56,10 +64,10 @@ export default function ReservarPage() {
     const d = calcularArriendo(tabla, { modo, dias, traje, botines });
     total = d.total;
     const fin = modo === 'medio' ? inicio : fechaFinDe(inicio, d.dias);
-    resumenFechas = modo === 'medio' ? `Medio día · ${inicio}` : `${inicio} al ${fin} · ${d.dias} día(s)`;
+    resumenFechas = modo === 'medio' ? `${t('Medio día')} · ${inicio}` : `${inicio} ${t('al')} ${fin} · ${d.dias} ${t('día(s)')}`;
   } else if (programa) {
     total = programa.precioClp * participantes;
-    resumenFechas = `${inicio} · ${horario} hrs`;
+    resumenFechas = `${inicio} · ${horario} ${t('hrs')}`;
   }
 
   function validar(): Errores {
@@ -76,7 +84,7 @@ export default function ReservarPage() {
       if (!HORARIOS.includes(horario)) e.horario = 'Elige un bloque horario.';
       if (necesitaEquipo && !talla) e.talla = 'Elige la talla del traje.';
       if (programa && (participantes < 1 || participantes > programa.maxAlumnos)) {
-        e.participantes = `Este programa admite entre 1 y ${programa.maxAlumnos} persona(s).`;
+        e.participantes = 'Este programa admite entre 1 y {max} persona(s).'.replace('{max}', String(programa.maxAlumnos));
       }
     }
     return e;
@@ -127,7 +135,8 @@ export default function ReservarPage() {
       const ocupados = cupoUsado(programa.slug, inicio, horario);
       if (ocupados + participantes > programa.maxAlumnos) {
         setEnviando(false);
-        setErrorGeneral(`Ese bloque ya no tiene cupo para ${participantes} persona(s). Elige otro horario o fecha.`);
+        setErrorGeneral('Ese bloque ya no tiene cupo para {n} persona(s). Elige otro horario o fecha.');
+        setErrorCupo(participantes);
         return;
       }
       const res = guardarReserva({
@@ -161,73 +170,73 @@ export default function ReservarPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 md:py-16">
       <Migaja items={[{ to: '/', label: 'Inicio' }, { label: 'Reservar' }]} />
-      <Etiqueta>Reserva</Etiqueta>
-      <Titulo className="mt-3">{titulo}</Titulo>
+      <Etiqueta>{t('Reserva')}</Etiqueta>
+      <Titulo className="mt-3">{t(titulo)}</Titulo>
       <p className="mt-3 max-w-2xl text-roca">
-        Esta solicitud bloquea tu cupo mientras la revisamos. El pago se hace en el local antes de retirar la tabla o entrar a clase.
+        {t('Esta solicitud bloquea tu cupo mientras la revisamos. El pago se hace en el local antes de retirar la tabla o entrar a clase.')}
       </p>
 
       <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_360px]">
         <form onSubmit={enviar} noValidate className="space-y-10">
           <fieldset>
-            <legend className="font-display text-[1.25rem] font-bold">1. ¿Qué quieres reservar?</legend>
+            <legend className="font-display text-[1.25rem] font-bold">1. {t('¿Qué quieres reservar?')}</legend>
             <div className="mt-4 grid grid-cols-2 gap-2">
               {([['arriendo', 'Arriendo de tabla'], ['clase', 'Clase de surf']] as const).map(([v, l]) => (
-                <label key={v} className={`flex min-h-12 cursor-pointer items-center justify-center border text-[0.9375rem] font-semibold ${tipo === v ? 'border-basalto bg-basalto text-arena' : 'border-linea hover:bg-piedra'}`}>
+                <label key={v} className={`flex min-h-12 cursor-pointer items-center justify-center border text-[0.9375rem] font-semibold ${tipo === v ? 'border-tinta bg-tinta text-arena' : 'border-linea hover:bg-arena-profunda'}`}>
                   <input type="radio" name="tipo" value={v} checked={tipo === v} onChange={() => { setTipo(v); setRef(''); setErrores({}); }} className="sr-only" />
-                  {l}
+                  {t(l)}
                 </label>
               ))}
             </div>
             <div className="mt-5">
-              <Campo id="ref" label={tipo === 'arriendo' ? 'Tabla' : 'Programa'} error={errores.ref}>
+              <Campo id="ref" label={tipo === 'arriendo' ? t('Tabla') : t('Programa')} error={errores.ref ? t(errores.ref) : undefined}>
                 <select id="ref" className={campo} value={ref} onChange={(e) => setRef(e.target.value)} aria-invalid={!!errores.ref} aria-describedby={errores.ref ? 'ref-error' : undefined}>
-                  <option value="">Selecciona…</option>
+                  <option value="">{t('Selecciona…')}</option>
                   {tipo === 'arriendo'
-                    ? TABLAS.map((t) => <option key={t.slug} value={t.slug}>{t.nombre} · {formatoClp.format(t.precioMedioDia)} medio día</option>)
-                    : PROGRAMAS.map((p) => <option key={p.slug} value={p.slug}>{p.nombre} · {formatoClp.format(p.precioClp)} por persona</option>)}
+                    ? TABLAS.map((tb) => <option key={tb.slug} value={tb.slug}>{tb.nombre} · {clp(tb.precioMedioDia)} {t('medio día')}</option>)
+                    : PROGRAMAS.map((p) => <option key={p.slug} value={p.slug}>{p.nombre} · {clp(p.precioClp)} {t('por persona')}</option>)}
                 </select>
               </Campo>
             </div>
           </fieldset>
 
           <fieldset className="space-y-5">
-            <legend className="font-display text-[1.25rem] font-bold">2. Fecha y detalles</legend>
+            <legend className="font-display text-[1.25rem] font-bold">2. {t('Fecha y detalles')}</legend>
             {tipo === 'arriendo' ? (
               <>
                 <div className="grid gap-2 sm:grid-cols-2">
                   <div>
-                    <span className="font-mono text-[0.8125rem] uppercase text-roca">Modalidad</span>
+                    <span className="text-[0.875rem] font-semibold text-roca">{t('Modalidad')}</span>
                     <div className="mt-2 grid grid-cols-2 gap-2">
                       {([['dias', 'Por días'], ['medio', 'Medio día']] as const).map(([v, l]) => (
-                        <label key={v} className={`flex min-h-12 cursor-pointer items-center justify-center border text-[0.9375rem] font-semibold ${modo === v ? 'border-basalto bg-basalto text-arena' : 'border-linea hover:bg-piedra'}`}>
+                        <label key={v} className={`flex min-h-12 cursor-pointer items-center justify-center border text-[0.9375rem] font-semibold ${modo === v ? 'border-tinta bg-tinta text-arena' : 'border-linea hover:bg-arena-profunda'}`}>
                           <input type="radio" name="modo" value={v} checked={modo === v} onChange={() => setModo(v)} className="sr-only" />
-                          {l}
+                          {t(l)}
                         </label>
                       ))}
                     </div>
                   </div>
-                  <Campo id="dias" label="Días" error={errores.dias}>
+                  <Campo id="dias" label={t('Días')} error={errores.dias ? t(errores.dias) : undefined}>
                     <input id="dias" type="number" min={1} max={7} disabled={modo === 'medio'} value={modo === 'medio' ? 1 : dias} onChange={(e) => setDias(Number(e.target.value))} className={campo} aria-invalid={!!errores.dias} />
                   </Campo>
                 </div>
-                <Campo id="inicio" label="Fecha de inicio" error={errores.inicio}>
+                <Campo id="inicio" label={t('Fecha de inicio')} error={errores.inicio ? t(errores.inicio) : undefined}>
                   <input id="inicio" type="date" min={hoyISO()} value={inicio} onChange={(e) => setInicio(e.target.value)} className={campo} aria-invalid={!!errores.inicio} />
                 </Campo>
                 <div className="space-y-3">
                   <label className="flex min-h-12 cursor-pointer items-center gap-3">
-                    <input type="checkbox" className="h-5 w-5 accent-basalto" checked={traje} onChange={(e) => setTraje(e.target.checked)} />
-                    Arriendo traje 4/3 mm · {formatoClp.format(NEGOCIO.precioTrajeDia)} por día
+                    <input type="checkbox" className="h-5 w-5 accent-tinta" checked={traje} onChange={(e) => setTraje(e.target.checked)} />
+                    {t('Arriendo traje 4/3 mm')} · {clp(NEGOCIO.precioTrajeDia)} {t('por día')}
                   </label>
                   <label className="flex min-h-12 cursor-pointer items-center gap-3">
-                    <input type="checkbox" className="h-5 w-5 accent-basalto" checked={botines} onChange={(e) => setBotines(e.target.checked)} />
-                    Botines de agua fría · {formatoClp.format(NEGOCIO.precioBotinesDia)} por día
+                    <input type="checkbox" className="h-5 w-5 accent-tinta" checked={botines} onChange={(e) => setBotines(e.target.checked)} />
+                    {t('Botines de agua fría')} · {clp(NEGOCIO.precioBotinesDia)} {t('por día')}
                   </label>
                   {traje && (
-                    <Campo id="talla" label="Talla del traje" error={errores.talla}>
+                    <Campo id="talla" label={t('Talla del traje')} error={errores.talla ? t(errores.talla) : undefined}>
                       <select id="talla" className={campo} value={talla} onChange={(e) => setTalla(e.target.value)} aria-invalid={!!errores.talla}>
-                        <option value="">Selecciona…</option>
-                        {TALLAS.map((t) => <option key={t}>{t}</option>)}
+                        <option value="">{t('Selecciona…')}</option>
+                        {TALLAS.map((tl) => <option key={tl}>{tl}</option>)}
                       </select>
                     </Campo>
                   )}
@@ -235,36 +244,34 @@ export default function ReservarPage() {
               </>
             ) : (
               <>
-                <Campo id="inicio" label="Fecha" error={errores.inicio}>
+                <Campo id="inicio" label={t('Fecha')} error={errores.inicio ? t(errores.inicio) : undefined}>
                   <input id="inicio" type="date" min={hoyISO()} value={inicio} onChange={(e) => setInicio(e.target.value)} className={campo} aria-invalid={!!errores.inicio} />
                 </Campo>
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <Campo id="horario" label="Bloque horario" error={errores.horario}>
+                  <Campo id="horario" label={t('Bloque horario')} error={errores.horario ? t(errores.horario) : undefined}>
                     <select id="horario" className={campo} value={horario} onChange={(e) => setHorario(e.target.value)}>
                       {HORARIOS.map((h) => <option key={h}>{h}</option>)}
                     </select>
                   </Campo>
-                  <Campo id="participantes" label="Personas" error={errores.participantes}>
+                  <Campo id="participantes" label={t('Personas')} error={errores.participantes ? t(errores.participantes) : undefined}>
                     <input id="participantes" type="number" min={1} max={programa?.maxAlumnos ?? 4} value={participantes} onChange={(e) => setParticipantes(Number(e.target.value))} className={campo} />
                   </Campo>
                 </div>
-                <Campo id="nivel" label="Tu nivel de experiencia">
+                <Campo id="nivel" label={t('Tu nivel de experiencia')}>
                   <select id="nivel" className={campo} value={nivel} onChange={(e) => setNivel(e.target.value)}>
-                    <option>Nunca me he parado en una tabla</option>
-                    <option>Me paro, pero me cuesta en olas con pared</option>
-                    <option>Surfeo con regularidad</option>
+                    {NIVELES_CLASE.map((n) => <option key={n} value={n}>{t(n)}</option>)}
                   </select>
                 </Campo>
                 <div className="space-y-3">
                   <label className="flex min-h-12 cursor-pointer items-center gap-3">
-                    <input type="checkbox" className="h-5 w-5 accent-basalto" checked={necesitaEquipo} onChange={(e) => setNecesitaEquipo(e.target.checked)} />
-                    Necesito traje y tabla (incluidos en el programa)
+                    <input type="checkbox" className="h-5 w-5 accent-tinta" checked={necesitaEquipo} onChange={(e) => setNecesitaEquipo(e.target.checked)} />
+                    {t('Necesito traje y tabla (incluidos en el programa)')}
                   </label>
                   {necesitaEquipo && (
-                    <Campo id="talla" label="Talla del traje" error={errores.talla}>
+                    <Campo id="talla" label={t('Talla del traje')} error={errores.talla ? t(errores.talla) : undefined}>
                       <select id="talla" className={campo} value={talla} onChange={(e) => setTalla(e.target.value)} aria-invalid={!!errores.talla}>
-                        <option value="">Selecciona…</option>
-                        {TALLAS.map((t) => <option key={t}>{t}</option>)}
+                        <option value="">{t('Selecciona…')}</option>
+                        {TALLAS.map((tl) => <option key={tl}>{tl}</option>)}
                       </select>
                     </Campo>
                   )}
@@ -274,48 +281,50 @@ export default function ReservarPage() {
           </fieldset>
 
           <fieldset className="space-y-5">
-            <legend className="font-display text-[1.25rem] font-bold">3. Tus datos</legend>
-            <Campo id="nombre" label="Nombre completo" error={errores.nombre}>
+            <legend className="font-display text-[1.25rem] font-bold">3. {t('Tus datos')}</legend>
+            <Campo id="nombre" label={t('Nombre completo')} error={errores.nombre ? t(errores.nombre) : undefined}>
               <input id="nombre" autoComplete="name" className={campo} value={nombre} onChange={(e) => setNombre(e.target.value)} aria-invalid={!!errores.nombre} aria-describedby={errores.nombre ? 'nombre-error' : undefined} />
             </Campo>
             <div className="grid gap-4 sm:grid-cols-2">
-              <Campo id="email" label="Correo" error={errores.email}>
+              <Campo id="email" label={t('Correo')} error={errores.email ? t(errores.email) : undefined}>
                 <input id="email" type="email" autoComplete="email" className={campo} value={email} onChange={(e) => setEmail(e.target.value)} aria-invalid={!!errores.email} aria-describedby={errores.email ? 'email-error' : undefined} />
               </Campo>
-              <Campo id="telefono" label="Teléfono / WhatsApp" error={errores.telefono}>
+              <Campo id="telefono" label={t('Teléfono / WhatsApp')} error={errores.telefono ? t(errores.telefono) : undefined}>
                 <input id="telefono" type="tel" autoComplete="tel" className={campo} value={telefono} onChange={(e) => setTelefono(e.target.value)} placeholder="+56 9 1234 5678" aria-invalid={!!errores.telefono} aria-describedby={errores.telefono ? 'telefono-error' : undefined} />
               </Campo>
             </div>
-            <Campo id="notas" label="Notas (opcional)">
+            <Campo id="notas" label={t('Notas (opcional)')}>
               <textarea id="notas" rows={3} className={campo} value={notas} onChange={(e) => setNotas(e.target.value)} maxLength={500} />
             </Campo>
           </fieldset>
 
-          {errorGeneral && <AlertaError>{errorGeneral}</AlertaError>}
+          {errorGeneral && (
+        <AlertaError>{t(errorGeneral).replace('{n}', String(errorCupo))}</AlertaError>
+      )}
 
           <button type="submit" className={`${btnPrimario} w-full sm:w-auto`} disabled={enviando}>
-            {enviando ? 'Enviando solicitud…' : 'Enviar solicitud'}
+            {enviando ? t('Enviando solicitud…') : t('Enviar solicitud')}
           </button>
         </form>
 
-        <aside className="h-fit border border-basalto bg-espuma p-6 lg:sticky lg:top-24" aria-label="Resumen de la reserva">
-          <h2 className="font-display text-[1.125rem] font-bold">Resumen</h2>
+        <aside className="h-fit border border-tinta bg-espuma p-6 lg:sticky lg:top-24" aria-label={t('Resumen de la reserva')}>
+          <h2 className="font-display text-[1.125rem] font-bold">{t('Resumen')}</h2>
           {tabla || programa ? (
             <>
               <p className="mt-4 text-[1.0625rem] font-semibold">{tabla?.nombre ?? programa?.nombre}</p>
-              <p className="mt-1 font-mono text-[0.8125rem] text-roca">{resumenFechas}</p>
-              <p className="mt-6 flex justify-between border-t border-linea pt-4 font-mono text-[1.125rem] font-semibold">
-                <span>Total</span>
-                <span>{formatoClp.format(total)}</span>
+              <p className="mt-1 text-[0.875rem] text-roca">{resumenFechas}</p>
+              <p className="mt-6 flex justify-between border-t border-linea pt-4 text-[1.125rem] font-semibold">
+                <span>{t('Total')}</span>
+                <span>{clp(total)}</span>
               </p>
-              <p className="mt-2 font-mono text-[0.75rem] text-roca">Ilustrativo. Se paga en el local.</p>
+              <p className="mt-2 text-[0.75rem] text-roca">{t('Ilustrativo. Se paga en el local.')}</p>
             </>
           ) : (
-            <p className="mt-4 text-roca">Elige una tabla o un programa para ver el total.</p>
+            <p className="mt-4 text-roca">{t('Elige una tabla o un programa para ver el total.')}</p>
           )}
           <p className="mt-6 text-[0.875rem] text-roca">
-            Cancelaciones con más de 48 horas tienen devolución completa. Revisa las condiciones en{' '}
-            <Link to="/terminos" className="underline underline-offset-4">términos y condiciones</Link>.
+            {t('Cancelaciones con más de 48 horas tienen devolución completa. Revisa las condiciones en')}{' '}
+            <Link to="/terminos" className="underline underline-offset-4">{t('términos y condiciones')}</Link>.
           </p>
         </aside>
       </div>

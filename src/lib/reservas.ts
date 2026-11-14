@@ -30,7 +30,7 @@ export interface Reserva {
   notas: string;
 }
 
-const CLAVE = 'marea-negra-reservas-v1';
+const CLAVE = 'quila-surf-reservas-v1';
 
 function leer(): Reserva[] {
   try {
@@ -63,7 +63,7 @@ export function actualizarEstado(codigo: string, estado: Estado) {
 }
 
 function generarCodigo(tipo: 'arriendo' | 'clase', existentes: Set<string>): string {
-  const prefijo = tipo === 'arriendo' ? 'MN-ARR' : 'MN-CLS';
+  const prefijo = tipo === 'arriendo' ? 'QS-ARR' : 'QS-CLS';
   let codigo = '';
   do {
     codigo = `${prefijo}-${Math.floor(1000 + Math.random() * 9000)}`;

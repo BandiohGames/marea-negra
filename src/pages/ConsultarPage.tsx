@@ -2,8 +2,10 @@ import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { buscarReserva } from '../lib/reservas';
 import { AlertaError, btnPrimario, campo, Etiqueta, Migaja, Titulo } from '../components/ui';
+import { useIdioma } from '../i18n/idioma';
 
 export default function ConsultarPage() {
+  const { t } = useIdioma();
   const navigate = useNavigate();
   const [codigo, setCodigo] = useState('');
   const [error, setError] = useState('');
@@ -11,8 +13,8 @@ export default function ConsultarPage() {
   function buscar(e: FormEvent) {
     e.preventDefault();
     const c = codigo.trim().toUpperCase();
-    if (!/^MN-(ARR|CLS)-\d{4}$/.test(c)) {
-      setError('El código tiene el formato MN-ARR-1234 o MN-CLS-1234.');
+    if (!/^QS-(ARR|CLS)-\d{4}$/.test(c)) {
+      setError('El código tiene el formato QS-ARR-1234 o QS-CLS-1234.');
       return;
     }
     if (!buscarReserva(c)) {
@@ -26,17 +28,17 @@ export default function ConsultarPage() {
     <div className="mx-auto max-w-xl px-4 py-16">
       <Migaja items={[{ to: '/', label: 'Inicio' }, { label: 'Consultar reserva' }]} />
       <div className="mt-8">
-        <Etiqueta>Consultar reserva</Etiqueta>
-        <Titulo className="mt-3">¿Tienes tu código?</Titulo>
-        <p className="mt-3 text-roca">Escríbelo tal como aparece en tu comprobante, por ejemplo MN-ARR-1234.</p>
+        <Etiqueta>{t('Consultar reserva')}</Etiqueta>
+        <Titulo className="mt-3">{t('¿Tienes tu código?')}</Titulo>
+        <p className="mt-3 text-roca">{t('Escríbelo tal como aparece en tu comprobante, por ejemplo QS-ARR-1234.')}</p>
       </div>
       <form onSubmit={buscar} noValidate className="mt-8 space-y-4">
         <div>
-          <label htmlFor="codigo" className="font-mono text-[0.8125rem] uppercase text-roca">Código de reserva</label>
-          <input id="codigo" className={`${campo} font-mono uppercase`} value={codigo} onChange={(e) => setCodigo(e.target.value)} placeholder="MN-ARR-1234" autoComplete="off" aria-invalid={!!error} />
+          <label htmlFor="codigo" className="text-[0.875rem] font-semibold text-roca">{t('Código de reserva')}</label>
+          <input id="codigo" className={`${campo} uppercase`} value={codigo} onChange={(e) => setCodigo(e.target.value)} placeholder="QS-ARR-1234" autoComplete="off" aria-invalid={!!error} />
         </div>
-        {error && <AlertaError>{error}</AlertaError>}
-        <button type="submit" className={`${btnPrimario} w-full`}>Buscar reserva</button>
+        {error && <AlertaError>{t(error)}</AlertaError>}
+        <button type="submit" className={`${btnPrimario} w-full`}>{t('Buscar reserva')}</button>
       </form>
     </div>
   );

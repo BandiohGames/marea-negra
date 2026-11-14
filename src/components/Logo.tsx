@@ -1,5 +1,8 @@
-// Isotipo original: una rompiente izquierda (labio de la ola), líneas de agua y la quilla de una tabla.
-// Blanco y negro basalto con un solo acento cobre; se lee bien desde 24 px.
+import { useId } from 'react';
+
+// Marca Quila: sol de enero sobre el mar. Círculo partido por la curva de una ola:
+// arriba sol (amarillo), abajo mar y ola (copihue). Dos colores planos, sin detalle fino,
+// para que se lea igual a 16 px, en monocromo y sobre fondos claros u oscuros.
 
 interface MarkProps {
   size?: number;
@@ -7,6 +10,7 @@ interface MarkProps {
 }
 
 export function Isotipo({ size = 40, className }: MarkProps) {
+  const clipId = useId();
   return (
     <svg
       width={size}
@@ -14,19 +18,24 @@ export function Isotipo({ size = 40, className }: MarkProps) {
       viewBox="0 0 48 48"
       className={className}
       role="img"
-      aria-label="Marea Negra"
+      aria-label="Quila Surf Club"
     >
-      <rect width="48" height="48" fill="#111618" />
-      <path d="M6 31 C 12 17, 27 10, 42 16" stroke="#F5F2EB" strokeWidth="3" fill="none" strokeLinecap="round" />
-      <path d="M6 38 C 16 33, 31 33, 42 38" stroke="#F5F2EB" strokeWidth="1.5" fill="none" opacity="0.5" />
-      <path d="M20.5 43 L23.5 34 L26.5 43 Z" fill="#C85A32" />
+      <defs>
+        <clipPath id={clipId}>
+          <circle cx="24" cy="24" r="24" />
+        </clipPath>
+      </defs>
+      <g clipPath={`url(#${clipId})`}>
+        <rect width="48" height="48" fill="#F4B63F" />
+        <path d="M0 33 C 10 26, 22 24, 30 18 C 36 13, 40 10, 48 8 L 48 48 L 0 48 Z" fill="#C93A2F" />
+      </g>
     </svg>
   );
 }
 
 interface LogoProps {
   className?: string;
-  /** 'completo' muestra el nombre y el descriptor; 'compacto' solo el nombre. */
+  /** 'completo' muestra el descriptor; 'compacto' solo el nombre. */
   variante?: 'completo' | 'compacto';
 }
 
@@ -35,12 +44,12 @@ export function Logo({ className = '', variante = 'completo' }: LogoProps) {
     <span className={`inline-flex items-center gap-3 ${className}`}>
       <Isotipo size={40} />
       <span className="flex flex-col leading-none">
-        <span className="font-display text-[1.05rem] font-extrabold tracking-[0.04em] text-basalto">
-          MAREA NEGRA
+        <span className="font-display text-[1.25rem] font-extrabold tracking-[-0.01em] text-tinta">
+          Quila
         </span>
         {variante === 'completo' && (
-          <span className="mt-1 font-mono text-[0.6875rem] uppercase tracking-[0.06em] text-roca">
-            Quiver Club · Pichilemu
+          <span className="mt-1 text-[0.75rem] font-semibold text-roca">
+            Surf Club · Pichilemu
           </span>
         )}
       </span>
