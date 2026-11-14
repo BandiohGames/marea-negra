@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: marea-negra
+    runtime: static
+    buildCommand: npm ci && npm run build
+    staticPublishPath: ./dist
+    routes:
+      # Las rutas de la app (/tablas, /reservar, ...) las resuelve React Router en el navegador.
+      - type: rewrite
+        source: /*
+        destination: /index.html
