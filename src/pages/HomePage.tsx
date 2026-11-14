@@ -5,7 +5,7 @@ import { FAQ, INSTRUCTORES, PROGRAMAS, TABLAS, TESTIMONIOS } from '../data';
 import { btnPrimario, btnSecundario, Etiqueta, Seccion, TarjetaTabla, Titulo, campo } from '../components/ui';
 import { useIdioma } from '../i18n/idioma';
 import { DivisorOla } from '../components/Olas';
-import { HeroSol } from '../components/HeroSol';
+import { HeroEditorial } from '../components/HeroEditorial';
 
 function BuscadorRapido() {
   const navigate = useNavigate();
@@ -61,7 +61,7 @@ export default function HomePage() {
   return (
     <>
       {/* Portada */}
-      <HeroSol />
+      <HeroEditorial />
 
       <Seccion>
         <BuscadorRapido />

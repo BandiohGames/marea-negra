@@ -65,10 +65,10 @@ export function TarjetaTabla({ tabla }: { tabla: Tabla }) {
   return (
     <Link
       to={`/tablas/${tabla.slug}`}
-      className="group flex flex-col border border-linea bg-espuma transition-colors hover:border-tinta"
+      className="group flex flex-col border-t border-tinta pt-4 transition-colors"
     >
       <PanelTabla tabla={tabla} conOla />
-      <div className="flex flex-1 flex-col gap-3 p-5">
+      <div className="flex flex-1 flex-col gap-3 pt-5">
         <div className="flex items-start justify-between gap-3">
           <h3 className="text-[1.125rem] font-bold leading-[1.3] text-tinta">{tabla.nombre}</h3>
           {tabla.stock === 1 && (

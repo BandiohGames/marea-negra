@@ -75,16 +75,3 @@ body {
   }
 }
 
-/* Sol de la portada: sube desde el mar una vez al cargar. */
-@keyframes sol-sube {
-  from {
-    transform: translateY(35%);
-  }
-  to {
-    transform: translateY(0);
-  }
-}
-
-.sol-sube {
-  animation: sol-sube 1.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-}
