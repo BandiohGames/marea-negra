@@ -61,7 +61,7 @@ function BuscadorRapido() {
         {/* La segunda mitad de la frase ocupa siempre el espacio de la más larga de las dos:
             cambiar "arrendar una tabla" por "tomar una clase" no mueve nada. */}
         <span className="flex min-w-0 max-w-full items-center gap-3">
-          <AnchoEstable variantes={[t('de tipo'), t('para nivel')]} className="justify-items-end">
+          <AnchoEstable variantes={[t('de tipo'), t('para nivel')]} className="shrink-0 items-center whitespace-nowrap xl:justify-items-end">
             {que === 'tabla' ? t('de tipo') : t('para nivel')}
           </AnchoEstable>
           <label className="min-w-0">

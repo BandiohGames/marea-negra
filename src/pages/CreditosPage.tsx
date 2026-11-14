@@ -21,7 +21,7 @@ export default function CreditosPage() {
         {conFotos.map((tb) => (
           <section key={tb.slug} aria-labelledby={`cr-${tb.slug}`}>
             <h2 id={`cr-${tb.slug}`} className="font-display text-[1.25rem] font-extrabold">
-              <Link to={`/tablas/${tb.slug}`} className="hover:underline">{nombreDe(tb)}</Link>
+              <Link to={`/tablas/${tb.slug}`} className="inline-flex min-h-11 items-center hover:underline">{nombreDe(tb)}</Link>
             </h2>
             <ul className="mt-3 grid gap-4 sm:grid-cols-2">
               {tb.unidades.filter((u) => u.foto).map((u) => (

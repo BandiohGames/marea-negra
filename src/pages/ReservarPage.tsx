@@ -31,7 +31,7 @@ function Campo({ id, label, error, children }: { id: string; label: string; erro
 }
 
 export default function ReservarPage() {
-  const { t, precio } = useIdioma();
+  const { t, precio, locale } = useIdioma();
   const nombreDe = useNombreTabla();
   const [params] = useSearchParams();
   const navigate = useNavigate();
@@ -66,15 +66,17 @@ export default function ReservarPage() {
 
   // Vista previa del total: el servidor (aquí, la misma función) es quien lo confirma.
   let total = 0;
+  // "14 nov." en vez de "2026-11-14" (al mediodía, para que la zona horaria no cambie el día)
+  const fechaLegible = (iso: string) => (iso ? new Date(`${iso}T12:00:00`).toLocaleDateString(locale, { day: 'numeric', month: 'short' }) : '');
   let resumenFechas = '';
   if (tabla) {
     const d = calcularArriendo(tabla, { modo, dias, traje, botines });
     total = d.total;
     const fin = modo === 'medio' ? inicio : fechaFinDe(inicio, d.dias);
-    resumenFechas = modo === 'medio' ? `${t('Medio día')} · ${inicio}` : `${inicio} ${t('al')} ${fin} · ${d.dias} ${t('día(s)')}`;
+    resumenFechas = modo === 'medio' ? `${t('Medio día')} · ${fechaLegible(inicio)}` : `${fechaLegible(inicio)} ${t('al')} ${fechaLegible(fin)} · ${d.dias} ${t('día(s)')}`;
   } else if (programa) {
     total = programa.precioBrl * participantes;
-    resumenFechas = `${inicio} · ${horario} ${t('hrs')}`;
+    resumenFechas = `${fechaLegible(inicio)} · ${horario} ${t('hrs')}`;
   }
 
   function validar(): Errores {
@@ -302,7 +304,7 @@ export default function ReservarPage() {
                 <input id="email" type="email" autoComplete="email" className={campo} value={email} onChange={(e) => setEmail(e.target.value)} aria-invalid={!!errores.email} aria-describedby={errores.email ? 'email-error' : undefined} />
               </Campo>
               <Campo id="telefono" label={t('Teléfono / WhatsApp')} error={errores.telefono ? t(errores.telefono) : undefined}>
-                <input id="telefono" type="tel" autoComplete="tel" className={campo} value={telefono} onChange={(e) => setTelefono(e.target.value)} placeholder="+56 9 1234 5678" aria-invalid={!!errores.telefono} aria-describedby={errores.telefono ? 'telefono-error' : undefined} />
+                <input id="telefono" type="tel" autoComplete="tel" className={campo} value={telefono} onChange={(e) => setTelefono(e.target.value)} placeholder="+55 11 91234-5678" aria-invalid={!!errores.telefono} aria-describedby={errores.telefono ? 'telefono-error' : undefined} />
               </Campo>
             </div>
             <Campo id="notas" label={t('Notas (opcional)')}>

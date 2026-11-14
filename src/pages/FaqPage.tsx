@@ -18,7 +18,7 @@ export default function FaqPage() {
             <div className="mt-4 divide-y divide-linea border-y border-linea">
               {FAQ.filter((f) => f.cat === cat).map((f) => (
                 <details key={f.p} className="group py-5">
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-[1.0625rem] font-semibold">
+                  <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 py-2 text-[1.0625rem] font-semibold">
                     {t(f.p)}
                     <span aria-hidden="true" className="text-cochayuyo transition-transform group-open:rotate-45">+</span>
                   </summary>

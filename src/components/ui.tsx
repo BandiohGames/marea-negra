@@ -78,7 +78,7 @@ export function SelectorUnidades({ metrico, imperial }: { metrico: string; imper
       type="button"
       aria-pressed={u === valor}
       onClick={() => fijarUnidades(valor)}
-      className={`min-h-8 rounded-full px-2 text-[0.8125rem] font-bold transition-colors ${u === valor ? 'bg-tinta text-arena' : 'text-roca hover:text-tinta'}`}
+      className={`min-h-10 min-w-10 rounded-full px-2.5 text-[0.8125rem] font-bold transition-colors ${u === valor ? 'bg-tinta text-arena' : 'text-roca hover:text-tinta'}`}
     >
       {texto}
     </button>
@@ -104,8 +104,9 @@ export function ControlEstatura({ className = '' }: { className?: string }) {
   const desdeImperial = (p: number, pul: number) => fijarEstatura((p * 12 + pul) * CM_POR_PULGADA);
 
   return (
-    <div className={`flex items-center gap-2 text-[0.9375rem] font-semibold ${className}`}>
-      <label htmlFor={idCampo} className="ancho-condensado mr-1 whitespace-nowrap text-roca">{t('Tu estatura')}</label>
+    // En celular la etiqueta va en su propia línea: etiqueta + barra + número + cm|ft no caben en 360 px.
+    <div className={`flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.9375rem] font-semibold ${className}`}>
+      <label htmlFor={idCampo} className="ancho-condensado mr-1 basis-full whitespace-nowrap text-roca sm:basis-auto">{t('Tu estatura')}</label>
       <input
         type="range"
         min={ESTATURA_MIN}
@@ -384,9 +385,9 @@ export function Migaja({ items }: { items: { to?: string; label: string }[] }) {
     <nav aria-label={t('Ruta de navegación')} className="text-[0.875rem] text-roca">
       <ol className="flex flex-wrap gap-2">
         {items.map((it, i) => (
-          <li key={it.label} className="flex gap-2">
+          <li key={it.label} className="flex items-center gap-2">
             {it.to && i < items.length - 1 ? (
-              <Link to={it.to} className="underline-offset-4 hover:underline">{t(it.label)}</Link>
+              <Link to={it.to} className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">{t(it.label)}</Link>
             ) : (
               <span aria-current="page" className="text-tinta">{t(it.label)}</span>
             )}

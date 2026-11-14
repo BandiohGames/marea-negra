@@ -318,7 +318,7 @@ export default function CarritoPage() {
           </div>
           <div>
             <label htmlFor="c-tel-carrito" className={etiquetaCampo}>{t('Teléfono / WhatsApp')}</label>
-            <input id="c-tel-carrito" type="tel" inputMode="tel" autoComplete="tel" className={campo} value={telefono} onChange={(e) => setTelefono(e.target.value)} placeholder="+56 9 1234 5678" />
+            <input id="c-tel-carrito" type="tel" inputMode="tel" autoComplete="tel" className={campo} value={telefono} onChange={(e) => setTelefono(e.target.value)} placeholder="+55 11 91234-5678" />
           </div>
           {error && <AlertaError>{t(error)}</AlertaError>}
           <button type="submit" className={`${btnPrimario} w-full`} disabled={enviando}>
