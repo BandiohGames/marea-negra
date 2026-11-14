@@ -17,6 +17,7 @@ const TASA_DESDE_BRL: Record<Moneda, number> = { BRL: 1, CLP: 180, USD: 1 / 5.3 
 
 const DICCIONARIOS: Record<Idioma, Record<string, string> | null> = { es: null, pt: PT, en: EN };
 const LOCALES: Record<Idioma, string> = { es: 'es-CL', pt: 'pt-BR', en: 'en-US' };
+const LOCALE_MONEDA: Record<Moneda, string> = { BRL: 'pt-BR', USD: 'en-US', CLP: 'es-CL' };
 
 // Primera visita: el idioma del navegador si es español o inglés; si no, portugués (el del lugar).
 function idiomaDelNavegador(): Idioma {
@@ -55,6 +56,8 @@ export interface ContextoIdioma {
   t: (texto: string) => string;
   /** Precio base en BRL (reales), mostrado en la moneda elegida. */
   precio: (montoBrl: number) => string;
+  /** Igual que precio, pero compacto para cifras grandes ("$14,3 M"): para tarjetas de indicadores. */
+  precioCompacto: (montoBrl: number) => string;
 }
 
 const Contexto = createContext<ContextoIdioma | null>(null);
@@ -105,7 +108,24 @@ export function ProveedorIdioma({ children }: { children: ReactNode }) {
       if (moneda === 'USD') return `US$ ${n}`;
       return idioma === 'es' ? `$${n}` : `$${n} CLP`;
     };
-    return { idioma, moneda, locale: LOCALES[idioma], cambiar, cambiarMoneda, t, precio };
+    // Abreviado como se usa en el país de cada moneda (no según el idioma del sitio):
+    // US$ 14.7K (EE. UU.), R$ 14,7 mil (Brasil), $14,7 mil / $14,3 M (Chile). Se corta el decimal en
+    // vez de redondear hacia arriba, para no mostrar nunca más de lo que hay.
+    const compacto = new Intl.NumberFormat(LOCALE_MONEDA[moneda], {
+      notation: 'compact',
+      maximumFractionDigits: 1,
+      roundingMode: 'trunc',
+    } as Intl.NumberFormatOptions);
+    const precioCompacto = (montoBrl: number) => {
+      const v = Math.round(montoBrl * TASA_DESDE_BRL[moneda]);
+      if (Math.abs(v) < 10000) return precio(montoBrl);
+      // En Chile se escribe "14,7 mil", no "14,7 k"
+      const n = moneda === 'CLP' ? compacto.format(v).replace(/\s?k$/i, ' mil') : compacto.format(v);
+      if (moneda === 'BRL') return `R$ ${n}`;
+      if (moneda === 'USD') return `US$ ${n}`;
+      return idioma === 'es' ? `$${n}` : `$${n} CLP`;
+    };
+    return { idioma, moneda, locale: LOCALES[idioma], cambiar, cambiarMoneda, t, precio, precioCompacto };
   }, [idioma, moneda, cambiar, cambiarMoneda]);
 
   return <Contexto.Provider value={valor}>{children}</Contexto.Provider>;

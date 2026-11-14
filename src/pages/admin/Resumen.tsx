@@ -39,7 +39,7 @@ function metricas(d: Datos, desde: string, hasta: string) {
 const variacion = (a: number, b: number) => (b ? ((a - b) / b) * 100 : null);
 
 export default function Resumen({ datos }: { datos: Datos }) {
-  const { precio } = useIdioma();
+  const { t, precio, precioCompacto } = useIdioma();
   const [rango, setRango] = useState<7 | 30 | 60>(30);
   const { hoy } = datos;
   const desde = sumarDias(hoy, -(rango - 1));
@@ -104,56 +104,57 @@ export default function Resumen({ datos }: { datos: Datos }) {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-[0.9375rem] text-roca">
-          Del <span className="font-semibold text-tinta">{fecha(desde)}</span> al <span className="font-semibold text-tinta">{fecha(hoy)}</span>
-          {ant && <> · comparado con los {rango} días anteriores</>}
+          {t('Del')} <span className="font-semibold text-tinta">{fecha(desde)}</span>{' '}{t('al')}{' '}<span className="font-semibold text-tinta">{fecha(hoy)}</span>
+          {ant && <> · {t('comparado con los {n} días anteriores').replace('{n}', String(rango))}</>}
         </p>
-        <Filtro etiqueta="Período" valor={rango} onCambio={setRango} opciones={[[7, '7 días'], [30, '30 días'], [60, '60 días']] as const} />
+        <Filtro etiqueta={t('Período')} valor={rango} onCambio={setRango} opciones={[[7, '7 días'], [30, '30 días'], [60, '60 días']] as const} />
       </div>
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
-        <Kpi etiqueta="Ingresos" valor={precio(m.ingresos)} variacion={ant && variacion(m.ingresos, ant.ingresos)} />
-        <Kpi etiqueta="Reservas" valor={num.format(m.reservas)} variacion={ant && variacion(m.reservas, ant.reservas)} />
-        <Kpi etiqueta="Ocupación de tablas" valor={pct(m.ocupacion)} variacion={ant && variacion(m.ocupacion, ant.ocupacion)} detalle={`${datos.unidades.length} tablas`} />
-        <Kpi etiqueta="Alumnos en clases" valor={num.format(m.alumnos)} variacion={ant && variacion(m.alumnos, ant.alumnos)} />
-        <Kpi etiqueta="Ticket medio" valor={precio(m.ticket)} variacion={ant && variacion(m.ticket, ant.ticket)} />
-        <Kpi etiqueta="Visitas a la web" valor={num.format(m.visitas)} variacion={ant && variacion(m.visitas, ant.visitas)} detalle={`${pct(m.conversion)} reserva`} />
+        <Kpi etiqueta={t('Ingresos')} valor={precioCompacto(m.ingresos)} valorExacto={precio(m.ingresos)} variacion={ant && variacion(m.ingresos, ant.ingresos)} />
+        <Kpi etiqueta={t('Reservas')} valor={num.format(m.reservas)} variacion={ant && variacion(m.reservas, ant.reservas)} />
+        <Kpi etiqueta={t('Ocupación de tablas')} valor={pct(m.ocupacion)} variacion={ant && variacion(m.ocupacion, ant.ocupacion)} detalle={t('{n} tablas').replace('{n}', String(datos.unidades.length))} />
+        <Kpi etiqueta={t('Alumnos en clases')} valor={num.format(m.alumnos)} variacion={ant && variacion(m.alumnos, ant.alumnos)} />
+        <Kpi etiqueta={t('Ticket medio')} valor={precioCompacto(m.ticket)} valorExacto={precio(m.ticket)} variacion={ant && variacion(m.ticket, ant.ticket)} />
+        <Kpi etiqueta={t('Visitas a la web')} valor={num.format(m.visitas)} variacion={ant && variacion(m.visitas, ant.visitas)} detalle={t('{n} reserva').replace('{n}', pct(m.conversion))} />
       </div>
 
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
-        <Tarjeta titulo="Ingresos por día" accion={<Leyenda items={[{ nombre: 'Arriendo de tablas', color: SERIE.arriendo }, { nombre: 'Clases', color: SERIE.clases }]} />}>
+        <Tarjeta titulo={t('Ingresos por día')} accion={<Leyenda items={[{ nombre: t('Arriendo de tablas'), color: SERIE.arriendo }, { nombre: t('Clases'), color: SERIE.clases }]} />}>
           <BarrasApiladas
-            titulo="Ingresos por día, arriendo y clases"
+            titulo={t('Ingresos por día, arriendo y clases')}
             datos={diario}
-            series={[{ nombre: 'Arriendo', color: SERIE.arriendo }, { nombre: 'Clases', color: SERIE.clases }]}
+            series={[{ nombre: t('Arriendo'), color: SERIE.arriendo }, { nombre: t('Clases'), color: SERIE.clases }]}
             formato={(n) => precio(n)}
+            formatoEje={(n) => precioCompacto(n)}
             etiquetaFecha={(c) => fecha(c)}
             alto={typeof window !== 'undefined' && window.innerWidth < 768 ? 260 : 420}
           />
         </Tarjeta>
 
-        <Tarjeta titulo={`Hoy, ${fecha(hoy, { weekday: 'long', day: 'numeric', month: 'long' })}`}>
+        <Tarjeta titulo={t('Hoy, {fecha}').replace('{fecha}', fecha(hoy, { weekday: 'long', day: 'numeric', month: 'long' }))}>
           <div className="grid grid-cols-3 gap-2 text-center">
             {[
-              ['Salen', salen.length],
-              ['Vuelven', vuelven.length],
-              ['Fuera ahora', fuera],
+              ['Salen tablas', salen.length],
+              ['Vuelven tablas', vuelven.length],
+              ['Fuera ahora tablas', fuera],
             ].map(([k, v]) => (
               <div key={k} className="rounded-xl bg-arena px-2 py-2.5">
                 <p className="font-display text-[1.5rem] font-extrabold leading-none tabular-nums">{v}</p>
-                <p className="mt-1 text-[0.75rem] font-semibold text-roca">{k} tablas</p>
+                <p className="mt-1 text-[0.75rem] font-semibold text-roca">{t(String(k))}</p>
               </div>
             ))}
           </div>
-          <h3 className="mt-4 text-[0.8125rem] font-bold uppercase tracking-wide text-roca">Clases de hoy</h3>
+          <h3 className="mt-4 text-[0.8125rem] font-bold uppercase tracking-wide text-roca">{t('Clases de hoy')}</h3>
           <ul className="mt-2 divide-y divide-linea">
             {clasesHoy.map((c) => (
               <li key={c.h} className="flex items-center justify-between gap-3 py-2 text-[0.875rem]">
-                <span><span className="font-bold tabular-nums">{c.h}</span> <span className="text-roca">{c.prog?.nombre ?? 'Sin reservas'}</span></span>
+                <span><span className="font-bold tabular-nums">{c.h}</span> <span className="text-roca">{c.prog ? t(c.prog.nombre) : t('Sin reservas')}</span></span>
                 {c.prog ? <Cupo usados={c.alumnos} max={c.prog.maxAlumnos} /> : <span className="text-roca">—</span>}
               </li>
             ))}
           </ul>
-          <h3 className="mt-4 text-[0.8125rem] font-bold uppercase tracking-wide text-roca">Salen hoy</h3>
+          <h3 className="mt-4 text-[0.8125rem] font-bold uppercase tracking-wide text-roca">{t('Salen hoy')}</h3>
           <ul className="mt-2 space-y-1.5 text-[0.875rem]">
             {salen.slice(0, 5).map((r) => (
               <li key={r.codigo} className="flex items-center justify-between gap-2">
@@ -161,25 +162,31 @@ export default function Resumen({ datos }: { datos: Datos }) {
                 <EtiquetaEstado estado={r.estado} />
               </li>
             ))}
-            {salen.length === 0 && <li className="text-roca">Ningún retiro programado.</li>}
+            {salen.length === 0 && <li className="text-roca">{t('Ningún retiro programado.')}</li>}
           </ul>
           <p className="mt-4 rounded-xl bg-arena px-3 py-2 text-[0.8125rem] text-roca">
-            Próximos 7 días: <span className="font-bold text-tinta">{pct(proximos7.ocupacion)}</span> de ocupación ya reservada y{' '}
-            <span className="font-bold text-tinta">{proximos7.alumnos}</span> alumnos inscritos.
+            {/* La frase se arma con marcadores para que cada idioma ordene sus palabras */}
+            {t('Próximos 7 días: {ocupacion} de ocupación ya reservada y {alumnos} alumnos inscritos.')
+              .split(/(\{ocupacion\}|\{alumnos\})/)
+              .map((parte, i) =>
+                parte === '{ocupacion}' ? <span key={i} className="font-bold text-tinta">{pct(proximos7.ocupacion)}</span>
+                : parte === '{alumnos}' ? <span key={i} className="font-bold text-tinta">{proximos7.alumnos}</span>
+                : parte,
+              )}
           </p>
         </Tarjeta>
       </div>
 
       <div className="grid gap-5 lg:grid-cols-2">
-        <Tarjeta titulo="Tablas que más venden">
+        <Tarjeta titulo={t('Tablas que más venden')}>
           <BarrasHorizontales
-            items={topTablas.map((x) => ({ etiqueta: x.nombre, valor: x.ingresos, detalle: `${num.format(x.dias)} días` }))}
+            items={topTablas.map((x) => ({ etiqueta: x.nombre, valor: x.ingresos, detalle: t('{n} días').replace('{n}', num.format(x.dias)) }))}
             formato={(n) => precio(n)}
           />
         </Tarjeta>
-        <Tarjeta titulo="De dónde vienen las visitas" accion={<span className="text-[0.8125rem] text-roca">{pct(origen.movil)} desde el celular</span>}>
+        <Tarjeta titulo={t('De dónde vienen las visitas')} accion={<span className="text-[0.8125rem] text-roca">{t('{n} desde el celular').replace('{n}', pct(origen.movil))}</span>}>
           <BarrasHorizontales
-            items={origen.paises.map(([p, k]) => ({ etiqueta: p, valor: k, detalle: pct(k / origen.total) }))}
+            items={origen.paises.map(([p, k]) => ({ etiqueta: t(p), valor: k, detalle: pct(k / origen.total) }))}
             formato={(n) => num.format(n)}
           />
         </Tarjeta>

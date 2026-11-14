@@ -8,7 +8,7 @@ import { diaSemana, EtiquetaEstado, fecha, Tarjeta } from './comun';
 
 // Agenda de clases: qué clase hay en cada bloque, quién la da y quiénes vienen.
 export default function Agenda({ hoy, reservas }: { hoy: string; reservas: ReservaPanel[] }) {
-  const { precio } = useIdioma();
+  const { t, precio } = useIdioma();
   const [dia, setDia] = useState(hoy);
   const clases = reservas.filter((r) => r.tipo === 'clase' && r.estado !== 'CANCELADA');
   const delDia = (f: string, h: string) => clases.filter((r) => r.fechaInicio === f && r.horario === h);
@@ -23,12 +23,12 @@ export default function Agenda({ hoy, reservas }: { hoy: string; reservas: Reser
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <button type="button" onClick={() => setDia(sumarDias(dia, -1))} aria-label="Día anterior" className="flex h-10 w-10 items-center justify-center rounded-full border border-linea bg-espuma hover:border-tinta"><ChevronLeft size={18} /></button>
+          <button type="button" onClick={() => setDia(sumarDias(dia, -1))} aria-label={t('Día anterior')} className="flex h-10 w-10 items-center justify-center rounded-full border border-linea bg-espuma hover:border-tinta"><ChevronLeft size={18} /></button>
           <h2 className="min-w-56 text-center font-display text-[1.25rem] font-extrabold first-letter:uppercase">{fecha(dia, { weekday: 'long', day: 'numeric', month: 'long' })}</h2>
-          <button type="button" onClick={() => setDia(sumarDias(dia, 1))} aria-label="Día siguiente" className="flex h-10 w-10 items-center justify-center rounded-full border border-linea bg-espuma hover:border-tinta"><ChevronRight size={18} /></button>
-          {dia !== hoy && <button type="button" onClick={() => setDia(hoy)} className="ml-1 min-h-10 rounded-full px-3 text-[0.875rem] font-bold underline underline-offset-4">Hoy</button>}
+          <button type="button" onClick={() => setDia(sumarDias(dia, 1))} aria-label={t('Día siguiente')} className="flex h-10 w-10 items-center justify-center rounded-full border border-linea bg-espuma hover:border-tinta"><ChevronRight size={18} /></button>
+          {dia !== hoy && <button type="button" onClick={() => setDia(hoy)} className="ml-1 min-h-10 rounded-full px-3 text-[0.875rem] font-bold underline underline-offset-4">{t('Hoy')}</button>}
         </div>
-        <p className="text-[0.9375rem] text-roca"><span className="font-bold text-tinta">{totalDia}</span> alumnos · <span className="font-bold text-tinta">{precio(ingresosDia)}</span></p>
+        <p className="text-[0.9375rem] text-roca"><span className="font-bold text-tinta">{totalDia}</span>{' '}{t('alumnos ·')}{' '}<span className="font-bold text-tinta">{precio(ingresosDia)}</span></p>
       </div>
 
       {/* Semana: cupos de cada bloque, día por día */}
@@ -42,7 +42,7 @@ export default function Agenda({ hoy, reservas }: { hoy: string; reservas: Reser
               aria-pressed={f === dia}
               className={`rounded-xl border p-2 text-left transition-colors ${f === dia ? 'border-tinta bg-espuma' : 'border-linea bg-espuma/60 hover:border-roca'}`}
             >
-              <p className={`text-[0.75rem] font-bold capitalize ${f === hoy ? 'text-copihue' : 'text-roca'}`}>{f === hoy ? 'Hoy' : diaSemana(f)}</p>
+              <p className={`text-[0.75rem] font-bold first-letter:uppercase ${f === hoy ? 'text-copihue' : 'text-roca'}`}>{f === hoy ? t('Hoy') : diaSemana(f)}</p>
               <div className="mt-1.5 space-y-1">
                 {HORARIOS.map((h) => {
                   const rs = delDia(f, h);
@@ -72,8 +72,8 @@ export default function Agenda({ hoy, reservas }: { hoy: string; reservas: Reser
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <p className="font-display text-[1.5rem] font-extrabold tabular-nums leading-none">{h}</p>
-                  <p className="mt-1 font-bold text-tinta">{prog?.nombre ?? 'Bloque libre'}</p>
-                  {rs[0]?.instructor && <p className="text-[0.8125rem] text-roca">Con {rs[0].instructor} · {prog?.duracionMin} min</p>}
+                  <p className="mt-1 font-bold text-tinta">{prog ? t(prog.nombre) : t('Bloque libre')}</p>
+                  {rs[0]?.instructor && <p className="text-[0.8125rem] text-roca">{t('Con {nombre}').replace('{nombre}', t(rs[0].instructor))} · {prog?.duracionMin} min</p>}
                 </div>
                 {prog && <Cupo usados={alumnos(rs)} max={prog.maxAlumnos} />}
               </div>
@@ -88,14 +88,14 @@ export default function Agenda({ hoy, reservas }: { hoy: string; reservas: Reser
                       <EtiquetaEstado estado={r.estado} />
                     </div>
                     <p className="mt-0.5 text-[0.8125rem] text-roca">
-                      {r.nivel} · {r.pais}{r.necesitaEquipo ? ' · necesita tabla y lycra' : ''}{r.origen === 'web' ? ' · desde la web' : ''}
+                      {t(r.nivel ?? '')} · {t(r.pais)}{r.necesitaEquipo ? ` · ${t('necesita tabla y lycra')}` : ''}{r.origen === 'web' ? ` · ${t('desde la web')}` : ''}
                     </p>
                     <a href={`tel:${r.telefono.replace(/[^+\d]/g, '')}`} className="mt-0.5 inline-flex items-center gap-1 text-[0.8125rem] font-semibold text-[#005f71] hover:underline">
                       <Phone size={13} aria-hidden="true" /> {r.telefono}
                     </a>
                   </li>
                 ))}
-                {rs.length === 0 && <li className="py-6 text-center text-[0.875rem] text-roca">Nadie inscrito todavía.</li>}
+                {rs.length === 0 && <li className="py-6 text-center text-[0.875rem] text-roca">{t('Nadie inscrito todavía.')}</li>}
               </ul>
             </Tarjeta>
           );

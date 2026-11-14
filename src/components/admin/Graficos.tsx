@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useIdioma } from '../../i18n/idioma';
 
 // Gráficos del panel en SVG propio (sin librerías). Paleta validada con el validador de dataviz
 // (fondo #F7F9F7): mar #00869F y copihue #C93A2F pasan croma, separación para daltonismo y contraste.
@@ -21,9 +22,11 @@ function useAncho<T extends HTMLElement>() {
 }
 
 /** Tarjeta de indicador: etiqueta, número grande y variación contra el período anterior. */
-export function Kpi({ etiqueta, valor, variacion, detalle, invertir = false }: {
+export function Kpi({ etiqueta, valor, valorExacto, variacion, detalle, invertir = false }: {
   etiqueta: string;
   valor: string;
+  /** Valor sin abreviar, para el tooltip cuando `valor` va compacto. */
+  valorExacto?: string;
   /** Variación en % contra el período anterior (null si no aplica). */
   variacion?: number | null;
   detalle?: string;
@@ -32,9 +35,11 @@ export function Kpi({ etiqueta, valor, variacion, detalle, invertir = false }: {
 }) {
   const bueno = variacion == null ? null : invertir ? variacion < 0 : variacion > 0;
   return (
-    <div className="rounded-2xl border border-linea bg-espuma p-4">
+    // La tarjeta es un contenedor: el número se dimensiona según SU ancho (unidades cqi), no el de la pantalla
+    <div className="rounded-2xl border border-linea bg-espuma p-4 [container-type:inline-size]">
       <p className="text-[0.8125rem] font-semibold text-roca">{etiqueta}</p>
-      <p className="mt-1 font-display text-[1.75rem] font-extrabold leading-none tabular-nums text-tinta">{valor}</p>
+      {/* Nunca se sale de la tarjeta: tamaño fluido y, si aun así no cabe, se corta con "…" */}
+      <p className="mt-1 truncate font-display text-[clamp(1.125rem,13.5cqi,1.75rem)] font-extrabold leading-none tabular-nums text-tinta" title={valorExacto ?? valor}>{valor}</p>
       <p className="mt-2 flex flex-wrap items-center gap-x-2 text-[0.8125rem] text-roca">
         {variacion != null && (
           <span className={`inline-flex items-center gap-1 font-bold ${bueno ? 'text-ok' : 'text-peligro'}`}>
@@ -66,14 +71,17 @@ export function Leyenda({ items }: { items: { nombre: string; color: string }[] 
  * Barras apiladas por día (dos series). Un solo eje, grilla tenue, 2 px de separación entre
  * segmentos, esquinas redondeadas solo en el extremo de datos, tooltip al pasar el cursor.
  */
-export function BarrasApiladas({ datos, series, formato, etiquetaFecha, titulo, alto = 220 }: {
+export function BarrasApiladas({ datos, series, formato, formatoEje, etiquetaFecha, titulo, alto = 220 }: {
   datos: { clave: string; valores: number[] }[];
   series: { nombre: string; color: string }[];
   formato: (n: number) => string;
+  /** Formato corto para el eje (si no, se usa `formato`). */
+  formatoEje?: (n: number) => string;
   etiquetaFecha: (clave: string) => string;
   titulo: string;
   alto?: number;
 }) {
+  const { t } = useIdioma();
   const [ref, ancho] = useAncho<HTMLDivElement>();
   const [foco, setFoco] = useState<number | null>(null);
   const izq = 56;
@@ -98,7 +106,7 @@ export function BarrasApiladas({ datos, series, formato, etiquetaFecha, titulo, 
           {[0, 1, 2, 3, 4].map((k) => (
             <g key={k}>
               <line x1={izq} x2={ancho - 8} y1={y(tick * k)} y2={y(tick * k)} stroke={k === 0 ? '#AFBDB8' : GRILLA} strokeWidth={1} />
-              <text x={izq - 8} y={y(tick * k)} dy="0.32em" textAnchor="end" fontSize={11} fill={TEXTO_2}>{formato(tick * k)}</text>
+              <text x={izq - 8} y={y(tick * k)} dy="0.32em" textAnchor="end" fontSize={11} fill={TEXTO_2}>{(formatoEje ?? formato)(tick * k)}</text>
             </g>
           ))}
           {datos.map((d, i) => {
@@ -144,7 +152,7 @@ export function BarrasApiladas({ datos, series, formato, etiquetaFecha, titulo, 
             </p>
           ))}
           <p className="mt-1 flex justify-between gap-4 border-t border-linea pt-1 font-bold text-tinta">
-            <span>Total</span><span className="tabular-nums">{formato(totales[foco])}</span>
+            <span>{t('Total')}</span><span className="tabular-nums">{formato(totales[foco])}</span>
           </p>
         </div>
       )}

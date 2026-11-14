@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link, NavLink, UNSAFE_LocationContext, useLocation, useNavigationType, useOutlet } from 'react-router-dom';
-import { Menu, ShoppingBag, UserRound, X } from 'lucide-react';
+import { CircleUserRound, Menu, ShoppingBag, X } from 'lucide-react';
 import { enlaceWhatsApp } from '../lib/whatsapp';
 import { Logo } from './Logo';
 import { CONDICIONES, NEGOCIO } from '../data';
@@ -157,7 +157,7 @@ const MONEDAS: { valor: Moneda; simbolo: string; nombre: string }[] = [
  * Patrón "listbox": botón con aria-expanded, lista con aria-selected; flechas, Enter y Esc;
  * se cierra al hacer clic fuera.
  */
-function MenuMoneda({ claro = false }: { claro?: boolean }) {
+export function MenuMoneda({ claro = false }: { claro?: boolean }) {
   const { moneda, cambiarMoneda, t } = useIdioma();
   const [abierto, setAbierto] = useState(false);
   const [activa, setActiva] = useState(0);
@@ -193,9 +193,11 @@ function MenuMoneda({ claro = false }: { claro?: boolean }) {
 
   // Símbolo y código juntos dentro de la píldora amarilla: se leen como una sola etiqueta
   const ficha = 'inline-flex h-7 shrink-0 items-center justify-center gap-1 rounded-full bg-sol px-2.5 text-[0.8125rem] font-black tabular-nums text-tinta';
+  // En la píldora basta "$" + código: "R$ BRL" o "US$ USD" repetían la moneda dos veces.
+  // (En los precios del sitio sí va el símbolo completo, R$ 85, para no confundirlos.)
   const contenido = (m: (typeof MONEDAS)[number]) => (
     <>
-      <span>{m.simbolo}</span>
+      <span>$</span>
       <span>{m.valor}</span>
     </>
   );
@@ -258,7 +260,7 @@ function MenuMoneda({ claro = false }: { claro?: boolean }) {
 }
 
 // Selectores de idioma y moneda: van en la barra superior, fuera del camino principal.
-function SelectoresUtiles({ claro = false }: { claro?: boolean }) {
+export function SelectoresUtiles({ claro = false }: { claro?: boolean }) {
   const { idioma, cambiar, t } = useIdioma();
   const idiomas: { valor: Idioma; etiqueta: string; nombre: string }[] = [
     { valor: 'es', etiqueta: 'ES', nombre: 'Español' },
@@ -324,7 +326,7 @@ function IconoCuenta() {
           {cuenta.nombre.trim().charAt(0).toUpperCase()}
         </span>
       ) : (
-        <UserRound size={22} aria-hidden="true" />
+        <CircleUserRound size={23} strokeWidth={1.9} aria-hidden="true" />
       )}
     </Link>
   );

@@ -21,6 +21,8 @@ export interface VisitasDia {
 
 export interface UnidadPanel {
   clave: string; // slug + id de unidad
+  /** Código de inventario de la tabla física (va en su etiqueta): categoría-largo-letra, p. ej. SB-244-A. */
+  codigo: string;
   tabla: Tabla;
   unidadId: string;
   unidadNombre: string;
@@ -108,8 +110,18 @@ function creada(az: ReturnType<typeof crearAzar>, inicio: string, hoy: string) {
   return `${d}T${String(az.entre(8, 22)).padStart(2, '0')}:${String(az.entre(0, 59)).padStart(2, '0')}:00`;
 }
 
+const PREFIJO: Record<string, string> = { Infantil: 'INF', Softboard: 'SB', 'Mid-Length': 'MID', Fish: 'FSH', Longboard: 'LB', Shortboard: 'SH' };
+
 export function unidadesPanel(): UnidadPanel[] {
-  return TABLAS.flatMap((tabla) => tabla.unidades.map((u) => ({ clave: `${tabla.slug}:${u.id}`, tabla, unidadId: u.id, unidadNombre: u.nombre })));
+  return TABLAS.flatMap((tabla) =>
+    tabla.unidades.map((u, i) => ({
+      clave: `${tabla.slug}:${u.id}`,
+      codigo: `${PREFIJO[tabla.categoria] ?? 'TB'}-${tabla.largoCm}-${String.fromCharCode(65 + i)}`,
+      tabla,
+      unidadId: u.id,
+      unidadNombre: u.nombre,
+    })),
+  );
 }
 
 function generar(hoy: string) {
