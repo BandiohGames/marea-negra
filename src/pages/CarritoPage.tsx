@@ -18,6 +18,7 @@ import { enlaceWhatsApp } from '../lib/whatsapp';
 import { AlertaError, btnPrimario, btnSecundario, campo, Contador, etiquetaCampo, Migaja, panel, Segmentos, Titulo } from '../components/ui';
 import { SiluetaHorizontal } from '../components/Silueta';
 import { useIdioma } from '../i18n/idioma';
+import { useNombreTabla } from '../lib/estatura';
 
 const TALLAS = ['XS', 'S', 'M', 'L', 'XL'];
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -83,6 +84,7 @@ function Confirmados({ codigos }: { codigos: string[] }) {
 
 function ArticuloCarrito({ it, problema }: { it: ItemCarrito; problema: ProblemaItem }) {
   const { t, precio } = useIdioma();
+  const nombreDe = useNombreTabla();
   const fecha = useFechaCorta();
   const { tabla, total, dias } = resumenItem(it);
   if (!tabla) return null;
@@ -92,7 +94,7 @@ function ArticuloCarrito({ it, problema }: { it: ItemCarrito; problema: Problema
     <li className={`p-5 ${panel} ${problema ? 'border-peligro' : ''}`}>
       <div className="flex items-start justify-between gap-4">
         <div>
-          <Link to={`/tablas/${tabla.slug}`} className="font-display text-[1.125rem] font-extrabold hover:underline">{tabla.nombre}</Link>
+          <Link to={`/tablas/${tabla.slug}`} className="font-display text-[1.125rem] font-extrabold hover:underline">{nombreDe(tabla)}</Link>
           <p className="text-[0.875rem] text-roca">{tabla.largoCm} cm, {tabla.litros} L</p>
         </div>
         <p className="text-right text-[1.125rem] font-bold tabular-nums">{precio(total)}</p>
@@ -172,7 +174,7 @@ function ArticuloCarrito({ it, problema }: { it: ItemCarrito; problema: Problema
         onClick={() => quitarDelCarrito(it.id)}
         className="mt-4 inline-flex min-h-11 items-center gap-2 text-[0.875rem] font-bold text-roca hover:text-peligro"
       >
-        <Trash2 size={16} aria-hidden="true" /> {t('Quitar')} <span className="sr-only">{tabla.nombre}</span>
+        <Trash2 size={16} aria-hidden="true" /> {t('Quitar')} <span className="sr-only">{nombreDe(tabla)}</span>
       </button>
     </li>
   );
@@ -180,6 +182,7 @@ function ArticuloCarrito({ it, problema }: { it: ItemCarrito; problema: Problema
 
 export default function CarritoPage() {
   const { t, precio } = useIdioma();
+  const nombreDe = useNombreTabla();
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const items = useCarrito();
@@ -205,7 +208,7 @@ export default function CarritoPage() {
       const cuando = it.modo === 'medio' ? `${fecha(it.inicio)}, ${t('medio día')}` : `${fecha(it.inicio)}, ${dias} ${t('día(s)')}`;
       const extras = [it.traje ? `${t('traje')} ${it.talla}`.trim() : '', it.botines ? t('botines') : ''].filter(Boolean).join(', ');
       const diseno = tabla?.unidades.find((u) => u.id === it.unidad)?.nombre;
-      return `- ${tabla?.nombre}${diseno ? ` ${t(diseno)}` : ''}: ${cuando}${extras ? ` (${extras})` : ''}`;
+      return `- ${tabla ? nombreDe(tabla) : ''}${diseno ? ` ${t(diseno)}` : ''}: ${cuando}${extras ? ` (${extras})` : ''}`;
     }),
     `${t('Total')}: ${precio(totalGeneral)}`,
     nombre.trim() ? `${t('Nombre')}: ${nombre.trim()}` : '',

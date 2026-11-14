@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CONDICIONES, TABLAS } from '../data';
 import { useIdioma } from '../i18n/idioma';
-import { btnPrimario, btnSecundario } from './ui';
+import { btnPrimario, btnSecundario, Comparacion, ControlEstatura } from './ui';
+import { formatoLargo, nombreTabla, useEstatura, useUnidades } from '../lib/estatura';
 import { SiluetaVertical } from './Silueta';
 
 const ORDENADAS = [...TABLAS].sort((a, b) => a.largoCm - b.largoCm);
@@ -25,15 +26,11 @@ export function HeroEditorial() {
   const { t, precio } = useIdioma();
   const escala = useEscala();
   const [slug, setSlug] = useState('softboard-8-0');
-  const [estatura, setEstatura] = useState(170);
+  // La estatura es la misma en todo el sitio: la que elijas aquí la usan el catálogo y las fichas.
+  const estatura = useEstatura();
+  const u = useUnidades();
   const tabla = ORDENADAS.find((tb) => tb.slug === slug) ?? ORDENADAS[0];
-  const diferencia = tabla.largoCm - estatura;
   const altoRack = Math.ceil(ORDENADAS[ORDENADAS.length - 1].largoCm * escala) + 24;
-
-  const comparacion =
-    Math.abs(diferencia) < 3
-      ? t('Mide lo mismo que tú')
-      : (diferencia > 0 ? t('Mide {n} cm más que tú') : t('Mide {n} cm menos que tú')).replace('{n}', String(Math.abs(Math.round(diferencia))));
 
   const datos = [
     { etiqueta: t('Agua'), valor: CONDICIONES.agua },
@@ -68,19 +65,7 @@ export function HeroEditorial() {
           <p className="mt-1 max-w-xl text-[0.9375rem] text-roca">{t('Cada tabla está dibujada con su largo y ancho reales. Toca una para ver sus datos.')}</p>
           <p className="ancho-condensado mt-1 text-[0.875rem] font-bold text-cochayuyo md:hidden" aria-hidden="true">{t('Desliza para ver las 13 tablas')} →</p>
         </div>
-        <label className="flex items-center gap-3 text-[0.9375rem] font-semibold">
-          <span className="ancho-condensado whitespace-nowrap text-roca">{t('Tu estatura')}</span>
-          <input
-            type="range"
-            min={110}
-            max={200}
-            value={estatura}
-            onChange={(e) => setEstatura(Number(e.target.value))}
-            className="h-11 w-full min-w-0 flex-1 accent-copihue sm:w-40 sm:flex-none"
-            aria-valuetext={`${estatura} cm`}
-          />
-          <output className="w-16 shrink-0 tabular-nums">{estatura} cm</output>
-        </label>
+        <ControlEstatura className="sm:w-[26rem]" />
       </div>
 
       <div className="relative">
@@ -94,30 +79,44 @@ export function HeroEditorial() {
               aria-hidden="true"
             >
               <span className="ancho-condensado absolute -top-6 left-0 bg-arena pr-2 text-[0.8125rem] font-bold">
-                {t('Tú')}, {estatura} cm
+                {t('Tú')}, {formatoLargo(estatura, u)}
               </span>
             </div>
             {ORDENADAS.map((tb, i) => {
               const activa = tb.slug === slug;
+              // Altura del marcador (px desde el suelo del rack, que es el borde inferior del botón).
+              // Normalmente va 6 px sobre la punta; si ahí lo cruzaría la línea de estatura, sube
+              // por encima de ella, y en las primeras tablas también por encima de la etiqueta "Tú, ...".
+              const ALTO_MARCADOR = 11;
+              const linea = ALTO_ETIQUETA + estatura * escala;
+              let marcador = ALTO_ETIQUETA + (tb.largoCm + 2) * escala + 6;
+              if (marcador < linea + 6 && marcador + ALTO_MARCADOR > linea - 6) marcador = linea + 8;
+              if (i <= 1 && marcador < linea + 28 && marcador + ALTO_MARCADOR > linea - 6) marcador = linea + 28;
               return (
                 <button
                   key={tb.slug}
                   type="button"
                   aria-pressed={activa}
-                  onMouseEnter={() => setSlug(tb.slug)}
-                  onFocus={() => setSlug(tb.slug)}
                   onClick={() => setSlug(tb.slug)}
-                  className="tabla-rack flex flex-col items-center outline-offset-2"
+                  className="tabla-rack relative flex flex-col items-center outline-offset-2"
                   style={{ '--i': i } as React.CSSProperties}
                 >
-                  <span className="sr-only">{tb.nombre}</span>
-                  <SiluetaVertical tabla={tb} escala={escala} />
+                  <span className="sr-only">{nombreTabla(tb, u)}</span>
+                  {/* Marcador "estás viendo esta" sobre la punta; no mueve la tabla */}
                   <span
-                    className={`ancho-condensado flex items-center text-[0.8125rem] tabular-nums ${activa ? 'font-black text-tinta underline decoration-copihue decoration-[3px] underline-offset-4' : 'font-semibold text-roca'}`}
-                    style={{ height: ALTO_ETIQUETA }}
+                    className={`marcador-rack absolute left-1/2 -translate-x-1/2 ${activa ? 'opacity-100' : 'opacity-0'}`}
+                    style={{ bottom: marcador, height: ALTO_MARCADOR }}
                     aria-hidden="true"
                   >
-                    {tb.largoCm}
+                    <svg className="block" width="16" height="11" viewBox="0 0 16 11"><path d="M1 1 H15 L8 10 Z" fill="#C93A2F" stroke="#C93A2F" strokeWidth="2" strokeLinejoin="round" /></svg>
+                  </span>
+                  <SiluetaVertical tabla={tb} escala={escala} resaltada={activa} />
+                  <span className="flex items-center" style={{ height: ALTO_ETIQUETA }} aria-hidden="true">
+                    <span
+                      className={`ancho-condensado rounded-full px-2 py-0.5 text-[0.8125rem] tabular-nums transition-colors ${activa ? 'bg-tinta font-black text-arena' : 'font-semibold text-roca'}`}
+                    >
+                      {u === 'metrico' ? tb.largoCm : tb.largo}
+                    </span>
                   </span>
                 </button>
               );
@@ -135,14 +134,14 @@ export function HeroEditorial() {
             )}
             <div>
               <p className="ancho-condensado text-[0.875rem] font-semibold text-roca">{t(tabla.categoria)}, {t(tabla.nivel).toLowerCase()}</p>
-              <p className="font-display text-[1.5rem] font-extrabold leading-tight">{tabla.nombre}</p>
+              <p className="font-display text-[1.5rem] font-extrabold leading-tight">{nombreTabla(tabla, u)}</p>
               {tabla.unidades.some((u) => u.foto) && (
                 <p className="text-[0.875rem] text-roca">{tabla.unidades.length} {tabla.unidades.length === 1 ? t('diseño') : t('diseños')}</p>
               )}
             </div>
           </div>
           <p className="text-[0.9375rem] text-tinta">
-            {tabla.largoCm} × {tabla.anchoCm} cm, {tabla.litros} L. <span className="font-semibold">{comparacion}.</span>
+            {u === 'metrico' ? `${tabla.largoCm} × ${tabla.anchoCm} cm` : tabla.largo}, {tabla.litros} L. <Comparacion tabla={tabla} className="font-semibold" />
             <br />
             {t('Desde')} <span className="font-semibold">{precio(tabla.precioMedioDia)}</span> {t('por medio día')}
           </p>

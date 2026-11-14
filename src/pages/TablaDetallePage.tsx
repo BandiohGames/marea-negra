@@ -6,15 +6,19 @@ import { NEGOCIO, TABLAS } from '../data';
 import { calcularArriendo } from '../lib/precios';
 import { fechaFinDe, hoyISO, unidadesLibres } from '../lib/reservas';
 import { enlaceWhatsApp } from '../lib/whatsapp';
-import { btnPrimario, btnTexto, campo, Contador, Etiqueta, etiquetaCampo, Migaja, panel, Segmentos, TarjetaTabla } from '../components/ui';
-import { SiluetaHorizontal } from '../components/Silueta';
+import { btnPrimario, btnTexto, campo, Comparacion, Contador, ControlEstatura, Etiqueta, etiquetaCampo, Migaja, panel, Segmentos, TarjetaTabla } from '../components/ui';
+import { SiluetaHorizontal, TuYLaTabla } from '../components/Silueta';
+import { useEstatura } from '../lib/estatura';
 import { Galeria } from '../components/Galeria';
 import { useIdioma } from '../i18n/idioma';
+import { useNombreTabla } from '../lib/estatura';
 
 const TALLAS = ['XS', 'S', 'M', 'L', 'XL'];
 
 export default function TablaDetallePage() {
   const { t, precio, locale } = useIdioma();
+  const nombreDe = useNombreTabla();
+  const estatura = useEstatura();
   const { slug } = useParams();
   const tabla = TABLAS.find((tb) => tb.slug === slug);
 
@@ -91,13 +95,13 @@ export default function TablaDetallePage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 pb-32 pt-8 md:pt-12 lg:pb-20">
-      <Migaja items={[{ to: '/', label: 'Inicio' }, { to: '/tablas', label: 'Arriendo de tablas' }, { label: tabla.nombre }]} />
+      <Migaja items={[{ to: '/', label: 'Inicio' }, { to: '/tablas', label: 'Arriendo de tablas' }, { label: nombreDe(tabla) }]} />
 
       <div className="mt-6 grid gap-x-12 gap-y-8 lg:grid-cols-[1.2fr_0.8fr]">
         {/* Encabezado */}
         <div className="min-w-0 lg:col-start-1">
           <Etiqueta>{t(tabla.categoria)}, {t('nivel')} {t(tabla.nivel).toLowerCase()}</Etiqueta>
-          <h1 className="ancho-max mt-2 text-[2.25rem] font-black leading-[1] tracking-[-0.03em] md:text-[3.25rem]">{tabla.nombre}</h1>
+          <h1 className="ancho-max mt-2 text-[2.25rem] font-black leading-[1] tracking-[-0.03em] md:text-[3.25rem]">{nombreDe(tabla)}</h1>
           <p className="mt-4 max-w-xl text-[1.0625rem] text-roca">{t(tabla.descripcion)}</p>
           <div className="mt-6">
             <Galeria tabla={tabla} unidadId={unidad.id} libres={libresIds} onElegir={(id) => setEleccion(`${tabla.slug}:${id}`)} />
@@ -244,11 +248,22 @@ export default function TablaDetallePage() {
           </dl>
 
           <h2 className="mt-10 font-display text-[1.5rem] font-extrabold">{t('Medidas a escala')}</h2>
-          <div className="mt-4 rounded-2xl bg-espuma px-4 py-6 md:px-6">
-            <SiluetaHorizontal tabla={tabla} />
-            <p className="ancho-condensado mt-2 flex justify-between text-[0.8125rem] font-semibold text-roca" aria-hidden="true">
-              <span>0</span><span>1 m</span><span>2 m</span><span>3 m</span>
-            </p>
+          <div className="mt-4 grid gap-6 rounded-2xl bg-espuma px-4 py-6 sm:grid-cols-[auto_1fr] sm:items-end md:px-6">
+            {/* Tú de pie al lado de la tabla */}
+            <TuYLaTabla tabla={tabla} estatura={estatura} pxPorCm={0.8} className="mx-auto sm:mx-0" />
+            <div className="min-w-0">
+              <p className="font-display text-[1.375rem] font-extrabold leading-tight">
+                <Comparacion tabla={tabla} />
+              </p>
+              <ControlEstatura className="mt-3 max-w-sm" />
+              {/* La misma tabla acostada sobre una regla, con tu estatura marcada */}
+              <div className="mt-6">
+                <SiluetaHorizontal tabla={tabla} estatura={estatura} />
+                <p className="ancho-condensado mt-2 flex justify-between text-[0.8125rem] font-semibold text-roca" aria-hidden="true">
+                  <span>0</span><span>1 m</span><span>2 m</span><span>3 m</span>
+                </p>
+              </div>
+            </div>
           </div>
 
           <div className="mt-10">

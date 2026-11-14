@@ -3,10 +3,12 @@ import { TABLAS } from '../data';
 import { Credito } from '../components/Galeria';
 import { Migaja, Titulo } from '../components/ui';
 import { useIdioma } from '../i18n/idioma';
+import { useNombreTabla } from '../lib/estatura';
 
 // Créditos de todas las fotos de tablas: autor, licencia y fuente de cada una.
 export default function CreditosPage() {
   const { t } = useIdioma();
+  const nombreDe = useNombreTabla();
   const conFotos = TABLAS.filter((tb) => tb.unidades.some((u) => u.foto));
   return (
     <div className="mx-auto max-w-4xl px-4 py-10 md:py-16">
@@ -19,7 +21,7 @@ export default function CreditosPage() {
         {conFotos.map((tb) => (
           <section key={tb.slug} aria-labelledby={`cr-${tb.slug}`}>
             <h2 id={`cr-${tb.slug}`} className="font-display text-[1.25rem] font-extrabold">
-              <Link to={`/tablas/${tb.slug}`} className="hover:underline">{tb.nombre}</Link>
+              <Link to={`/tablas/${tb.slug}`} className="hover:underline">{nombreDe(tb)}</Link>
             </h2>
             <ul className="mt-3 grid gap-4 sm:grid-cols-2">
               {tb.unidades.filter((u) => u.foto).map((u) => (

@@ -1,9 +1,147 @@
-import type { ReactNode } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Minus, Plus } from 'lucide-react';
 import { useIdioma } from '../i18n/idioma';
 import type { Programa, Tabla } from '../data';
-import { SiluetaHorizontal } from './Silueta';
+import { SiluetaHorizontal, TuYLaTabla } from './Silueta';
+import {
+  aPiesPulgadas,
+  CM_POR_PULGADA,
+  ESTATURA_MAX,
+  ESTATURA_MIN,
+  fijarEstatura,
+  fijarUnidades,
+  formatoLargo,
+  nombreTabla,
+  textoComparacion,
+  useEstatura,
+  useUnidades,
+  variantesComparacion,
+  type Unidades,
+} from '../lib/estatura';
+
+/**
+ * Campo numérico que deja escribir tranquilo: mientras tiene el foco no se pisa con el valor
+ * externo, así escribir "1", "17", "178" no salta al mínimo en el primer dígito.
+ * Solo avisa con `onValor` cuando lo escrito está dentro de [min, max].
+ */
+export function CampoNumero({
+  id,
+  valor,
+  min,
+  max,
+  onValor,
+  className = '',
+  ...resto
+}: {
+  id?: string;
+  valor: number | '';
+  min: number;
+  max: number;
+  onValor: (n: number) => void;
+  className?: string;
+  'aria-label'?: string;
+  placeholder?: string;
+}) {
+  const [borrador, setBorrador] = useState<string | null>(null);
+  return (
+    <input
+      id={id}
+      type="number"
+      inputMode="numeric"
+      min={min}
+      max={max}
+      value={borrador ?? String(valor)}
+      onFocus={(e) => { setBorrador(String(valor)); e.target.select(); }}
+      onChange={(e) => {
+        setBorrador(e.target.value);
+        const n = Number(e.target.value);
+        if (e.target.value !== '' && n >= min && n <= max) onValor(n);
+      }}
+      onBlur={() => setBorrador(null)}
+      onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }}
+      className={`[appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none ${className}`}
+      {...resto}
+    />
+  );
+}
+
+/**
+ * Cambio de unidades: hace de sufijo del campo ("cm | ft", "kg | lb").
+ * La elección vale para todo el sitio y se recuerda.
+ */
+export function SelectorUnidades({ metrico, imperial }: { metrico: string; imperial: string }) {
+  const { t } = useIdioma();
+  const u = useUnidades();
+  const boton = (valor: Unidades, texto: string) => (
+    <button
+      type="button"
+      aria-pressed={u === valor}
+      onClick={() => fijarUnidades(valor)}
+      className={`min-h-8 rounded-full px-2 text-[0.8125rem] font-bold transition-colors ${u === valor ? 'bg-tinta text-arena' : 'text-roca hover:text-tinta'}`}
+    >
+      {texto}
+    </button>
+  );
+  return (
+    <span role="group" aria-label={t('Unidades')} className="inline-flex shrink-0 items-center rounded-full border border-linea bg-espuma p-0.5">
+      {boton('metrico', metrico)}
+      {boton('imperial', imperial)}
+    </span>
+  );
+}
+
+const campoChico =
+  'h-10 rounded-lg border border-linea bg-espuma px-1 text-center text-[1rem] font-bold tabular-nums text-tinta focus:border-tinta';
+
+/** Control de tu estatura. Es la misma en todo el sitio: moverlo aquí cambia todas las comparaciones. */
+export function ControlEstatura({ className = '' }: { className?: string }) {
+  const { t } = useIdioma();
+  const estatura = useEstatura();
+  const u = useUnidades();
+  const idCampo = useId();
+  const { pies, pulgadas } = aPiesPulgadas(estatura);
+  const desdeImperial = (p: number, pul: number) => fijarEstatura((p * 12 + pul) * CM_POR_PULGADA);
+
+  return (
+    <div className={`flex items-center gap-2 text-[0.9375rem] font-semibold ${className}`}>
+      <label htmlFor={idCampo} className="ancho-condensado mr-1 whitespace-nowrap text-roca">{t('Tu estatura')}</label>
+      <input
+        type="range"
+        min={ESTATURA_MIN}
+        max={ESTATURA_MAX}
+        value={estatura}
+        onChange={(e) => fijarEstatura(Number(e.target.value))}
+        className="h-11 w-full min-w-0 flex-1 accent-copihue"
+        aria-label={t('Tu estatura')}
+        aria-valuetext={formatoLargo(estatura, u)}
+      />
+      {u === 'metrico' ? (
+        <CampoNumero id={idCampo} valor={estatura} min={ESTATURA_MIN} max={ESTATURA_MAX} onValor={fijarEstatura} className={`${campoChico} w-[3.75rem]`} />
+      ) : (
+        <span className="flex shrink-0 items-center gap-0.5">
+          <CampoNumero id={idCampo} aria-label={t('Pies')} valor={pies} min={3} max={6} onValor={(p) => desdeImperial(p, pulgadas)} className={`${campoChico} w-9`} />
+          <span className="text-roca">'</span>
+          <CampoNumero aria-label={t('Pulgadas')} valor={pulgadas} min={0} max={11} onValor={(pul) => desdeImperial(pies, pul)} className={`${campoChico} w-10`} />
+          <span className="text-roca">"</span>
+        </span>
+      )}
+      <SelectorUnidades metrico="cm" imperial="ft" />
+    </div>
+  );
+}
+
+/** "Mide 74 cm más que tú", con el espacio reservado para que no salte al mover la estatura. */
+export function Comparacion({ tabla, className = '' }: { tabla: Tabla; className?: string }) {
+  const { t } = useIdioma();
+  const estatura = useEstatura();
+  const u = useUnidades();
+  return (
+    <AnchoEstable variantes={variantesComparacion(t, u)} className={className}>
+      {textoComparacion(t, tabla.largoCm, estatura, u)}
+    </AnchoEstable>
+  );
+}
 
 // Jerarquía de formas: las acciones son redondas como la nariz de una tabla (pill),
 // los campos tienen esquina suave y los paneles una esquina algo mayor.
@@ -33,6 +171,21 @@ export function Titulo({ children, className = '', as = 'h2' }: { children: Reac
 
 export function Seccion({ children, className = '' }: { children: ReactNode; className?: string }) {
   return <section className={`mx-auto max-w-6xl px-4 py-14 md:py-20 ${className}`}>{children}</section>;
+}
+
+/**
+ * Reserva el espacio (ancho y alto) de la más grande de sus `variantes`, para que
+ * cambiar de una a otra no empuje nada. Las variantes quedan invisibles en la misma celda.
+ */
+export function AnchoEstable({ variantes, children, className = '' }: { variantes: ReactNode[]; children: ReactNode; className?: string }) {
+  return (
+    <span className={`inline-grid ${className}`}>
+      {variantes.map((v, i) => (
+        <span key={i} aria-hidden="true" className="invisible pointer-events-none col-start-1 row-start-1">{v}</span>
+      ))}
+      <span className="col-start-1 row-start-1">{children}</span>
+    </span>
+  );
 }
 
 /** Selector de cantidad con botones − y +. Evita el campo numérico, que en móvil se borra al escribir. */
@@ -101,52 +254,84 @@ export function Segmentos<T extends string>({
 
 export function TarjetaTabla({ tabla }: { tabla: Tabla }) {
   const { t, precio } = useIdioma();
+  const estatura = useEstatura();
+  const u = useUnidades();
+  const dif = Math.round(tabla.largoCm - estatura);
+  const igual = Math.abs(dif) < 3;
+  const conFoto = tabla.unidades.filter((u) => u.fotoChica);
+  // Cada fila de la tarjeta tiene un alto fijo (título, foto, diseños, comparación, precio):
+  // así, en tarjetas vecinas, cada dato queda a la misma altura y se compara de un vistazo.
   return (
     <Link
       to={`/tablas/${tabla.slug}`}
-      className="group flex flex-col rounded-2xl border border-linea bg-espuma p-5 transition-colors hover:border-tinta"
+      className="group flex flex-col rounded-2xl border border-linea bg-espuma p-4 transition-colors hover:border-tinta"
     >
-      <h3 className="font-display text-[1.125rem] font-extrabold leading-[1.2] text-tinta">{tabla.nombre}</h3>
-      {tabla.stock === 1 && (
-        <span className="ancho-condensado mt-2 w-fit rounded-full bg-sol px-2.5 py-0.5 text-[0.8125rem] font-bold text-tinta">{t('Última unidad')}</span>
-      )}
-      {tabla.unidades[0]?.fotoChica ? (
-        <div className="mt-4 flex h-52 items-center justify-center overflow-hidden rounded-xl bg-arena">
+      <h3 className="line-clamp-2 min-h-[2.65rem] font-display text-[1.0625rem] font-extrabold leading-[1.25] text-tinta">{nombreTabla(tabla, u)}</h3>
+
+      <div className="relative mt-3 flex h-48 items-center justify-center overflow-hidden rounded-xl bg-arena">
+        {conFoto[0] ? (
           <img
-            src={tabla.unidades[0].fotoChica}
-            alt={`${tabla.nombre}, ${t(tabla.unidades[0].nombre)}`}
+            src={conFoto[0].fotoChica}
+            alt={`${nombreTabla(tabla, u)}, ${t(conFoto[0].nombre)}`}
             loading="lazy"
             decoding="async"
             className="h-full w-full object-contain p-2 transition-transform duration-500 group-hover:scale-[1.03]"
           />
-        </div>
-      ) : (
-        <div className="py-5">
-          <SiluetaHorizontal tabla={tabla} />
-          <p className="mt-2 text-[0.8125rem] text-roca">{t('Foto real pendiente')}</p>
-        </div>
-      )}
-      {tabla.unidades.some((u) => u.fotoChica) && (
-        <div className="mt-3 flex items-center gap-2">
-          <span className="flex -space-x-2" aria-hidden="true">
-            {tabla.unidades.filter((u) => u.fotoChica).map((u) => (
-              <img key={u.id} src={u.fotoChica} alt="" loading="lazy" className="h-8 w-8 rounded-full border-2 border-espuma bg-arena object-cover" />
-            ))}
-          </span>
-          <span className="text-[0.875rem] font-semibold text-tinta">
-            {tabla.unidades.length} {tabla.unidades.length === 1 ? t('diseño') : t('diseños')}
-          </span>
-        </div>
-      )}
-      <p className="mt-3 text-[0.9375rem] text-roca">
-        {tabla.largoCm} cm ({tabla.largo}), {tabla.litros} L. {t('Nivel')} {t(tabla.nivel).toLowerCase()}.
-      </p>
-      <p className="mt-auto flex items-baseline justify-between gap-3 pt-4">
-        <span className="text-[0.9375rem] text-roca">
-          {t('Desde')} <span className="text-[1.0625rem] font-bold text-tinta">{precio(tabla.precioMedioDia)}</span>
+        ) : (
+          <span className="w-full px-3"><SiluetaHorizontal tabla={tabla} /></span>
+        )}
+        {tabla.stock === 1 && (
+          <span className="ancho-condensado absolute left-2 top-2 rounded-full bg-sol px-2.5 py-0.5 text-[0.8125rem] font-bold text-tinta">{t('Última unidad')}</span>
+        )}
+      </div>
+
+      <div className="mt-3 flex h-8 items-center gap-2">
+        {conFoto.length > 0 ? (
+          <>
+            <span className="flex -space-x-2" aria-hidden="true">
+              {conFoto.map((u) => (
+                <img key={u.id} src={u.fotoChica} alt="" loading="lazy" className="h-8 w-8 rounded-full border-2 border-espuma bg-arena object-cover" />
+              ))}
+            </span>
+            <span className="whitespace-nowrap text-[0.875rem] font-semibold text-tinta">
+              {tabla.unidades.length} {tabla.unidades.length === 1 ? t('diseño') : t('diseños')}
+            </span>
+          </>
+        ) : (
+          <span className="text-[0.8125rem] text-roca">{t('Foto real pendiente')}</span>
+        )}
+      </div>
+
+      {/* Tú al lado de la tabla, a la misma escala en todas las tarjetas */}
+      <div className="mt-3 flex items-end gap-3 border-t border-linea pt-3">
+        <span className="flex h-[108px] w-[58px] shrink-0 items-end">
+          <TuYLaTabla tabla={tabla} estatura={estatura} pxPorCm={0.36} />
         </span>
-        <span className="text-[0.875rem] font-bold text-tinta underline decoration-2 underline-offset-4 group-hover:decoration-copihue">{t('Ver ficha')}</span>
-      </p>
+        <div className="flex h-[108px] min-w-0 flex-1 flex-col justify-between">
+          <p className="leading-none">
+            <span className="block whitespace-nowrap font-display text-[1.5rem] font-extrabold tabular-nums text-tinta">
+              {igual ? (u === 'metrico' ? '±0 cm' : '±0"') : `${dif > 0 ? '+' : '−'}${formatoLargo(Math.abs(dif), u)}`}
+            </span>
+            <span className="ancho-condensado mt-1 block truncate text-[0.875rem] font-bold text-copihue">
+              {igual ? t('tu misma altura') : dif > 0 ? t('más alta que tú') : t('más baja que tú')}
+            </span>
+          </p>
+          <p className="ancho-condensado text-[0.875rem] leading-snug text-roca">
+            <span className="block truncate">
+              {u === 'metrico' ? `${tabla.largoCm} cm (${tabla.largo})` : `${tabla.largo} (${tabla.largoCm} cm)`} · {tabla.litros} L
+            </span>
+            <span className="block truncate">{t('Nivel')} {t(tabla.nivel).toLowerCase()}</span>
+          </p>
+        </div>
+      </div>
+
+      <div className="mt-auto flex items-end justify-between gap-2 pt-4">
+        <p className="leading-tight">
+          <span className="block text-[0.8125rem] text-roca">{t('Desde')}</span>
+          <span className="whitespace-nowrap text-[1.125rem] font-bold text-tinta">{precio(tabla.precioMedioDia)}</span>
+        </p>
+        <span className="shrink-0 whitespace-nowrap pb-0.5 text-[0.875rem] font-bold text-tinta underline decoration-2 underline-offset-4 group-hover:decoration-copihue">{t('Ver ficha')}</span>
+      </div>
     </Link>
   );
 }

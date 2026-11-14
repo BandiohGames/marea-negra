@@ -1,28 +1,60 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { KG_POR_LIBRA, useUnidades } from '../lib/estatura';
 import { useSearchParams } from 'react-router-dom';
 import { CATEGORIAS, TABLAS, type Nivel } from '../data';
 import { rangoLitros } from '../lib/precios';
-import { campo, EstadoVacio, Migaja, TarjetaTabla, Titulo } from '../components/ui';
+import { campo, ControlEstatura, SelectorUnidades, EstadoVacio, Migaja, TarjetaTabla, Titulo } from '../components/ui';
 import { useIdioma } from '../i18n/idioma';
 
 const NIVELES: Nivel[] = ['Principiante', 'Intermedio', 'Avanzado'];
+const ORDEN_CATEGORIA = new Map(CATEGORIAS.map((c, i) => [c.id, i]));
 
-function AsistenteLitros() {
+// Franja amarilla: calcula los litros que te sirven y, con un botón, los deja puestos como filtro.
+function AsistenteLitros({ onAplicar }: { onAplicar: (min: number, max: number) => void }) {
   const { t } = useIdioma();
-  const [kg, setKg] = useState('');
+  const u = useUnidades();
+  // Lo escrito, en la unidad en que se escribió. Al cambiar de kg a lb (o al revés) se convierte.
+  const [texto, setTexto] = useState('');
   const [nivel, setNivel] = useState<'Principiante' | 'Intermedio' | 'Avanzado'>('Principiante');
-  const peso = Number(kg);
+  const unidadPrevia = useRef(u);
+  useEffect(() => {
+    if (unidadPrevia.current === u) return;
+    unidadPrevia.current = u;
+    setTexto((v) => {
+      const n = Number(v);
+      if (!v || !n) return v;
+      return String(Math.round(u === 'imperial' ? n / KG_POR_LIBRA : n * KG_POR_LIBRA));
+    });
+  }, [u]);
+  const escrito = Number(texto);
+  const peso = u === 'imperial' ? escrito * KG_POR_LIBRA : escrito; // siempre en kg
   const valido = peso >= 35 && peso <= 150;
   const rango = valido ? rangoLitros(peso, nivel) : null;
+  const pesoMostrado = `${Math.round(escrito)} ${u === 'imperial' ? 'lb' : 'kg'}`;
 
   return (
     <div className="rounded-2xl bg-sol p-5">
-      <h2 className="font-display text-[1.125rem] font-extrabold">{t('¿Qué tabla me corresponde?')}</h2>
-      <p className="mt-1 text-[0.9375rem] text-tinta">{t('Un cálculo orientativo según tu peso y nivel.')}</p>
-      <div className="mt-4 grid gap-3">
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.1fr)_200px_190px_minmax(0,1.3fr)] lg:items-end">
         <div>
-          <label htmlFor="kg" className="text-[0.875rem] font-semibold text-tinta">{t('Peso (kg)')}</label>
-          <input id="kg" type="number" inputMode="numeric" min={35} max={150} className={campo} value={kg} onChange={(e) => setKg(e.target.value)} placeholder={t('Ej. 75')} />
+          <h2 className="font-display text-[1.125rem] font-extrabold">{t('¿Qué tabla me corresponde?')}</h2>
+          <p className="mt-1 text-[0.875rem] text-tinta">
+            {t('Los litros (L) son el volumen de la tabla: más litros, más flota y más fácil es remar y pararse.')}
+          </p>
+        </div>
+        <div>
+          <label htmlFor="kg" className="text-[0.875rem] font-semibold text-tinta">{t('Peso')}</label>
+          <div className="mt-2 flex items-center gap-2">
+            <input
+              id="kg"
+              type="number"
+              inputMode="numeric"
+              className={`${campo} mt-0 min-w-0`}
+              value={texto}
+              onChange={(e) => setTexto(e.target.value)}
+              placeholder={u === 'imperial' ? t('Ej. 165') : t('Ej. 75')}
+            />
+            <SelectorUnidades metrico="kg" imperial="lb" />
+          </div>
         </div>
         <div>
           <label htmlFor="nivel-kg" className="text-[0.875rem] font-semibold text-tinta">{t('Tu nivel')}</label>
@@ -30,16 +62,35 @@ function AsistenteLitros() {
             {NIVELES.map((n) => <option key={n} value={n}>{t(n)}</option>)}
           </select>
         </div>
+        <div className="flex min-h-12 flex-col justify-end gap-2" aria-live="polite">
+          {rango ? (
+            <>
+              <p className="text-[0.9375rem] font-semibold leading-snug text-tinta">
+                {t('Para {kg} kg en nivel {nivel} recomendamos entre {min} L y {max} L.')
+                  .replace('{kg} kg', pesoMostrado)
+                  .replace('{nivel}', t(nivel).toLowerCase())
+                  .replace('{min}', String(rango.min))
+                  .replace('{max}', String(rango.max))}
+              </p>
+              <button
+                type="button"
+                onClick={() => onAplicar(rango.min, rango.max)}
+                className="inline-flex min-h-11 w-fit items-center rounded-full bg-tinta px-5 text-[0.9375rem] font-bold text-arena hover:bg-tinta/85"
+              >
+                {t('Ver las que me sirven')}
+              </button>
+            </>
+          ) : (
+            <p className="text-[0.9375rem] text-tinta">
+              {!texto
+                ? t('Escribe tu peso y te mostramos las tablas que te sirven.')
+                : u === 'imperial'
+                  ? t('Ingresa un peso entre 77 y 330 lb.')
+                  : t('Ingresa un peso entre 35 y 150 kg.')}
+            </p>
+          )}
+        </div>
       </div>
-      <p className="mt-4 min-h-[1.5rem] text-[1rem] font-semibold text-tinta" aria-live="polite">
-        {rango
-          ? t('Para {kg} kg en nivel {nivel} recomendamos entre {min} L y {max} L.')
-              .replace('{kg}', String(peso))
-              .replace('{nivel}', t(nivel).toLowerCase())
-              .replace('{min}', String(rango.min))
-              .replace('{max}', String(rango.max))
-          : kg ? t('Ingresa un peso entre 35 y 150 kg.') : ''}
-      </p>
     </div>
   );
 }
@@ -50,6 +101,8 @@ export default function TablasPage() {
   const nivel = params.get('nivel') ?? 'Todos';
   const q = params.get('q') ?? '';
   const categoriaParam = params.get('categoria');
+  const lmin = params.get('lmin') ?? '';
+  const lmax = params.get('lmax') ?? '';
 
   function fijar(clave: string, valor: string) {
     const next = new URLSearchParams(params);
@@ -58,22 +111,35 @@ export default function TablasPage() {
     setParams(next, { replace: true });
   }
 
-  const porCategoria = useMemo(() => {
-    const filtradas = TABLAS.filter((tb) => {
-      if (nivel !== 'Todos' && tb.nivel !== nivel && tb.nivel !== 'Todos') return false;
-      if (q && !`${tb.nombre} ${tb.descripcion} ${tb.categoria}`.toLowerCase().includes(q.toLowerCase())) return false;
-      return true;
-    });
-    return CATEGORIAS
-      .filter((cat) => !categoriaParam || cat.id === categoriaParam)
-      .map((cat) => ({
-        ...cat,
-        tablas: filtradas.filter((tb) => tb.categoria === cat.id).sort((a, b) => a.largoCm - b.largoCm),
-      }))
-      .filter((cat) => cat.tablas.length > 0);
-  }, [nivel, q, categoriaParam]);
+  // El rango ya considera tu nivel, así que no se filtra además por nivel: con 13 tablas eso
+  // dejaba la lista vacía. Se suma un margen de 5 L por lado, que es lo que se nota al remar.
+  function aplicarRecomendacion(min: number, max: number) {
+    const next = new URLSearchParams(params);
+    next.set('lmin', String(Math.max(0, min - 5)));
+    next.set('lmax', String(max + 5));
+    next.delete('nivel');
+    next.delete('categoria');
+    next.delete('q');
+    setParams(next, { replace: true });
+    document.getElementById('resultados')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
 
-  const total = porCategoria.reduce((suma, cat) => suma + cat.tablas.length, 0);
+  // Una sola grilla (por categoría y largo) en vez de una sección por categoría: con 2 o 3 tablas
+  // por categoría quedaban filas a medio llenar y había que bajar mucho.
+  const tablas = useMemo(() => {
+    const min = Number(lmin) || 0;
+    const max = Number(lmax) || Infinity;
+    return TABLAS.filter((tb) => {
+      if (categoriaParam && tb.categoria !== categoriaParam) return false;
+      if (nivel !== 'Todos' && tb.nivel !== nivel && tb.nivel !== 'Todos') return false;
+      if (q && !`${tb.nombre} ${tb.largo} ${tb.descripcion} ${tb.categoria}`.toLowerCase().includes(q.toLowerCase())) return false;
+      if (tb.litros < min || tb.litros > max) return false;
+      return true;
+    }).sort((a, b) => (ORDEN_CATEGORIA.get(a.categoria) ?? 0) - (ORDEN_CATEGORIA.get(b.categoria) ?? 0) || a.largoCm - b.largoCm);
+  }, [nivel, q, categoriaParam, lmin, lmax]);
+
+  const categoria = CATEGORIAS.find((c) => c.id === categoriaParam);
+  const hayFiltros = !!(categoriaParam || q || nivel !== 'Todos' || lmin || lmax);
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 md:py-16">
@@ -81,7 +147,7 @@ export default function TablasPage() {
       <Titulo as="h1" className="mt-6">{t('Elige tu tabla')}</Titulo>
       <p className="mt-3 max-w-2xl text-roca">{t('Medidas en centímetros, con su equivalente en pies y pulgadas. Precios ilustrativos para esta demostración.')}</p>
 
-      {/* Filtros: categoría como botones, búsqueda y nivel */}
+      {/* Filtros: categoría como botones; búsqueda, nivel, volumen y tu estatura */}
       <div className="mt-8 rounded-2xl bg-espuma p-4 md:p-5">
         <div role="group" aria-label={t('Categorías')} className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
           {[{ id: '', n: TABLAS.length }, ...CATEGORIAS.map((c) => ({ id: c.id, n: TABLAS.filter((tb) => tb.categoria === c.id).length }))].map((c) => {
@@ -100,7 +166,7 @@ export default function TablasPage() {
             );
           })}
         </div>
-        <div className="mt-4 grid gap-4 sm:grid-cols-[1fr_220px]">
+        <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_160px_230px_minmax(0,1.3fr)] lg:items-end">
           <div>
             <label htmlFor="buscar" className="text-[0.875rem] font-semibold text-roca">{t('Buscar')}</label>
             <input id="buscar" type="search" className={campo} value={q} onChange={(e) => fijar('q', e.target.value)} placeholder={t('Ej. fish')} />
@@ -112,43 +178,50 @@ export default function TablasPage() {
               {NIVELES.map((n) => <option key={n} value={n}>{t(n)}</option>)}
             </select>
           </div>
+          <fieldset className="min-w-0">
+            <legend className="text-[0.875rem] font-semibold text-roca">{t('Volumen (litros)')}</legend>
+            <div className="mt-2 flex items-center gap-2">
+              <input type="number" inputMode="numeric" min={0} aria-label={t('Desde (L)')} placeholder={t('desde')} className={`${campo} mt-0 px-3`} value={lmin} onChange={(e) => fijar('lmin', e.target.value)} />
+              <span aria-hidden="true" className="text-roca">–</span>
+              <input type="number" inputMode="numeric" min={0} aria-label={t('Hasta (L)')} placeholder={t('hasta')} className={`${campo} mt-0 px-3`} value={lmax} onChange={(e) => fijar('lmax', e.target.value)} />
+            </div>
+          </fieldset>
+          <div className="min-w-0">
+            <p className="text-[0.875rem] font-semibold text-roca">{t('Cada tabla se compara contigo')}</p>
+            <ControlEstatura className="mt-1" />
+          </div>
         </div>
       </div>
 
-      <div className="mt-10 grid gap-12 lg:grid-cols-[1fr_280px]">
-        <div>
-          <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
-            <p className="text-[0.9375rem] text-roca" aria-live="polite">
-              {total} {total === 1 ? t('modelo') : t('modelos')}
-            </p>
-            {(categoriaParam || q || nivel !== 'Todos') && (
-              <button type="button" onClick={() => setParams(new URLSearchParams(), { replace: true })} className="min-h-11 text-[0.9375rem] font-bold underline decoration-2 underline-offset-4">
-                {t('Quitar filtros')}
-              </button>
+      <div className="mt-4">
+        <AsistenteLitros onAplicar={aplicarRecomendacion} />
+      </div>
+
+      <div id="resultados" className="mt-10 scroll-mt-32">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+          <p className="text-[0.9375rem] text-roca" aria-live="polite">
+            {tablas.length} {tablas.length === 1 ? t('modelo') : t('modelos')}
+            {(lmin || lmax) && (
+              <span className="font-semibold text-tinta">
+                {' · '}
+                {lmin && lmax ? `${lmin}–${lmax} L` : lmin ? `${t('desde')} ${lmin} L` : `${t('hasta')} ${lmax} L`}
+              </span>
             )}
-          </div>
-          {porCategoria.length === 0 ? (
-            <EstadoVacio titulo="No hay tablas con esos filtros" texto="Prueba quitando algún filtro." />
-          ) : (
-            <div className="space-y-16">
-              {porCategoria.map((cat) => (
-                <section key={cat.id} id={`cat-${cat.id}`} aria-labelledby={`titulo-${cat.id}`} className="scroll-mt-40">
-                  <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-                    <h2 id={`titulo-${cat.id}`} className="ancho-max text-[1.875rem] font-black tracking-[-0.03em]">{t(cat.id)}</h2>
-                    <p className="max-w-md text-[0.9375rem] text-roca">{t(cat.descripcion)}</p>
-                  </div>
-                  <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                    {cat.tablas.map((tb) => <TarjetaTabla key={tb.slug} tabla={tb} />)}
-                  </div>
-                </section>
-              ))}
-            </div>
+            {categoria && <span className="block max-w-xl">{t(categoria.descripcion)}</span>}
+          </p>
+          {hayFiltros && (
+            <button type="button" onClick={() => setParams(new URLSearchParams(), { replace: true })} className="min-h-11 text-[0.9375rem] font-bold underline decoration-2 underline-offset-4">
+              {t('Quitar filtros')}
+            </button>
           )}
         </div>
-
-        <aside aria-label={t('Ayuda para elegir')} className="lg:sticky lg:top-28 lg:self-start">
-          <AsistenteLitros />
-        </aside>
+        {tablas.length === 0 ? (
+          <EstadoVacio titulo="No hay tablas con esos filtros" texto="Prueba quitando algún filtro." />
+        ) : (
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {tablas.map((tb) => <TarjetaTabla key={tb.slug} tabla={tb} />)}
+          </div>
+        )}
       </div>
     </div>
   );

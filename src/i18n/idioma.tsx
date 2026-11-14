@@ -85,13 +85,16 @@ export function ProveedorIdioma({ children }: { children: ReactNode }) {
       }
       return traduccion ?? texto;
     };
-    const formato = new Intl.NumberFormat(LOCALES[idioma], {
-      style: 'currency',
-      currency: moneda,
-      currencyDisplay: 'code',
-      maximumFractionDigits: 0,
-    });
-    const precio = (montoClp: number) => formato.format(Math.round(montoClp * TASA_DESDE_CLP[moneda]));
+    // Símbolo de cada moneda. "R$" y "US$" no se confunden con nada, pero "$" solo
+    // es ambiguo (peso chileno o dólar): en español es el uso normal en Chile; en los
+    // otros idiomas se le agrega "CLP" para que nadie lo lea como dólares.
+    const numero = new Intl.NumberFormat(LOCALES[idioma], { maximumFractionDigits: 0 });
+    const precio = (montoClp: number) => {
+      const n = numero.format(Math.round(montoClp * TASA_DESDE_CLP[moneda]));
+      if (moneda === 'BRL') return `R$ ${n}`;
+      if (moneda === 'USD') return `US$ ${n}`;
+      return idioma === 'es' ? `$${n}` : `$${n} CLP`;
+    };
     return { idioma, moneda, locale: LOCALES[idioma], cambiar, cambiarMoneda, t, precio };
   }, [idioma, moneda, cambiar, cambiarMoneda]);
 

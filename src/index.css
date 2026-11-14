@@ -97,12 +97,28 @@ select {
   animation-delay: calc(var(--i, 0) * 55ms);
 }
 
+/* Las tablas nunca se mueven ni cambian de tamaño: están a escala y apoyadas en el suelo,
+   y eso es lo que permite compararlas con la línea de tu estatura. La elegida se distingue
+   por su anillo, el marcador sobre la punta y la píldora con su largo. Las demás conservan
+   su color (sin velo blanco), solo un poco menos saturado. */
 .tabla-rack svg {
-  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  position: relative;
+  filter: saturate(0.7);
+  transition: filter 200ms ease;
 }
 .tabla-rack:hover svg,
-.tabla-rack:focus-visible svg {
-  transform: translateY(-10px);
+.tabla-rack:focus-visible svg,
+.tabla-rack[aria-pressed='true'] svg {
+  filter: none;
+}
+.marcador-rack {
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+.tabla-rack:hover .marcador-rack {
+  opacity: 0.35;
+}
+.tabla-rack[aria-pressed='true'] .marcador-rack {
+  opacity: 1;
 }
 
 /* Aviso breve tras agregar al carrito: responde a la acción del visitante. */

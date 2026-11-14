@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, MessageCircle } from 'lucide-react';
 import { CATEGORIAS, FAQ, INSTRUCTORES, PROGRAMAS, TESTIMONIOS } from '../data';
-import { Seccion, Titulo } from '../components/ui';
+import { AnchoEstable, Seccion, Titulo } from '../components/ui';
 import { useIdioma } from '../i18n/idioma';
 import { DivisorOla } from '../components/Olas';
 import { HeroEditorial } from '../components/HeroEditorial';
@@ -23,11 +23,31 @@ function BuscadorRapido() {
   }
 
   const selectFrase =
-    'min-h-12 max-w-full rounded-full border-2 border-tinta bg-espuma py-1 pl-4 font-display text-[1.25rem] font-extrabold text-tinta md:text-[1.625rem]';
+    'min-h-12 max-w-full rounded-full border-2 border-tinta bg-espuma py-1 pl-4 font-display text-[1.25rem] font-extrabold text-tinta md:text-[1.625rem] xl:text-[1.375rem]';
+
+  // "de tipo [fish]" o "para nivel [principiante]". La copia fantasma solo mide: no se enfoca ni se lee.
+  function selectorSegundo(modo: 'tabla' | 'clase', fantasma: boolean) {
+    const sel = `${selectFrase} ${fantasma ? '' : 'w-full'}`;
+    const extra = fantasma ? { tabIndex: -1, disabled: true } : {};
+    return modo === 'tabla' ? (
+      <select className={sel} value={categoria} onChange={(e) => setCategoria(e.target.value)} {...extra}>
+        <option value="Todas">{t('cualquiera')}</option>
+        {CATEGORIAS.map((c) => <option key={c.id} value={c.id}>{t(c.id)}</option>)}
+      </select>
+    ) : (
+      <select className={sel} value={nivel} onChange={(e) => setNivel(e.target.value as typeof nivel)} {...extra}>
+        <option value="Principiante">{t('Principiante').toLowerCase()}</option>
+        <option value="Intermedio">{t('Intermedio').toLowerCase()}</option>
+        <option value="Avanzado">{t('Avanzado').toLowerCase()}</option>
+      </select>
+    );
+  }
 
   return (
-    <form onSubmit={buscar} aria-label={t('Buscador rápido')} className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-      <p className="flex flex-wrap items-center gap-x-3 gap-y-3 font-display text-[1.5rem] font-extrabold leading-tight md:text-[2rem]">
+    // En pantallas anchas va todo en una línea: frase (con las dos cajas lado a lado) y botón.
+    // Para que quepa, la letra baja un poco en xl. Más angosto, el botón pasa debajo.
+    <form onSubmit={buscar} aria-label={t('Buscador rápido')} className="flex flex-col items-start gap-6 xl:flex-row xl:items-center xl:justify-between">
+      <p className="flex flex-wrap items-center gap-x-3 gap-y-3 font-display text-[1.5rem] font-extrabold leading-tight md:text-[2rem] xl:flex-nowrap xl:gap-x-2.5 xl:text-[1.75rem]">
         <span>{t('Quiero')}</span>
         <label className="contents">
           <span className="sr-only">{t('¿Qué buscas hoy?')}</span>
@@ -36,33 +56,25 @@ function BuscadorRapido() {
             <option value="clase">{t('tomar una clase')}</option>
           </select>
         </label>
-        {que === 'tabla' ? (
-          <>
-            <span>{t('de tipo')}</span>
-            <label className="contents">
-              <span className="sr-only">{t('Tipo de tabla')}</span>
-              <select className={selectFrase} value={categoria} onChange={(e) => setCategoria(e.target.value)}>
-                <option value="Todas">{t('cualquiera')}</option>
-                {CATEGORIAS.map((c) => <option key={c.id} value={c.id}>{t(c.id)}</option>)}
-              </select>
-            </label>
-          </>
-        ) : (
-          <>
-            <span>{t('para nivel')}</span>
-            <label className="contents">
-              <span className="sr-only">{t('Tu nivel')}</span>
-              <select className={selectFrase} value={nivel} onChange={(e) => setNivel(e.target.value as typeof nivel)}>
-                <option value="Principiante">{t('Principiante').toLowerCase()}</option>
-                <option value="Intermedio">{t('Intermedio').toLowerCase()}</option>
-                <option value="Avanzado">{t('Avanzado').toLowerCase()}</option>
-              </select>
-            </label>
-          </>
-        )}
+        {/* La segunda mitad de la frase ocupa siempre el espacio de la más larga de las dos:
+            cambiar "arrendar una tabla" por "tomar una clase" no mueve nada. */}
+        <span className="flex items-center gap-3">
+          <AnchoEstable variantes={[t('de tipo'), t('para nivel')]} className="justify-items-end">
+            {que === 'tabla' ? t('de tipo') : t('para nivel')}
+          </AnchoEstable>
+          <label className="min-w-0">
+            <span className="sr-only">{que === 'tabla' ? t('Tipo de tabla') : t('Tu nivel')}</span>
+            <AnchoEstable variantes={[selectorSegundo('tabla', true), selectorSegundo('clase', true)]} className="w-full">
+              {selectorSegundo(que, false)}
+            </AnchoEstable>
+          </label>
+        </span>
       </p>
-      <button type="submit" className="inline-flex min-h-14 shrink-0 items-center justify-center gap-2 rounded-full bg-copihue px-8 text-[1.0625rem] font-bold text-espuma hover:bg-copihue-oscuro">
-        {que === 'tabla' ? t('Ver tablas') : t('Ver clases')} <ArrowRight size={20} aria-hidden="true" />
+      <button type="submit" className="inline-flex min-h-14 shrink-0 items-center justify-center gap-2 rounded-full bg-copihue px-8 xl:px-6 text-[1.0625rem] font-bold text-espuma hover:bg-copihue-oscuro">
+        <AnchoEstable variantes={[t('Ver tablas'), t('Ver clases')]} className="justify-items-center">
+          {que === 'tabla' ? t('Ver tablas') : t('Ver clases')}
+        </AnchoEstable>
+        <ArrowRight size={20} aria-hidden="true" />
       </button>
     </form>
   );
@@ -196,7 +208,7 @@ export default function HomePage() {
             <p className="max-w-xl text-[1.0625rem] text-espuma/90">{t('Reserva tu tabla o tu clase en un par de minutos. Te respondemos con tu código de seguimiento.')}</p>
             <div className="flex flex-col gap-3 sm:flex-row">
               <Link to="/tablas" className="inline-flex min-h-12 items-center justify-center rounded-full bg-espuma px-6 text-[0.9375rem] font-bold text-copihue-oscuro hover:bg-arena">{t('Elegir mi tabla')}</Link>
-              <a href={enlaceWhatsApp(t('Hola, tengo una consulta.'))} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border-2 border-espuma px-6 text-[0.9375rem] font-bold text-espuma hover:bg-espuma hover:text-copihue-oscuro">
+              <a data-whatsapp href={enlaceWhatsApp(t('Hola, tengo una consulta.'))} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border-2 border-espuma px-6 text-[0.9375rem] font-bold text-espuma hover:bg-espuma hover:text-copihue-oscuro">
                 <MessageCircle size={18} aria-hidden="true" /> {t('Escribir por WhatsApp')}
               </a>
             </div>

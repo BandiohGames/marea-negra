@@ -3,10 +3,11 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { HORARIOS, NEGOCIO, PROGRAMAS, TABLAS } from '../data';
 import { calcularArriendo } from '../lib/precios';
 import { cupoUsado, fechaFinDe, guardarReserva, hoyISO } from '../lib/reservas';
-import { AlertaError, btnPrimario, btnTexto, campo, Contador, Migaja, panel, Segmentos, Titulo } from '../components/ui';
+import { AlertaError, AnchoEstable, btnPrimario, btnTexto, campo, Contador, Migaja, panel, Segmentos, Titulo } from '../components/ui';
 import { MessageCircle } from 'lucide-react';
 import { enlaceWhatsApp } from '../lib/whatsapp';
 import { useIdioma } from '../i18n/idioma';
+import { useNombreTabla } from '../lib/estatura';
 
 type Tipo = 'arriendo' | 'clase';
 type Errores = Partial<Record<'ref' | 'nombre' | 'email' | 'telefono' | 'inicio' | 'dias' | 'talla' | 'horario' | 'participantes', string>>;
@@ -31,6 +32,7 @@ function Campo({ id, label, error, children }: { id: string; label: string; erro
 
 export default function ReservarPage() {
   const { t, precio } = useIdioma();
+  const nombreDe = useNombreTabla();
   const [params] = useSearchParams();
   const navigate = useNavigate();
 
@@ -196,7 +198,7 @@ export default function ReservarPage() {
                 <select id="ref" className={campo} value={ref} onChange={(e) => setRef(e.target.value)} aria-invalid={!!errores.ref} aria-describedby={errores.ref ? 'ref-error' : undefined}>
                   <option value="">{t('Selecciona…')}</option>
                   {tipo === 'arriendo'
-                    ? TABLAS.map((tb) => <option key={tb.slug} value={tb.slug}>{tb.nombre} · {precio(tb.precioMedioDia)} {t('medio día')}</option>)
+                    ? TABLAS.map((tb) => <option key={tb.slug} value={tb.slug}>{nombreDe(tb)} · {precio(tb.precioMedioDia)} {t('medio día')}</option>)
                     : PROGRAMAS.map((p) => <option key={p.slug} value={p.slug}>{p.nombre} · {precio(p.precioClp)} {t('por persona')}</option>)}
                 </select>
               </Campo>
@@ -313,7 +315,9 @@ export default function ReservarPage() {
       )}
 
           <button type="submit" className={`${btnPrimario} w-full sm:w-auto`} disabled={enviando}>
-            {enviando ? t('Enviando solicitud…') : t('Enviar solicitud')}
+            <AnchoEstable variantes={[t('Enviando solicitud…'), t('Enviar solicitud')]} className="justify-items-center">
+              {enviando ? t('Enviando solicitud…') : t('Enviar solicitud')}
+            </AnchoEstable>
           </button>
         </form>
 
@@ -321,7 +325,7 @@ export default function ReservarPage() {
           <h2 className="font-display text-[1.125rem] font-extrabold">{t('Resumen')}</h2>
           {tabla || programa ? (
             <>
-              <p className="mt-4 text-[1.0625rem] font-semibold">{tabla?.nombre ?? programa?.nombre}</p>
+              <p className="mt-4 text-[1.0625rem] font-semibold">{tabla ? nombreDe(tabla) : programa?.nombre}</p>
               <p className="mt-1 text-[0.875rem] text-roca">{resumenFechas}</p>
               <p className="mt-6 flex items-baseline justify-between border-t border-linea pt-4">
                 <span className="font-bold">{t('Total')}</span>

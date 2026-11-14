@@ -231,7 +231,7 @@ function PieDePagina() {
           <p>{t(NEGOCIO.direccion)}</p>
           <p className="mt-2">{t(NEGOCIO.telefono)}</p>
           <p className="mt-1">{t(NEGOCIO.email)}</p>
-          <a href={enlaceWhatsApp(t('Hola, tengo una consulta.'))} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full bg-whatsapp px-4 font-bold text-white hover:brightness-110">
+          <a data-whatsapp href={enlaceWhatsApp(t('Hola, tengo una consulta.'))} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full bg-whatsapp px-4 font-bold text-white hover:brightness-110">
             <MessageCircle size={18} aria-hidden="true" /> WhatsApp
           </a>
         </div>
@@ -247,17 +247,35 @@ function PieDePagina() {
 
 // Botón flotante de WhatsApp. En la ficha, el carrito y la reserva hay enlaces propios,
 // así que ahí se oculta para no tapar la calculadora, la barra inferior ni los botones.
+// También se esconde mientras haya otro botón de WhatsApp a la vista (los marcados con
+// data-whatsapp: el del pie y el del cierre de la portada), para no mostrar dos iguales.
 function WhatsAppFlotante() {
   const { t } = useIdioma();
   const { pathname } = useLocation();
+  const [otroVisible, setOtroVisible] = useState(false);
+  useEffect(() => {
+    const visibles = new Set<Element>();
+    const obs = new IntersectionObserver((entradas) => {
+      for (const e of entradas) {
+        if (e.isIntersecting) visibles.add(e.target);
+        else visibles.delete(e.target);
+      }
+      setOtroVisible(visibles.size > 0);
+    });
+    document.querySelectorAll('[data-whatsapp]').forEach((el) => obs.observe(el));
+    return () => obs.disconnect();
+  }, [pathname]);
   const conBarra = pathname.startsWith('/tablas/') || pathname.startsWith('/carrito') || pathname.startsWith('/reservar');
+  if (conBarra) return null;
   return (
     <a
       href={enlaceWhatsApp(t('Hola, tengo una consulta.'))}
       target="_blank"
       rel="noopener noreferrer"
       aria-label={t('Escribir por WhatsApp')}
-      className={`no-imprimir fixed bottom-4 right-4 z-30 h-14 items-center gap-2 rounded-full bg-whatsapp px-4 font-bold text-white shadow-[0_6px_20px_rgba(15,42,48,0.35)] transition hover:brightness-110 md:bottom-6 md:right-6 ${conBarra ? 'hidden' : 'inline-flex'}`}
+      aria-hidden={otroVisible}
+      tabIndex={otroVisible ? -1 : 0}
+      className={`no-imprimir fixed bottom-4 right-4 z-30 inline-flex h-14 items-center gap-2 rounded-full bg-whatsapp px-4 font-bold text-white shadow-[0_6px_20px_rgba(15,42,48,0.35)] transition duration-200 hover:brightness-110 md:bottom-6 md:right-6 ${otroVisible ? 'pointer-events-none translate-y-4 opacity-0' : 'opacity-100'}`}
     >
       <MessageCircle size={24} aria-hidden="true" />
       <span className="hidden sm:inline">WhatsApp</span>

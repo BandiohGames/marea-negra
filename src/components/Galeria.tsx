@@ -3,6 +3,8 @@ import { ChevronLeft, ChevronRight, Expand, X } from 'lucide-react';
 import type { Tabla, Unidad } from '../data';
 import { useIdioma } from '../i18n/idioma';
 import { SiluetaHorizontal } from './Silueta';
+import { AnchoEstable } from './ui';
+import { useNombreTabla } from '../lib/estatura';
 
 export function Credito({ unidad, claro = false }: { unidad: Unidad; claro?: boolean }) {
   const { t } = useIdioma();
@@ -108,6 +110,7 @@ export function Galeria({ tabla, unidadId, libres, onElegir }: {
   onElegir: (id: string) => void;
 }) {
   const { t } = useIdioma();
+  const nombreDe = useNombreTabla();
   const [visor, setVisor] = useState<number | null>(null);
   const conFoto = tabla.unidades.filter((u) => u.foto);
   const actual = tabla.unidades.find((u) => u.id === unidadId) ?? tabla.unidades[0];
@@ -126,7 +129,7 @@ export function Galeria({ tabla, unidadId, libres, onElegir }: {
             <img
               key={actual.foto}
               src={actual.foto}
-              alt={`${tabla.nombre}, ${t('diseño')} ${t(actual.nombre)}`}
+              alt={`${nombreDe(tabla)}, ${t('diseño')} ${t(actual.nombre)}`}
               width={actual.ancho}
               height={actual.alto}
               className="aviso-entra mx-auto h-[22rem] w-full object-contain md:h-[30rem]"
@@ -166,7 +169,9 @@ export function Galeria({ tabla, unidadId, libres, onElegir }: {
                 <span className="px-3 pb-3 pt-1">
                   <span className="block text-[0.875rem] font-bold leading-tight">{t(u.nombre)}</span>
                   <span className={`ancho-condensado text-[0.8125rem] font-bold ${libre ? 'text-ok' : 'text-peligro'}`}>
-                    {libre ? t('Libre en tus fechas') : t('Ocupada en tus fechas')}
+                    <AnchoEstable variantes={[t('Libre en tus fechas'), t('Ocupada en tus fechas')]}>
+                      {libre ? t('Libre en tus fechas') : t('Ocupada en tus fechas')}
+                    </AnchoEstable>
                   </span>
                 </span>
               </label>
@@ -179,7 +184,7 @@ export function Galeria({ tabla, unidadId, libres, onElegir }: {
         <Visor
           unidades={conFoto}
           indice={visor}
-          titulo={tabla.nombre}
+          titulo={nombreDe(tabla)}
           onCambiar={(i) => { setVisor(i); }}
           onCerrar={() => setVisor(null)}
         />
