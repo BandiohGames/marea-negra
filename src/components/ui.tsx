@@ -53,7 +53,7 @@ export function PanelTabla({ tabla, altura = 'h-44', conOla = false }: { tabla: 
         className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
       />
       {conOla && <OlaTarjeta />}
-      <span className="absolute bottom-2 right-2 bg-espuma/90 px-2 py-0.5 text-[0.6875rem] font-semibold text-roca">
+      <span className="absolute bottom-2 right-2 bg-espuma px-2 py-0.5 text-[0.6875rem] font-semibold text-roca">
         {t('Foto de ejemplo')}
       </span>
     </div>

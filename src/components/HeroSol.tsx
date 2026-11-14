@@ -21,7 +21,7 @@ export function HeroSol() {
         <h1 className="mt-5 max-w-3xl font-display text-[3rem] font-extrabold leading-[0.95] tracking-[-0.035em] text-tinta sm:text-[4.5rem] md:text-[5.75rem]">
           {t('Tablas con alma para olas de agua fría.')}
         </h1>
-        <p className="mt-6 max-w-lg text-[1.125rem] leading-[1.6] text-roca">
+        <p className="mt-6 max-w-lg text-[1.125rem] leading-[1.6] text-tinta">
           {t('Arrienda tu quiver o aprende a leer el mar en Pichilemu. Tablas revisadas, trajes sellados y clases con instructores que explican cada paso.')}
         </p>
         <div className="mt-8 flex flex-col gap-3 sm:flex-row">
