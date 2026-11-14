@@ -48,7 +48,7 @@ export default function Reservas({ reservas, onCambio }: { reservas: ReservaPane
       </div>
       <p className="text-[0.875rem] text-roca">{lista.length} reservas</p>
 
-      <div className="overflow-x-auto rounded-2xl border border-linea bg-espuma">
+      <div className="relative overflow-x-auto rounded-2xl border border-linea bg-espuma">
         <table className="w-full min-w-[56rem] text-left text-[0.875rem]">
           <thead className="border-b border-linea text-[0.75rem] uppercase tracking-wide text-roca">
             <tr>

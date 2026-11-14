@@ -9,7 +9,7 @@ import { useIdioma } from '../i18n/idioma';
 const PUNTOS = [
   { n: 1, x: 50, y: 63, titulo: 'El local', texto: 'Retiras y devuelves la tabla aquí.' },
   { n: 2, x: 30, y: 43, titulo: 'Zona de clases', texto: 'Espuma suave y fondo de arena: ideal para aprender.' },
-  { n: 3, x: 61, y: 33, titulo: 'El pico', texto: 'Donde rompe la ola con pared. Para intermedios y avanzados.' },
+  { n: 3, x: 61, y: 33, titulo: 'La rompiente', texto: 'Donde rompe la ola con pared. Para intermedios y avanzados.' },
   { n: 4, x: 45, y: 36, titulo: 'Corriente de retorno', texto: 'Agua sin olas que corre mar adentro. No entres por ahí.' },
   { n: 5, x: 14, y: 37, titulo: 'Salvavidas', texto: 'Puesto de salvavidas de 08:00 a 18:00.' },
 ];

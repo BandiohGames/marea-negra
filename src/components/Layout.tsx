@@ -1,16 +1,18 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { Link, NavLink, useLocation, useOutlet } from 'react-router-dom';
-import { Menu, ShoppingBag, X } from 'lucide-react';
+import { Link, NavLink, UNSAFE_LocationContext, useLocation, useNavigationType, useOutlet } from 'react-router-dom';
+import { Menu, ShoppingBag, UserRound, X } from 'lucide-react';
 import { enlaceWhatsApp } from '../lib/whatsapp';
 import { Logo } from './Logo';
 import { CONDICIONES, NEGOCIO } from '../data';
 import { useIdioma, type Idioma, type Moneda } from '../i18n/idioma';
 import { useCarrito } from '../lib/carrito';
+import { useCuenta } from '../lib/cuentas';
 import { IconoWhatsApp } from './IconoWhatsApp';
 
 const NAV = [
   { to: '/tablas', label: 'Arriendo de tablas' },
   { to: '/escuela', label: 'Escuela de surf' },
+  { to: '/club', label: 'Membresía' },
   { to: '/nosotros', label: 'El club' },
   { to: '/preguntas-frecuentes', label: 'Preguntas' },
   { to: '/contacto', label: 'Contacto' },
@@ -41,13 +43,21 @@ function BordeOla({ abajo = false, color }: { abajo?: boolean; color: string }) 
  * Los cambios dentro de la misma página (filtros en la dirección) no la disparan.
  */
 function TransicionOla() {
-  const { pathname } = useLocation();
+  const ubicacion = useLocation();
+  const { pathname } = ubicacion;
+  const tipoNavegacion = useNavigationType();
   const outlet = useOutlet();
   const [rutaMostrada, setRutaMostrada] = useState(pathname);
   const [fase, setFase] = useState<'quieta' | 'entra' | 'sale'>('quieta');
-  // Último contenido vivo de la página que se está mostrando: es lo que se ve mientras sube la ola.
+  // Último contenido vivo de la página que se está mostrando (y su ubicación): es lo que se ve
+  // mientras sube la ola. La ubicación se congela para que esa página no lea la dirección nueva
+  // (si no, por ejemplo, "Ingresar" perdía su ?volver= y redirigía a otro lado).
   const ultimo = useRef(outlet);
-  if (pathname === rutaMostrada) ultimo.current = outlet;
+  const ubicacionVieja = useRef(ubicacion);
+  if (pathname === rutaMostrada) {
+    ultimo.current = outlet;
+    ubicacionVieja.current = ubicacion;
+  }
 
   useEffect(() => {
     if (pathname === rutaMostrada) return;
@@ -71,7 +81,14 @@ function TransicionOla() {
   }, [pathname]);
 
   // Si la ruta mostrada es la actual se usa el contenido vivo; si no, el último de la página anterior.
-  const contenido = pathname === rutaMostrada ? outlet : ultimo.current;
+  const contenido =
+    pathname === rutaMostrada ? (
+      outlet
+    ) : (
+      <UNSAFE_LocationContext.Provider value={{ location: ubicacionVieja.current, navigationType: tipoNavegacion }}>
+        {ultimo.current}
+      </UNSAFE_LocationContext.Provider>
+    );
 
   return (
     <>
@@ -292,6 +309,27 @@ function BarraCondiciones() {
   );
 }
 
+// Acceso a la cuenta (opcional: se puede reservar sin cuenta). Con sesión, muestra la inicial.
+function IconoCuenta() {
+  const { t } = useIdioma();
+  const cuenta = useCuenta();
+  return (
+    <Link
+      to={cuenta ? '/cuenta' : '/cuenta/ingresar'}
+      aria-label={cuenta ? `${t('Mi cuenta')}: ${cuenta.nombre}` : t('Ingresar')}
+      className="inline-flex h-12 w-12 items-center justify-center rounded-full text-tinta hover:bg-arena-profunda"
+    >
+      {cuenta ? (
+        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-tinta text-[0.875rem] font-black text-sol" aria-hidden="true">
+          {cuenta.nombre.trim().charAt(0).toUpperCase()}
+        </span>
+      ) : (
+        <UserRound size={22} aria-hidden="true" />
+      )}
+    </Link>
+  );
+}
+
 function IconoCarrito() {
   const { t } = useIdioma();
   const items = useCarrito();
@@ -335,13 +373,13 @@ function Cabecera() {
           <Logo variante="compacto" />
         </Link>
 
-        <nav aria-label={t('Principal')} className="hidden items-center gap-1 xl:flex">
+        <nav aria-label={t('Principal')} className="hidden items-center gap-0.5 xl:flex">
           {NAV.map((n) => (
             <NavLink
               key={n.to}
               to={n.to}
               className={({ isActive }) =>
-                `whitespace-nowrap rounded-full px-3 py-2 text-[0.9375rem] font-semibold transition-colors ${isActive ? 'bg-tinta text-arena' : 'text-tinta hover:bg-arena-profunda'}`
+                `whitespace-nowrap rounded-full px-2.5 py-2 text-[0.9063rem] font-semibold transition-colors ${isActive ? 'bg-tinta text-arena' : 'text-tinta hover:bg-arena-profunda'}`
               }
             >
               {t(n.label)}
@@ -356,10 +394,12 @@ function Cabecera() {
           <Link to="/reservar" className="whitespace-nowrap rounded-full bg-copihue px-5 py-2.5 text-[0.875rem] font-bold text-espuma hover:bg-copihue-oscuro">
             {t('Reservar ahora')}
           </Link>
+          <IconoCuenta />
           <IconoCarrito />
         </div>
 
         <div className="flex items-center gap-1 xl:hidden">
+          <IconoCuenta />
           <IconoCarrito />
           <button
             type="button"

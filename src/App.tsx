@@ -15,6 +15,9 @@ import AdminPage from './pages/AdminPage';
 import NotFoundPage from './pages/NotFoundPage';
 import CarritoPage from './pages/CarritoPage';
 import CreditosPage from './pages/CreditosPage';
+import ClubPage from './pages/ClubPage';
+import CuentaPage from './pages/CuentaPage';
+import IngresarPage from './pages/IngresarPage';
 
 export default function App() {
   return (
@@ -36,6 +39,9 @@ export default function App() {
         <Route path="privacidad" element={<PrivacidadPage />} />
         <Route path="terminos" element={<TerminosPage />} />
         <Route path="creditos" element={<CreditosPage />} />
+        <Route path="club" element={<ClubPage />} />
+        <Route path="cuenta" element={<CuentaPage />} />
+        <Route path="cuenta/ingresar" element={<IngresarPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>
