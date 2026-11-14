@@ -1,3 +1,5 @@
+import { UNIDADES } from './unidades';
+
 // Datos de demostración. Precios, nombres y medidas son ilustrativos.
 // Los nombres de instructores, las opiniones y las ubicaciones son ejemplos; reemplazar antes de publicar.
 
@@ -33,10 +35,31 @@ export interface Tabla {
   descripcion: string;
   sensacion: string;
   acento: string; // color de fondo del panel visual
-  foto: string; // ruta en public/fotos; foto de ejemplo, no del modelo exacto
+  foto: string; // foto genérica antigua; se usa solo si el modelo no tiene unidades con foto
+  /** Unidades físicas del modelo: cada una con su diseño y su foto. El stock es la cantidad de unidades. */
+  unidades: Unidad[];
 }
 
-export const TABLAS: Tabla[] = [
+export interface CreditoFoto {
+  autor: string;
+  licencia: string;
+  licenciaUrl: string;
+  fuente: string;
+  recortada: boolean;
+}
+
+export interface Unidad {
+  id: string;
+  /** Nombre del diseño, por ejemplo "Roja a rayas". */
+  nombre: string;
+  foto?: string;
+  fotoChica?: string;
+  ancho?: number;
+  alto?: number;
+  credito?: CreditoFoto;
+}
+
+const TABLAS_BASE: Omit<Tabla, 'unidades'>[] = [
   {
     slug: 'softboard-infantil-150',
     nombre: 'Softboard infantil 150 cm',
@@ -324,6 +347,17 @@ export const TABLAS: Tabla[] = [
     foto: '/fotos/tabla-pared.jpg',
   },
 ];
+
+// Une cada modelo con sus unidades. Si un modelo aún no tiene fotos, se crean unidades sin foto
+// según su stock, para que la reserva funcione igual.
+export const TABLAS: Tabla[] = TABLAS_BASE.map((t) => {
+  const unidades: Unidad[] = UNIDADES[t.slug] ?? Array.from({ length: t.stock }, (_, i) => ({ id: `u${i + 1}`, nombre: `Unidad ${i + 1}` }));
+  return { ...t, unidades, stock: unidades.length };
+});
+
+export function tieneFotos(t: Tabla): boolean {
+  return t.unidades.some((u) => !!u.foto);
+}
 
 export interface Programa {
   slug: string;

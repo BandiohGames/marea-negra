@@ -36,6 +36,7 @@ export default function ReservarPage() {
 
   const [tipo, setTipo] = useState<Tipo>(params.get('tipo') === 'clase' ? 'clase' : 'arriendo');
   const [ref, setRef] = useState(params.get('ref') ?? '');
+  const unidadParam = params.get('unidad') ?? undefined;
   const [modo, setModo] = useState<'medio' | 'dias'>(params.get('modo') === 'medio' ? 'medio' : 'dias');
   const [dias, setDias] = useState(Number(params.get('dias')) || 2);
   const [inicio, setInicio] = useState(params.get('inicio') ?? hoyISO());
@@ -124,6 +125,7 @@ export default function ReservarPage() {
           tipo: 'arriendo',
           referencia: tabla.slug,
           referenciaNombre: tabla.nombre,
+          unidad: tabla.slug === params.get('ref') ? unidadParam : undefined,
           fechaInicio: inicio,
           fechaFin: fin,
           modo,

@@ -1,3 +1,5 @@
+import { TABLAS } from '../data';
+
 // Almacenamiento de demostración en el navegador (localStorage).
 // Es local a este navegador: en producción esto vive en PostgreSQL y el servidor valida el stock.
 
@@ -16,6 +18,9 @@ export interface Reserva {
   fechaInicio: string; // YYYY-MM-DD
   fechaFin: string;
   // arriendo
+  /** Unidad física arrendada (id dentro del modelo) y su nombre de diseño. */
+  unidad?: string;
+  unidadNombre?: string;
   modo?: 'medio' | 'dias';
   dias?: number;
   traje?: boolean;
@@ -114,6 +119,27 @@ export function contarSuperpuestos(
   ).length;
 }
 
+/**
+ * Unidades de un modelo que siguen libres en un rango de fechas.
+ * Las reservas con unidad ocupan esa unidad; las antiguas sin unidad ocupan la primera que quede libre.
+ */
+export function unidadesLibres(slug: string, inicio: string, fin: string, extra: { unidad?: string }[] = []): string[] {
+  const tabla = TABLAS.find((t) => t.slug === slug);
+  if (!tabla) return [];
+  const libres = tabla.unidades.map((u) => u.id);
+  const superpuestas = [
+    ...leer().filter((r) => r.tipo === 'arriendo' && r.referencia === slug && r.estado !== 'CANCELADA' && inicio <= r.fechaFin && fin >= r.fechaInicio),
+    ...extra,
+  ];
+  const sinUnidad: number[] = [];
+  superpuestas.forEach((r, i) => {
+    const k = r.unidad ? libres.indexOf(r.unidad) : -1;
+    if (k >= 0) libres.splice(k, 1);
+    else sinUnidad.push(i);
+  });
+  return libres.slice(sinUnidad.length);
+}
+
 export type ResultadoGuardado =
   | { ok: true; reserva: Reserva; duplicada: boolean }
   | { ok: false; error: string };
@@ -141,18 +167,29 @@ export function guardarReserva(
   );
   if (duplicada) return { ok: true, reserva: duplicada, duplicada: true };
 
-  if (datos.tipo === 'arriendo' && stock !== undefined) {
+  let unidad = datos.unidad;
+  let unidadNombre = datos.unidadNombre;
+  if (datos.tipo === 'arriendo') {
+    const libres = unidadesLibres(datos.referencia, datos.fechaInicio, datos.fechaFin);
     const ocupados = contarSuperpuestos(datos.referencia, 'arriendo', datos.fechaInicio, datos.fechaFin);
-    if (ocupados >= stock) {
+    if (libres.length === 0 || (stock !== undefined && ocupados >= stock)) {
       return {
         ok: false,
         error: 'No quedan unidades de esta tabla para esas fechas. Prueba con otro rango de días.',
       };
     }
+    if (unidad && !libres.includes(unidad)) {
+      return { ok: false, error: 'Esa unidad ya está reservada para esas fechas. Elige otro diseño o cambia las fechas.' };
+    }
+    // Sin unidad elegida (reserva directa): se asigna la primera libre.
+    if (!unidad) unidad = libres[0];
+    unidadNombre = TABLAS.find((t) => t.slug === datos.referencia)?.unidades.find((u) => u.id === unidad)?.nombre ?? unidadNombre;
   }
 
   const reserva: Reserva = {
     ...datos,
+    unidad,
+    unidadNombre,
     codigo: generarCodigo(datos.tipo, new Set(lista.map((r) => r.codigo))),
     creadaEn: new Date().toISOString(),
     estado: 'PENDIENTE',

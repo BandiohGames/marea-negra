@@ -129,9 +129,17 @@ export function HeroEditorial() {
       {/* Ficha breve de la tabla elegida, sobre la arena */}
       <div className="bg-duna">
         <div className="mx-auto grid max-w-6xl gap-4 px-4 pb-8 pt-4 md:grid-cols-[1.3fr_1fr_auto] md:items-center" aria-live="polite">
-          <div>
-            <p className="ancho-condensado text-[0.875rem] font-semibold text-roca">{t(tabla.categoria)}, {t(tabla.nivel).toLowerCase()}</p>
-            <p className="font-display text-[1.5rem] font-extrabold leading-tight">{tabla.nombre}</p>
+          <div className="flex items-center gap-4">
+            {tabla.unidades[0]?.fotoChica && (
+              <img key={tabla.slug} src={tabla.unidades[0].fotoChica} alt="" className="aviso-entra h-20 w-20 shrink-0 rounded-xl bg-espuma object-contain p-1" />
+            )}
+            <div>
+              <p className="ancho-condensado text-[0.875rem] font-semibold text-roca">{t(tabla.categoria)}, {t(tabla.nivel).toLowerCase()}</p>
+              <p className="font-display text-[1.5rem] font-extrabold leading-tight">{tabla.nombre}</p>
+              {tabla.unidades.some((u) => u.foto) && (
+                <p className="text-[0.875rem] text-roca">{tabla.unidades.length} {tabla.unidades.length === 1 ? t('diseño') : t('diseños')}</p>
+              )}
+            </div>
           </div>
           <p className="text-[0.9375rem] text-tinta">
             {tabla.largoCm} × {tabla.anchoCm} cm, {tabla.litros} L. <span className="font-semibold">{comparacion}.</span>

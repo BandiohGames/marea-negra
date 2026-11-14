@@ -221,6 +221,7 @@ function PieDePagina() {
               <li><Link className={enlace} to="/contacto">{t('Contacto')}</Link></li>
               <li><Link className={enlace} to="/privacidad">{t('Privacidad')}</Link></li>
               <li><Link className={enlace} to="/terminos">{t('Términos y condiciones')}</Link></li>
+              <li><Link className={enlace} to="/creditos">{t('Créditos de fotos')}</Link></li>
             </ul>
           </div>
         </nav>

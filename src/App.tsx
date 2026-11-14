@@ -14,6 +14,7 @@ import { PrivacidadPage, TerminosPage } from './pages/LegalPages';
 import AdminPage from './pages/AdminPage';
 import NotFoundPage from './pages/NotFoundPage';
 import CarritoPage from './pages/CarritoPage';
+import CreditosPage from './pages/CreditosPage';
 
 export default function App() {
   return (
@@ -33,6 +34,7 @@ export default function App() {
         <Route path="privacidad" element={<PrivacidadPage />} />
         <Route path="terminos" element={<TerminosPage />} />
         <Route path="admin" element={<AdminPage />} />
+        <Route path="creditos" element={<CreditosPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

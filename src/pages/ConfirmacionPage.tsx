@@ -60,7 +60,7 @@ export default function ConfirmacionPage() {
         <dl className="divide-y divide-linea px-6">
           <div className="grid gap-1 py-4 sm:grid-cols-[160px_1fr]">
             <dt className="text-[0.875rem] font-semibold text-roca">{esArriendo ? t('Tabla') : t('Programa')}</dt>
-            <dd className="font-semibold">{reserva.referenciaNombre}</dd>
+            <dd className="font-semibold">{reserva.referenciaNombre}{reserva.unidadNombre ? `, ${t('diseño')} ${t(reserva.unidadNombre)}` : ''}</dd>
           </div>
           <div className="grid gap-1 py-4 sm:grid-cols-[160px_1fr]">
             <dt className="text-[0.875rem] font-semibold text-roca">{t('Fecha')}</dt>

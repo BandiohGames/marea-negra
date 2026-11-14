@@ -4,10 +4,11 @@ import { Check, MessageCircle } from 'lucide-react';
 import { agregarAlCarrito } from '../lib/carrito';
 import { NEGOCIO, TABLAS } from '../data';
 import { calcularArriendo } from '../lib/precios';
-import { contarSuperpuestos, fechaFinDe, hoyISO } from '../lib/reservas';
+import { fechaFinDe, hoyISO, unidadesLibres } from '../lib/reservas';
 import { enlaceWhatsApp } from '../lib/whatsapp';
 import { btnPrimario, btnTexto, campo, Contador, Etiqueta, etiquetaCampo, Migaja, panel, Segmentos, TarjetaTabla } from '../components/ui';
 import { SiluetaHorizontal } from '../components/Silueta';
+import { Galeria } from '../components/Galeria';
 import { useIdioma } from '../i18n/idioma';
 
 const TALLAS = ['XS', 'S', 'M', 'L', 'XL'];
@@ -18,6 +19,8 @@ export default function TablaDetallePage() {
   const tabla = TABLAS.find((tb) => tb.slug === slug);
 
   const [modo, setModo] = useState<'medio' | 'dias'>('dias');
+  // Se guarda junto al slug para que al cambiar de tabla no quede un diseño de la anterior.
+  const [eleccion, setEleccion] = useState('');
   const [dias, setDias] = useState(2);
   const [inicio, setInicio] = useState(hoyISO());
   const [traje, setTraje] = useState(false);
@@ -42,11 +45,17 @@ export default function TablaDetallePage() {
   const fechaValida = !!inicio && inicio >= hoyISO();
   const desglose = calcularArriendo(tabla, { modo, dias, traje, botines });
   const fin = modo === 'medio' ? inicio : fechaFinDe(inicio, desglose.dias);
-  const ocupadas = fechaValida ? contarSuperpuestos(tabla.slug, 'arriendo', inicio, fin) : 0;
-  const libres = tabla.stock - ocupadas;
-  const clave = [tabla.slug, modo, desglose.dias, inicio, traje, talla, botines].join('|');
+  const libresIds = fechaValida ? unidadesLibres(tabla.slug, inicio, fin) : tabla.unidades.map((u) => u.id);
+  const libres = libresIds.length;
+  const [slugElegido, idElegido] = eleccion.split(':');
+  const unidad =
+    (slugElegido === tabla.slug && tabla.unidades.find((u) => u.id === idElegido)) ||
+    tabla.unidades.find((u) => libresIds.includes(u.id)) ||
+    tabla.unidades[0];
+  const unidadLibre = libresIds.includes(unidad.id);
+  const clave = [tabla.slug, unidad.id, modo, desglose.dias, inicio, traje, talla, botines].join('|');
   const agregado = agregadoClave === clave;
-  const puedeAgregar = fechaValida && libres > 0 && (!traje || !!talla);
+  const puedeAgregar = fechaValida && libres > 0 && unidadLibre && (!traje || !!talla);
 
   const fechaLarga = (iso: string) => {
     const [y, m, d] = iso.split('-').map(Number);
@@ -56,6 +65,7 @@ export default function TablaDetallePage() {
   const queryReserva = new URLSearchParams({
     tipo: 'arriendo',
     ref: tabla.slug,
+    unidad: unidad.id,
     modo,
     dias: String(desglose.dias),
     inicio,
@@ -64,7 +74,7 @@ export default function TablaDetallePage() {
   });
 
   const mensaje = t('Hola, quiero consultar por la {tabla} desde el {fecha}, {duracion}.')
-    .replace('{tabla}', tabla.nombre)
+    .replace('{tabla}', `${tabla.nombre} (${t(unidad.nombre)})`)
     .replace('{fecha}', fechaValida ? fechaLarga(inicio) : inicio)
     .replace('{duracion}', modo === 'medio' ? t('medio día') : `${desglose.dias} ${t('día(s)')}`);
 
@@ -85,22 +95,28 @@ export default function TablaDetallePage() {
 
       <div className="mt-6 grid gap-x-12 gap-y-8 lg:grid-cols-[1.2fr_0.8fr]">
         {/* Encabezado */}
-        <div className="lg:col-start-1">
+        <div className="min-w-0 lg:col-start-1">
           <Etiqueta>{t(tabla.categoria)}, {t('nivel')} {t(tabla.nivel).toLowerCase()}</Etiqueta>
           <h1 className="ancho-max mt-2 text-[2.25rem] font-black leading-[1] tracking-[-0.03em] md:text-[3.25rem]">{tabla.nombre}</h1>
           <p className="mt-4 max-w-xl text-[1.0625rem] text-roca">{t(tabla.descripcion)}</p>
-          <div className="mt-8 rounded-2xl bg-espuma px-4 py-6 md:px-6">
-            <SiluetaHorizontal tabla={tabla} />
-            <p className="ancho-condensado mt-2 flex justify-between text-[0.8125rem] font-semibold text-roca" aria-hidden="true">
-              <span>0</span><span>1 m</span><span>2 m</span><span>3 m</span>
-            </p>
+          <div className="mt-6">
+            <Galeria tabla={tabla} unidadId={unidad.id} libres={libresIds} onElegir={(id) => setEleccion(`${tabla.slug}:${id}`)} />
           </div>
         </div>
 
         {/* Calculadora */}
-        <aside ref={calcRef} id="calculadora" className="scroll-mt-28 lg:sticky lg:top-24 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start" aria-label={t('Arrienda esta tabla')}>
+        <aside ref={calcRef} id="calculadora" className="min-w-0 scroll-mt-28 lg:sticky lg:top-24 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start" aria-label={t('Arrienda esta tabla')}>
           <div className={`p-5 md:p-6 ${panel} border-tinta`}>
             <h2 className="font-display text-[1.25rem] font-extrabold">{t('Arrienda esta tabla')}</h2>
+            <div className="mt-3 flex items-center gap-3 rounded-xl bg-arena p-2">
+              {unidad.fotoChica ? (
+                <img src={unidad.fotoChica} alt="" className="h-14 w-14 shrink-0 rounded-lg bg-espuma object-contain" />
+              ) : null}
+              <p className="text-[0.9375rem] leading-tight">
+                <span className="block text-[0.8125rem] text-roca">{t('Diseño elegido')}</span>
+                <span className="font-bold">{t(unidad.nombre)}</span>
+              </p>
+            </div>
 
             <div className="mt-5">
               <span className={etiquetaCampo}>{t('Modalidad')}</span>
@@ -120,12 +136,14 @@ export default function TablaDetallePage() {
               )}
             </div>
 
-            <p className={`mt-4 text-[0.9375rem] font-semibold ${!fechaValida || libres <= 0 ? 'text-peligro' : 'text-ok'}`} aria-live="polite">
+            <p className={`mt-4 text-[0.9375rem] font-semibold ${!fechaValida || libres <= 0 || !unidadLibre ? 'text-peligro' : 'text-ok'}`} aria-live="polite">
               {!fechaValida
                 ? t('La fecha debe ser hoy o más adelante.')
-                : libres > 0
-                  ? t('Disponible para esas fechas: {libres} de {stock} unidades').replace('{libres}', String(libres)).replace('{stock}', String(tabla.stock))
-                  : t('Sin unidades para esas fechas. Prueba otro rango.')}
+                : libres === 0
+                  ? t('Sin unidades para esas fechas. Prueba otro rango.')
+                  : !unidadLibre
+                    ? t('Ese diseño está ocupado en esas fechas. Elige otro diseño libre o cambia la fecha.')
+                    : t('Disponible para esas fechas: {libres} de {stock} unidades').replace('{libres}', String(libres)).replace('{stock}', String(tabla.stock))}
             </p>
             {fechaValida && modo === 'dias' && (
               <p className="text-[0.875rem] text-roca">{t('Devuelves el')} {fechaLarga(fin)}</p>
@@ -185,7 +203,7 @@ export default function TablaDetallePage() {
                 type="button"
                 disabled={!puedeAgregar}
                 onClick={() => {
-                  setResultado(agregarAlCarrito({ slug: tabla.slug, modo, dias: desglose.dias, inicio, traje, talla, botines }));
+                  setResultado(agregarAlCarrito({ slug: tabla.slug, unidad: unidad.id, modo, dias: desglose.dias, inicio, traje, talla, botines }));
                   setAgregadoClave(clave);
                 }}
                 className={`${btnPrimario} mt-4 w-full`}
@@ -212,7 +230,7 @@ export default function TablaDetallePage() {
         </aside>
 
         {/* Detalle */}
-        <div className="lg:col-start-1">
+        <div className="min-w-0 lg:col-start-1">
           <p className="max-w-xl border-l-4 border-sol pl-4 text-[1.0625rem] italic text-tinta">{t(tabla.sensacion)}</p>
 
           <h2 className="mt-10 font-display text-[1.5rem] font-extrabold">{t('Especificaciones')}</h2>
@@ -225,11 +243,15 @@ export default function TablaDetallePage() {
             ))}
           </dl>
 
-          <div className="mt-10 grid grid-cols-[120px_1fr] gap-4 sm:grid-cols-[200px_1fr] sm:gap-6 sm:items-start">
-            <figure className="m-0">
-              <img src={tabla.foto} alt="" loading="lazy" decoding="async" className="aspect-[4/5] w-full rounded-xl object-cover" />
-              <figcaption className="mt-1 text-[0.75rem] text-roca">{t('Foto de ejemplo: no corresponde al modelo exacto. Reemplazar por fotografía de la tabla.')}</figcaption>
-            </figure>
+          <h2 className="mt-10 font-display text-[1.5rem] font-extrabold">{t('Medidas a escala')}</h2>
+          <div className="mt-4 rounded-2xl bg-espuma px-4 py-6 md:px-6">
+            <SiluetaHorizontal tabla={tabla} />
+            <p className="ancho-condensado mt-2 flex justify-between text-[0.8125rem] font-semibold text-roca" aria-hidden="true">
+              <span>0</span><span>1 m</span><span>2 m</span><span>3 m</span>
+            </p>
+          </div>
+
+          <div className="mt-10">
             <div>
               <h2 className="font-display text-[1.125rem] font-extrabold">{t('Cuidados')}</h2>
               <p className="mt-2 text-roca">

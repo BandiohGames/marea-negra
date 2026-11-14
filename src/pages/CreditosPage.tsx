@@ -1,0 +1,40 @@
+import { Link } from 'react-router-dom';
+import { TABLAS } from '../data';
+import { Credito } from '../components/Galeria';
+import { Migaja, Titulo } from '../components/ui';
+import { useIdioma } from '../i18n/idioma';
+
+// Créditos de todas las fotos de tablas: autor, licencia y fuente de cada una.
+export default function CreditosPage() {
+  const { t } = useIdioma();
+  const conFotos = TABLAS.filter((tb) => tb.unidades.some((u) => u.foto));
+  return (
+    <div className="mx-auto max-w-4xl px-4 py-10 md:py-16">
+      <Migaja items={[{ to: '/', label: 'Inicio' }, { label: 'Créditos de fotos' }]} />
+      <Titulo as="h1" className="mt-6">{t('Créditos de fotos')}</Titulo>
+      <p className="mt-3 max-w-2xl text-roca">
+        {t('Las fotos de las tablas son de referencia y tienen licencia libre. Cada una muestra un diseño similar al de la unidad que se arrienda.')}
+      </p>
+      <div className="mt-10 space-y-10">
+        {conFotos.map((tb) => (
+          <section key={tb.slug} aria-labelledby={`cr-${tb.slug}`}>
+            <h2 id={`cr-${tb.slug}`} className="font-display text-[1.25rem] font-extrabold">
+              <Link to={`/tablas/${tb.slug}`} className="hover:underline">{tb.nombre}</Link>
+            </h2>
+            <ul className="mt-3 grid gap-4 sm:grid-cols-2">
+              {tb.unidades.filter((u) => u.foto).map((u) => (
+                <li key={u.id} className="flex gap-3 rounded-xl bg-espuma p-3">
+                  <img src={u.fotoChica} alt="" loading="lazy" className="h-20 w-20 shrink-0 rounded-lg bg-arena object-contain" />
+                  <div>
+                    <p className="font-bold">{t(u.nombre)}</p>
+                    <Credito unidad={u} />
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+    </div>
+  );
+}

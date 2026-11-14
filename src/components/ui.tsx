@@ -110,10 +110,35 @@ export function TarjetaTabla({ tabla }: { tabla: Tabla }) {
       {tabla.stock === 1 && (
         <span className="ancho-condensado mt-2 w-fit rounded-full bg-sol px-2.5 py-0.5 text-[0.8125rem] font-bold text-tinta">{t('Última unidad')}</span>
       )}
-      <div className="py-5">
-        <SiluetaHorizontal tabla={tabla} />
-      </div>
-      <p className="text-[0.9375rem] text-roca">
+      {tabla.unidades[0]?.fotoChica ? (
+        <div className="mt-4 flex h-52 items-center justify-center overflow-hidden rounded-xl bg-arena">
+          <img
+            src={tabla.unidades[0].fotoChica}
+            alt={`${tabla.nombre}, ${t(tabla.unidades[0].nombre)}`}
+            loading="lazy"
+            decoding="async"
+            className="h-full w-full object-contain p-2 transition-transform duration-500 group-hover:scale-[1.03]"
+          />
+        </div>
+      ) : (
+        <div className="py-5">
+          <SiluetaHorizontal tabla={tabla} />
+          <p className="mt-2 text-[0.8125rem] text-roca">{t('Foto real pendiente')}</p>
+        </div>
+      )}
+      {tabla.unidades.some((u) => u.fotoChica) && (
+        <div className="mt-3 flex items-center gap-2">
+          <span className="flex -space-x-2" aria-hidden="true">
+            {tabla.unidades.filter((u) => u.fotoChica).map((u) => (
+              <img key={u.id} src={u.fotoChica} alt="" loading="lazy" className="h-8 w-8 rounded-full border-2 border-espuma bg-arena object-cover" />
+            ))}
+          </span>
+          <span className="text-[0.875rem] font-semibold text-tinta">
+            {tabla.unidades.length} {tabla.unidades.length === 1 ? t('diseño') : t('diseños')}
+          </span>
+        </div>
+      )}
+      <p className="mt-3 text-[0.9375rem] text-roca">
         {tabla.largoCm} cm ({tabla.largo}), {tabla.litros} L. {t('Nivel')} {t(tabla.nivel).toLowerCase()}.
       </p>
       <p className="mt-auto flex items-baseline justify-between gap-3 pt-4">

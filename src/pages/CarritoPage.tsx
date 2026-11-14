@@ -26,6 +26,7 @@ const TEXTO_PROBLEMA: Record<Exclude<ProblemaItem, null>, string> = {
   'fecha-pasada': 'Esta fecha ya pasó. Elige hoy o una fecha más adelante.',
   'sin-stock': 'No quedan unidades de esta tabla para esas fechas. Cambia la fecha o los días.',
   'choca-en-carrito': 'Ya tienes esta tabla en el carrito para esos días y no quedan más unidades. Cambia la fecha de una de las dos.',
+  'unidad-ocupada': 'Ese diseño está ocupado en esas fechas. Elige otro diseño libre o cambia la fecha.',
 };
 
 function useFechaCorta() {
@@ -57,7 +58,7 @@ function Confirmados({ codigos }: { codigos: string[] }) {
           <li key={r.codigo}>
             <Link to={`/reserva-confirmada/${r.codigo}`} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 hover:bg-arena">
               <div>
-                <p className="font-bold">{r.referenciaNombre}</p>
+                <p className="font-bold">{r.referenciaNombre}{r.unidadNombre ? `, ${t(r.unidadNombre)}` : ''}</p>
                 <p className="text-[0.875rem] text-roca">
                   {fecha(r.fechaInicio)}, {r.modo === 'medio' ? t('medio día') : `${r.dias ?? 1} ${t('día(s)')}`}
                 </p>
@@ -86,6 +87,7 @@ function ArticuloCarrito({ it, problema }: { it: ItemCarrito; problema: Problema
   const { tabla, total, dias } = resumenItem(it);
   if (!tabla) return null;
   const p = `item-${it.id}`;
+  const unidadActual = tabla.unidades.find((u) => u.id === it.unidad) ?? tabla.unidades[0];
   return (
     <li className={`p-5 ${panel} ${problema ? 'border-peligro' : ''}`}>
       <div className="flex items-start justify-between gap-4">
@@ -95,8 +97,22 @@ function ArticuloCarrito({ it, problema }: { it: ItemCarrito; problema: Problema
         </div>
         <p className="text-right text-[1.125rem] font-bold tabular-nums">{precio(total)}</p>
       </div>
-      <div className="mt-3 max-w-[16rem]">
-        <SiluetaHorizontal tabla={tabla} />
+      <div className="mt-3 flex items-center gap-4">
+        {unidadActual?.fotoChica ? (
+          <img src={unidadActual.fotoChica} alt="" loading="lazy" className="h-24 w-24 shrink-0 rounded-xl bg-arena object-contain p-1" />
+        ) : (
+          <div className="w-40 shrink-0"><SiluetaHorizontal tabla={tabla} /></div>
+        )}
+        {tabla.unidades.length > 1 ? (
+          <div className="min-w-0 flex-1">
+            <label htmlFor={`${p}-unidad`} className={etiquetaCampo}>{t('Diseño')}</label>
+            <select id={`${p}-unidad`} className={campo} value={unidadActual?.id ?? ''} onChange={(e) => actualizarItem(it.id, { unidad: e.target.value })}>
+              {tabla.unidades.map((u) => <option key={u.id} value={u.id}>{t(u.nombre)}</option>)}
+            </select>
+          </div>
+        ) : (
+          <p className="text-[0.9375rem]"><span className="block text-[0.8125rem] text-roca">{t('Diseño')}</span><span className="font-bold">{unidadActual ? t(unidadActual.nombre) : ''}</span></p>
+        )}
       </div>
 
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
@@ -188,7 +204,8 @@ export default function CarritoPage() {
       const { tabla, dias } = resumenItem(it);
       const cuando = it.modo === 'medio' ? `${fecha(it.inicio)}, ${t('medio día')}` : `${fecha(it.inicio)}, ${dias} ${t('día(s)')}`;
       const extras = [it.traje ? `${t('traje')} ${it.talla}`.trim() : '', it.botines ? t('botines') : ''].filter(Boolean).join(', ');
-      return `- ${tabla?.nombre}: ${cuando}${extras ? ` (${extras})` : ''}`;
+      const diseno = tabla?.unidades.find((u) => u.id === it.unidad)?.nombre;
+      return `- ${tabla?.nombre}${diseno ? ` ${t(diseno)}` : ''}: ${cuando}${extras ? ` (${extras})` : ''}`;
     }),
     `${t('Total')}: ${precio(totalGeneral)}`,
     nombre.trim() ? `${t('Nombre')}: ${nombre.trim()}` : '',
@@ -215,6 +232,7 @@ export default function CarritoPage() {
           tipo: 'arriendo',
           referencia: tabla.slug,
           referenciaNombre: tabla.nombre,
+          unidad: it.unidad,
           nombre: nombre.trim(),
           email: email.trim().toLowerCase(),
           telefono: telefono.trim(),
