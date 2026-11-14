@@ -71,6 +71,7 @@ function Cabecera() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-linea bg-arena">
+      <BarraCondiciones />
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4">
         <Link to="/" aria-label={t('Quila Surf Club, inicio')} className="shrink-0">
           <Logo variante="compacto" />
@@ -202,7 +203,6 @@ export default function Layout() {
         {t('Saltar al contenido')}
       </a>
       <ScrollAlCambiarRuta />
-      <BarraCondiciones />
       <Cabecera />
       <main id="contenido" className="flex-1">
         <Outlet />

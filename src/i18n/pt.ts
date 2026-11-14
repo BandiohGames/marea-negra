@@ -115,7 +115,7 @@ export const PT: Record<string, string> = {
   "Especialidad": "Especialidade",
   "Idiomas": "Idiomas",
   "Temporada": "Temporada",
-  "Ilustración de ejemplo. Reemplazar por fotografía de la tabla.": "Ilustração de exemplo. Substituir por foto da prancha.",
+  "Foto de ejemplo: no corresponde al modelo exacto. Reemplazar por fotografía de la tabla.": "Foto de exemplo: não corresponde ao modelo exato. Substituir por foto da prancha.",
 
   // Textos de datos
   "Oficio oceánico": "Ofício oceânico",

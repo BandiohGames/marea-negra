@@ -27,7 +27,7 @@ export default function ConfirmacionPage() {
       <div className="mx-auto max-w-3xl px-4 py-16">
         <Migaja items={[{ to: '/', label: 'Inicio' }, { label: 'Reserva' }]} />
         <div className="mt-8">
-          <EstadoVacio titulo="No encontramos esa reserva" texto="Revisa el código (por ejemplo QS-ARR-1234) o vuelve a buscarlo." />
+          <EstadoVacio as="h1" titulo="No encontramos esa reserva" texto="Revisa el código (por ejemplo QS-ARR-1234) o vuelve a buscarlo." />
           <div className="mt-6 flex justify-center">
             <Link to="/consultar" className={btnSecundario}>{t('Consultar otro código')}</Link>
           </div>
@@ -45,7 +45,7 @@ export default function ConfirmacionPage() {
 
       <div className="mt-8 border-l-4 border-ok bg-espuma p-6">
         <p role="status" className="text-[0.875rem] font-semibold text-ok">{t('Solicitud enviada')}</p>
-        <Titulo className="mt-2">{t('¡Listo, recibimos tu solicitud!')}</Titulo>
+        <Titulo as="h1" className="mt-2">{t('¡Listo, recibimos tu solicitud!')}</Titulo>
         <p className="mt-3 text-roca">
           {t('Guarda tu código. Te contactaremos a')} {reserva.email} {t('para confirmar disponibilidad. El pago se hace en el local.')}
         </p>

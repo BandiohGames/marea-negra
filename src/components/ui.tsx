@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useIdioma } from '../i18n/idioma';
 import type { Programa, Tabla } from '../data';
+import { OlaTarjeta } from './Olas';
 
 export const btnPrimario =
   'inline-flex min-h-12 items-center justify-center bg-copihue px-6 text-[0.875rem] font-semibold text-espuma transition-colors hover:bg-copihue-oscuro disabled:cursor-not-allowed disabled:opacity-50';
@@ -14,11 +15,12 @@ export function Etiqueta({ children }: { children: ReactNode }) {
   return <p className="text-[0.875rem] font-semibold text-cochayuyo">{children}</p>;
 }
 
-export function Titulo({ children, className = '' }: { children: ReactNode; className?: string }) {
+export function Titulo({ children, className = '', as = 'h2' }: { children: ReactNode; className?: string; as?: 'h1' | 'h2' }) {
+  const Etiqueta = as;
   return (
-    <h2 className={`font-display text-[1.75rem] font-bold leading-[1.15] tracking-[-0.02em] text-tinta md:text-[2.25rem] ${className}`}>
+    <Etiqueta className={`font-display text-[1.75rem] font-bold leading-[1.15] tracking-[-0.02em] text-tinta md:text-[2.25rem] ${className}`}>
       {children}
-    </h2>
+    </Etiqueta>
   );
 }
 
@@ -38,10 +40,22 @@ export function SiluetaTabla({ className = '' }: { className?: string }) {
   );
 }
 
-export function PanelTabla({ tabla, altura = 'h-44' }: { tabla: Tabla; altura?: string }) {
+// Foto de la tabla (de ejemplo, no del modelo exacto) con la silueta de respaldo.
+export function PanelTabla({ tabla, altura = 'h-44', conOla = false }: { tabla: Tabla; altura?: string; conOla?: boolean }) {
+  const { t } = useIdioma();
   return (
-    <div className={`flex ${altura} items-center justify-center`} style={{ backgroundColor: tabla.acento }}>
-      <SiluetaTabla className="w-[78%] max-w-xs" />
+    <div className={`relative overflow-hidden ${altura}`} style={{ backgroundColor: tabla.acento }}>
+      <img
+        src={tabla.foto}
+        alt=""
+        loading="lazy"
+        decoding="async"
+        className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+      />
+      {conOla && <OlaTarjeta />}
+      <span className="absolute bottom-2 right-2 bg-espuma/90 px-2 py-0.5 text-[0.6875rem] font-semibold text-roca">
+        {t('Foto de ejemplo')}
+      </span>
     </div>
   );
 }
@@ -53,7 +67,7 @@ export function TarjetaTabla({ tabla }: { tabla: Tabla }) {
       to={`/tablas/${tabla.slug}`}
       className="group flex flex-col border border-linea bg-espuma transition-colors hover:border-tinta"
     >
-      <PanelTabla tabla={tabla} />
+      <PanelTabla tabla={tabla} conOla />
       <div className="flex flex-1 flex-col gap-3 p-5">
         <div className="flex items-start justify-between gap-3">
           <h3 className="text-[1.125rem] font-bold leading-[1.3] text-tinta">{tabla.nombre}</h3>
@@ -84,7 +98,7 @@ export function TarjetaPrograma({ programa }: { programa: Programa }) {
       <p className="text-[0.875rem] text-roca">
         {modalidad} · {programa.duracionMin} min · {t('máx.')} {programa.maxAlumnos} {alumnos}
       </p>
-      <h3 className="mt-3 text-[1.25rem] font-bold leading-[1.3] text-tinta">{t(programa.nombre)}</h3>
+      <h2 className="mt-3 text-[1.25rem] font-bold leading-[1.3] text-tinta">{t(programa.nombre)}</h2>
       <p className="mt-2 text-[0.9375rem] text-roca">{t(programa.resumen)}</p>
       <p className="mt-5 text-[0.875rem] font-semibold text-cochayuyo">{t('Nivel')}: {t(programa.nivel)}</p>
       <div className="mt-auto flex items-end justify-between gap-4 border-t border-linea pt-5">
@@ -97,11 +111,12 @@ export function TarjetaPrograma({ programa }: { programa: Programa }) {
   );
 }
 
-export function EstadoVacio({ titulo, texto }: { titulo: string; texto: string }) {
+export function EstadoVacio({ titulo, texto, as = 'p' }: { titulo: string; texto: string; as?: 'p' | 'h1' | 'h2' }) {
   const { t } = useIdioma();
+  const Encabezado = as;
   return (
     <div className="border border-dashed border-linea p-10 text-center">
-      <p className="font-display text-xl font-bold text-tinta">{t(titulo)}</p>
+      <Encabezado className="font-display text-xl font-bold text-tinta">{t(titulo)}</Encabezado>
       <p className="mt-2 text-roca">{t(texto)}</p>
     </div>
   );

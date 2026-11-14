@@ -21,6 +21,7 @@ export interface Tabla {
   descripcion: string;
   sensacion: string;
   acento: string; // color de fondo del panel visual
+  foto: string; // ruta en public/fotos; foto de ejemplo, no del modelo exacto
 }
 
 export const TABLAS: Tabla[] = [
@@ -41,6 +42,7 @@ export const TABLAS: Tabla[] = [
     descripcion: 'La tabla más estable del quiver. Flota de sobra, pesa poco y perdona las caídas: ideal para tomar la primera ola de verdad.',
     sensacion: 'Se siente como sentarse en un sillón: remas rápido y te paras sin pelear con la tabla.',
     acento: '#EBD5B2',
+    foto: '/fotos/tabla-colores.jpg',
   },
   {
     slug: 'softboard-6-6',
@@ -59,6 +61,7 @@ export const TABLAS: Tabla[] = [
     descripcion: 'El paso siguiente al softboard grande. Más ágil para girar, todavía muy amable en olas chicas.',
     sensacion: 'Gira más rápido que el 8\'0" sin perder la sensación de flotar.',
     acento: '#F3E3C6',
+    foto: '/fotos/tabla-colores.jpg',
   },
   {
     slug: 'mid-7-2',
@@ -77,6 +80,7 @@ export const TABLAS: Tabla[] = [
     descripcion: 'Un híbrido entre longboard y shortboard. Mucha velocidad en el traslado y control suficiente para olas con más pared.',
     sensacion: 'Remas con facilidad, bajas la pared con confianza y no te cuesta girar.',
     acento: '#EBD5B2',
+    foto: '/fotos/tabla-rack.jpg',
   },
   {
     slug: 'fish-5-10',
@@ -95,6 +99,7 @@ export const TABLAS: Tabla[] = [
     descripcion: 'Corta, ancha y con dos quillas. Acelera en olas lentas y se siente suelta en cada curva.',
     sensacion: 'Un juguete de velocidad: cuando las olas son blandas, es la tabla que más te divierte.',
     acento: '#F3E3C6',
+    foto: '/fotos/tabla-rack.jpg',
   },
   {
     slug: 'longboard-9-2',
@@ -113,6 +118,7 @@ export const TABLAS: Tabla[] = [
     descripcion: 'Para tomar olas largas con calma. Recorridos lentos, caminar por la tabla y disfrutar del paisaje.',
     sensacion: 'Silencio y espacio: la tabla avanza sola y tú decides cuándo cambiar de dirección.',
     acento: '#EBD5B2',
+    foto: '/fotos/tabla-pared.jpg',
   },
   {
     slug: 'shortboard-6-0',
@@ -131,6 +137,7 @@ export const TABLAS: Tabla[] = [
     descripcion: 'Para quien ya controla la pared. Responde rápido y pide técnica: no es para aprender, es para afinar.',
     sensacion: 'Cada giro se nota. Si entras bien, la tabla te devuelve la energía de la ola.',
     acento: '#F3E3C6',
+    foto: '/fotos/tabla-playa.jpg',
   },
 ];
 

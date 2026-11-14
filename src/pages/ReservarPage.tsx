@@ -171,7 +171,7 @@ export default function ReservarPage() {
     <div className="mx-auto max-w-6xl px-4 py-10 md:py-16">
       <Migaja items={[{ to: '/', label: 'Inicio' }, { label: 'Reservar' }]} />
       <Etiqueta>{t('Reserva')}</Etiqueta>
-      <Titulo className="mt-3">{t(titulo)}</Titulo>
+      <Titulo as="h1" className="mt-3">{t(titulo)}</Titulo>
       <p className="mt-3 max-w-2xl text-roca">
         {t('Esta solicitud bloquea tu cupo mientras la revisamos. El pago se hace en el local antes de retirar la tabla o entrar a clase.')}
       </p>
@@ -217,7 +217,7 @@ export default function ReservarPage() {
                     </div>
                   </div>
                   <Campo id="dias" label={t('Días')} error={errores.dias ? t(errores.dias) : undefined}>
-                    <input id="dias" type="number" min={1} max={7} disabled={modo === 'medio'} value={modo === 'medio' ? 1 : dias} onChange={(e) => setDias(Number(e.target.value))} className={campo} aria-invalid={!!errores.dias} />
+                    <input id="dias" type="number" min={1} max={7} disabled={modo === 'medio'} value={modo === 'medio' ? 1 : dias} onChange={(e) => setDias(Math.min(7, Math.max(1, Number(e.target.value) || 1)))} className={campo} aria-invalid={!!errores.dias} />
                   </Campo>
                 </div>
                 <Campo id="inicio" label={t('Fecha de inicio')} error={errores.inicio ? t(errores.inicio) : undefined}>

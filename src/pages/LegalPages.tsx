@@ -8,7 +8,7 @@ function Pagina({ titulo, etiqueta, crumb, children }: { titulo: string; etiquet
     <div className="mx-auto max-w-3xl px-4 py-10 md:py-16">
       <Migaja items={[{ to: '/', label: 'Inicio' }, { label: crumb }]} />
       <Etiqueta>{t(etiqueta)}</Etiqueta>
-      <Titulo className="mt-3">{t(titulo)}</Titulo>
+      <Titulo as="h1" className="mt-3">{t(titulo)}</Titulo>
       <p className="mt-4 border-l-2 border-aviso pl-4 text-[0.875rem] text-roca">
         {t('Borrador de demostración. Revisar con un abogado antes de publicar.')}
       </p>

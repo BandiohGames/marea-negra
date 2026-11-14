@@ -4,6 +4,7 @@ import { ArrowRight } from 'lucide-react';
 import { CONDICIONES, FAQ, INSTRUCTORES, PROGRAMAS, TABLAS, TESTIMONIOS } from '../data';
 import { btnPrimario, btnSecundario, Etiqueta, Seccion, TarjetaTabla, Titulo, campo } from '../components/ui';
 import { useIdioma } from '../i18n/idioma';
+import { DivisorOla, OlaFondo } from '../components/Olas';
 
 function BuscadorRapido() {
   const navigate = useNavigate();
@@ -59,8 +60,9 @@ export default function HomePage() {
   return (
     <>
       {/* Portada */}
-      <section className="border-b border-linea">
-        <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 md:py-20 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
+      <section className="relative overflow-hidden border-b border-linea">
+        <OlaFondo />
+        <div className="relative mx-auto grid max-w-6xl gap-10 px-4 py-14 md:py-20 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
           <div>
             <Etiqueta>{t('Temporada 2026 · La Puntilla, Pichilemu')}</Etiqueta>
             <h1 className="mt-5 font-display text-[2.5rem] font-extrabold leading-[1.02] tracking-[-0.03em] text-tinta md:text-[3.75rem]">
@@ -126,6 +128,9 @@ export default function HomePage() {
       </Seccion>
 
       {/* Escuela */}
+      <div className="bg-arena">
+        <DivisorOla color="#1F4A3D" />
+      </div>
       <section className="bg-cochayuyo text-arena">
         <div className="mx-auto max-w-6xl px-4 py-16 md:py-24">
           <p className="text-[0.875rem] font-semibold text-arena-profunda">{t('Escuela de surf')}</p>

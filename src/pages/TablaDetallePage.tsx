@@ -50,7 +50,7 @@ export default function TablaDetallePage() {
       <div className="mt-8 grid gap-12 lg:grid-cols-[1.2fr_0.8fr]">
         <div>
           <PanelTabla tabla={tabla} altura="h-72 md:h-96" />
-          <p className="mt-2 text-[0.75rem] text-roca">{t('Ilustración de ejemplo. Reemplazar por fotografía de la tabla.')}</p>
+          <p className="mt-2 text-[0.75rem] text-roca">{t('Foto de ejemplo: no corresponde al modelo exacto. Reemplazar por fotografía de la tabla.')}</p>
 
           <Etiqueta>{tabla.categoria} · {t(tabla.nivel)}</Etiqueta>
           <h1 className="mt-3 font-display text-[2.25rem] font-bold leading-[1.08] tracking-[-0.02em] md:text-[2.75rem]">{tabla.nombre}</h1>
@@ -95,7 +95,7 @@ export default function TablaDetallePage() {
               </div>
               <div>
                 <label htmlFor="dias" className="text-[0.875rem] font-semibold text-roca">{t('Días')}</label>
-                <input id="dias" type="number" min={1} max={7} disabled={modo === 'medio'} value={modo === 'medio' ? 1 : dias} onChange={(e) => setDias(Number(e.target.value))} className={campo} />
+                <input id="dias" type="number" min={1} max={7} disabled={modo === 'medio'} value={modo === 'medio' ? 1 : dias} onChange={(e) => setDias(Math.min(7, Math.max(1, Number(e.target.value) || 1)))} className={campo} />
               </div>
             </div>
 

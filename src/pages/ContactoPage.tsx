@@ -30,7 +30,7 @@ export default function ContactoPage() {
     <div className="mx-auto max-w-6xl px-4 py-10 md:py-16">
       <Migaja items={[{ to: '/', label: 'Inicio' }, { label: 'Contacto' }]} />
       <Etiqueta>{t('Contacto')}</Etiqueta>
-      <Titulo className="mt-3">{t('Escríbenos o pasa por el local')}</Titulo>
+      <Titulo as="h1" className="mt-3">{t('Escríbenos o pasa por el local')}</Titulo>
 
       <div className="mt-12 grid gap-12 lg:grid-cols-[0.8fr_1.2fr]">
         <div className="space-y-8">

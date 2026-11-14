@@ -85,7 +85,7 @@ export default function TablasPage() {
     <div className="mx-auto max-w-6xl px-4 py-10 md:py-16">
       <Migaja items={[{ to: '/', label: 'Inicio' }, { label: 'Arriendo de tablas' }]} />
       <Etiqueta>{t('Quiver en arriendo')}</Etiqueta>
-      <Titulo className="mt-3">{t('Elige tu tabla')}</Titulo>
+      <Titulo as="h1" className="mt-3">{t('Elige tu tabla')}</Titulo>
       <p className="mt-3 max-w-2xl text-roca">{t('Precios en CLP por medio día o por día completo. Los precios son ilustrativos para esta demostración.')}</p>
 
       <div className="mt-10 grid gap-8 lg:grid-cols-[260px_1fr]">

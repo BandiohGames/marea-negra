@@ -17,7 +17,7 @@ export default function NosotrosPage() {
       <div className="mt-8 grid gap-10 lg:grid-cols-[1fr_0.9fr]">
         <div>
           <Etiqueta>{t('El club')}</Etiqueta>
-          <Titulo className="mt-3">{t('Agua fría, tablas cuidadas y ganas de aprender')}</Titulo>
+          <Titulo as="h1" className="mt-3">{t('Agua fría, tablas cuidadas y ganas de aprender')}</Titulo>
           <div className="mt-6 space-y-4 text-[1.0625rem] text-roca">
             <p>
               {t('Quila Surf Club nace frente a La Puntilla, en Pichilemu, donde el surf es otro: agua de 12 a 15 °C, costa de roca volcánica y viento sur que cambia la ola cada día.')}

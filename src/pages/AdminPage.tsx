@@ -26,7 +26,7 @@ export default function AdminPage() {
     <div className="mx-auto max-w-6xl px-4 py-10 md:py-16">
       <Migaja items={[{ to: '/', label: 'Inicio' }, { label: 'Administración' }]} />
       <Etiqueta>{t('Panel de administración')}</Etiqueta>
-      <Titulo className="mt-3">{t('Solicitudes')}</Titulo>
+      <Titulo as="h1" className="mt-3">{t('Solicitudes')}</Titulo>
       <p className="mt-3 max-w-3xl border-l-2 border-aviso pl-4 text-[0.875rem] text-roca">
         {t('Demostración sin inicio de sesión. Las reservas están guardadas solo en este navegador. En producción, este panel exige login y las reglas de stock viven en el servidor.')}
       </p>

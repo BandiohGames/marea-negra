@@ -29,7 +29,7 @@ export default function ConsultarPage() {
       <Migaja items={[{ to: '/', label: 'Inicio' }, { label: 'Consultar reserva' }]} />
       <div className="mt-8">
         <Etiqueta>{t('Consultar reserva')}</Etiqueta>
-        <Titulo className="mt-3">{t('¿Tienes tu código?')}</Titulo>
+        <Titulo as="h1" className="mt-3">{t('¿Tienes tu código?')}</Titulo>
         <p className="mt-3 text-roca">{t('Escríbelo tal como aparece en tu comprobante, por ejemplo QS-ARR-1234.')}</p>
       </div>
       <form onSubmit={buscar} noValidate className="mt-8 space-y-4">

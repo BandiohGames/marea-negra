@@ -11,7 +11,7 @@ export default function EscuelaPage() {
     <div className="mx-auto max-w-6xl px-4 py-10 md:py-16">
       <Migaja items={[{ to: '/', label: 'Inicio' }, { label: 'Escuela de surf' }]} />
       <Etiqueta>{t('Escuela de surf')}</Etiqueta>
-      <Titulo className="mt-3">{t('Aprende a leer el mar frío')}</Titulo>
+      <Titulo as="h1" className="mt-3">{t('Aprende a leer el mar frío')}</Titulo>
       <p className="mt-4 max-w-2xl text-[1.0625rem] text-roca">
         {t('Clases chicas, con instructor que te acompaña en el agua. Todas las clases incluyen traje, tabla y seguro. Antes de entrar al agua, revisamos corrientes, la rompiente y tu nivel.')}
       </p>
