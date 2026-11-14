@@ -653,7 +653,7 @@ export const EN: Record<string, string> = {
   "Surfista pequeño dentro del tubo de una ola enorme y turquesa": "Small surfer inside the barrel of a huge turquoise wave",
   "Foto de la portada": "Home page photo",
   "Real brasileño": "Brazilian real",
-  "Dólar estadounidense": "US dollar",
+  "Dólar de EE. UU.": "US dollar",
   "Peso chileno": "Chilean peso",
   "Panel del dueño": "Owner's dashboard",
 };

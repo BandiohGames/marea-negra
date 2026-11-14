@@ -131,7 +131,7 @@ function Revelador() {
 
 const MONEDAS: { valor: Moneda; simbolo: string; nombre: string }[] = [
   { valor: 'BRL', simbolo: 'R$', nombre: 'Real brasileño' },
-  { valor: 'USD', simbolo: 'US$', nombre: 'Dólar estadounidense' },
+  { valor: 'USD', simbolo: 'US$', nombre: 'Dólar de EE. UU.' },
   { valor: 'CLP', simbolo: '$', nombre: 'Peso chileno' },
 ];
 
@@ -174,7 +174,14 @@ function MenuMoneda({ claro = false }: { claro?: boolean }) {
     else if (e.key === 'Escape' || e.key === 'Tab') { setAbierto(false); boton.current?.focus(); }
   }
 
-  const ficha = 'inline-flex h-6 w-10 shrink-0 items-center justify-center rounded-full bg-sol text-[0.75rem] font-black text-tinta';
+  // Símbolo y código juntos dentro de la píldora amarilla: se leen como una sola etiqueta
+  const ficha = 'inline-flex h-7 shrink-0 items-center justify-center gap-1 rounded-full bg-sol px-2.5 text-[0.8125rem] font-black tabular-nums text-tinta';
+  const contenido = (m: (typeof MONEDAS)[number]) => (
+    <>
+      <span>{m.simbolo}</span>
+      <span>{m.valor}</span>
+    </>
+  );
   return (
     <div ref={caja} className="relative">
       <button
@@ -186,12 +193,11 @@ function MenuMoneda({ claro = false }: { claro?: boolean }) {
         aria-label={`${t('Moneda')}: ${t(actual.nombre)}`}
         onClick={() => (abierto ? setAbierto(false) : abrir())}
         onKeyDown={(e) => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); abrir(); } }}
-        className={`inline-flex min-h-11 items-center gap-2 rounded-full py-1 pl-1.5 pr-3 text-[0.8125rem] font-bold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-sol ${
+        className={`inline-flex min-h-11 items-center gap-1.5 rounded-full py-1 pl-1.5 pr-2.5 text-[0.8125rem] font-bold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-sol ${
           claro ? 'border border-tinta text-tinta hover:bg-arena-profunda' : `text-arena ${abierto ? 'bg-arena/15' : 'hover:bg-arena/10'}`
         }`}
       >
-        <span className={ficha} aria-hidden="true">{actual.simbolo}</span>
-        {actual.valor}
+        <span className={ficha} aria-hidden="true">{contenido(actual)}</span>
         <svg aria-hidden="true" viewBox="0 0 12 12" className={`h-3 w-3 transition-transform ${abierto ? 'rotate-180' : ''}`}>
           <path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
@@ -202,7 +208,7 @@ function MenuMoneda({ claro = false }: { claro?: boolean }) {
           role="listbox"
           aria-label={t('Moneda')}
           onKeyDown={teclas}
-          className={`aviso-entra absolute z-50 mt-2 w-60 overflow-hidden rounded-2xl border border-arena/15 bg-tinta p-1.5 text-arena shadow-[0_14px_40px_rgba(15,42,48,0.35)] right-0`}
+          className={`aviso-entra absolute z-50 mt-2 w-[17rem] overflow-hidden rounded-2xl border border-arena/15 bg-tinta p-1.5 text-arena shadow-[0_14px_40px_rgba(15,42,48,0.35)] right-0`}
         >
           {MONEDAS.map((m, i) => {
             const elegida = m.valor === moneda;
@@ -217,11 +223,9 @@ function MenuMoneda({ claro = false }: { claro?: boolean }) {
                 onMouseEnter={() => setActiva(i)}
                 className={`flex cursor-pointer items-center gap-3 rounded-xl px-2.5 py-2 text-[0.875rem] outline-none ${i === activa ? 'bg-arena/15' : ''}`}
               >
-                <span className={ficha} aria-hidden="true">{m.simbolo}</span>
-                <span className="flex-1">
-                  <span className="block font-bold">{m.valor}</span>
-                  <span className="block text-[0.8125rem] text-arena/70">{t(m.nombre)}</span>
-                </span>
+                {/* Ancho fijo en la lista para que los nombres queden alineados */}
+                <span className={`${ficha} w-[5.5rem]`} aria-hidden="true">{contenido(m)}</span>
+                <span className="flex-1 whitespace-nowrap text-[0.8125rem] font-semibold">{t(m.nombre)}</span>
                 {elegida && (
                   <svg aria-hidden="true" viewBox="0 0 16 16" className="h-4 w-4 text-sol">
                     <path d="M3 8.5 6.5 12 13 4.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
