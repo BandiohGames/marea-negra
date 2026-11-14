@@ -23,12 +23,12 @@ function BuscadorRapido() {
   }
 
   return (
-    <form onSubmit={buscar} className="grid gap-4 border border-tinta bg-espuma p-5 sm:grid-cols-[1fr_1fr_auto] sm:items-end" aria-label={t('Buscador rápido')}>
+    <form onSubmit={buscar} className="grid gap-6 border-b border-tinta pb-6 sm:grid-cols-[1fr_220px_auto] sm:items-end" aria-label={t('Buscador rápido')}>
       <fieldset>
         <legend className="text-[0.875rem] font-semibold text-roca">{t('¿Qué buscas hoy?')}</legend>
-        <div className="mt-2 grid grid-cols-2 gap-2">
+        <div className="mt-2 flex gap-6">
           {(['tabla', 'clase'] as const).map((op) => (
-            <label key={op} className={`flex min-h-12 cursor-pointer items-center justify-center border text-[0.9375rem] font-semibold ${que === op ? 'border-tinta bg-tinta text-arena' : 'border-linea text-tinta hover:bg-arena-profunda'}`}>
+            <label key={op} className={`flex min-h-12 cursor-pointer items-center border-b-2 pr-6 text-[1.0625rem] font-semibold transition-colors ${que === op ? 'border-copihue text-tinta' : 'border-transparent text-roca hover:text-tinta'}`}>
               <input type="radio" name="que" value={op} checked={que === op} onChange={() => setQue(op)} className="sr-only" />
               {op === 'tabla' ? t('Arrendar tabla') : t('Tomar una clase')}
             </label>
@@ -150,7 +150,7 @@ export default function HomePage() {
             <figure key={tm.texto} className="border-l-2 border-tinta pl-6">
               <blockquote className="text-[1.125rem] leading-[1.65] text-tinta">“{t(tm.texto)}”</blockquote>
               <figcaption className="mt-4 text-[0.875rem] text-roca">
-                {t(tm.autor)} · {tm.origen} · {tm.servicio}
+                {t(tm.autor)} · {t(tm.origen)} · {t(tm.servicio)}
               </figcaption>
             </figure>
           ))}

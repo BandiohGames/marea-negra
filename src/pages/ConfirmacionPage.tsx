@@ -13,7 +13,7 @@ const ETIQUETAS: Record<Estado, { texto: string; clase: string }> = {
 };
 
 export default function ConfirmacionPage() {
-  const { t, clp, locale } = useIdioma();
+  const { t, precio, locale } = useIdioma();
   const { codigo = '' } = useParams();
   const reserva = buscarReserva(codigo);
 
@@ -90,7 +90,7 @@ export default function ConfirmacionPage() {
           </div>
           <div className="grid gap-1 py-4 sm:grid-cols-[160px_1fr]">
             <dt className="text-[0.875rem] font-semibold text-roca">{t('Total')}</dt>
-            <dd className="text-[1.0625rem] font-semibold">{clp(reserva.total)} <span className="text-[0.75rem] font-normal text-roca">({t('ilustrativo')})</span></dd>
+            <dd className="text-[1.0625rem] font-semibold">{precio(reserva.total)} <span className="text-[0.75rem] font-normal text-roca">({t('ilustrativo')})</span></dd>
           </div>
         </dl>
       </div>

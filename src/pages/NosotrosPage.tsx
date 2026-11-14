@@ -20,7 +20,7 @@ export default function NosotrosPage() {
           <Titulo as="h1" className="mt-3">{t('Agua fría, tablas cuidadas y ganas de aprender')}</Titulo>
           <div className="mt-6 space-y-4 text-[1.0625rem] text-roca">
             <p>
-              {t('Quila Surf Club nace frente a La Puntilla, en Pichilemu, donde el surf es otro: agua de 12 a 15 °C, costa de roca volcánica y viento sur que cambia la ola cada día.')}
+              {t('Quila Surf Club nace frente a la playa de ejemplo, en la costa de ejemplo, donde el surf es otro: agua de 12 a 15 °C, costa de roca volcánica y viento sur que cambia la ola cada día.')}
             </p>
             <p>
               {t('Queríamos una escuela y un arriendo que no se parecieran a un puesto de playa: tablas bien mantenidas, reserva clara y un instructor que te explica lo que va a pasar antes de entrar al agua.')}

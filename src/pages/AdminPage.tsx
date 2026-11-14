@@ -6,7 +6,7 @@ import { useIdioma } from '../i18n/idioma';
 const ESTADOS: Estado[] = ['PENDIENTE', 'CONFIRMADA', 'ACTIVA', 'COMPLETADA', 'CANCELADA'];
 
 export default function AdminPage() {
-  const { t, clp } = useIdioma();
+  const { t, precio } = useIdioma();
   const [todas, setTodas] = useState<Reserva[]>(() => todasLasReservas());
   const [filtro, setFiltro] = useState<'todas' | Estado>('todas');
   const [busqueda, setBusqueda] = useState('');
@@ -73,7 +73,7 @@ export default function AdminPage() {
                     </td>
                     <td className="px-4 py-3">{r.referenciaNombre}{r.tipo === 'clase' && r.horario ? ` · ${r.horario}` : ''}</td>
                     <td className="px-4 py-3 text-[0.8125rem]">{r.fechaInicio}{r.fechaFin !== r.fechaInicio ? ` → ${r.fechaFin}` : ''}</td>
-                    <td className="px-4 py-3">{clp(r.total)}</td>
+                    <td className="px-4 py-3">{precio(r.total)}</td>
                     <td className="px-4 py-3">
                       <label htmlFor={`st-${r.codigo}`} className="sr-only">{t('Estado de')} {r.codigo}</label>
                       <select id={`st-${r.codigo}`} className="min-h-10 border border-linea bg-espuma px-2 text-[0.8125rem]" value={r.estado} onChange={(e) => cambiar(r.codigo, e.target.value as Estado)}>

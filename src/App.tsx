@@ -13,6 +13,7 @@ import ContactoPage from './pages/ContactoPage';
 import { PrivacidadPage, TerminosPage } from './pages/LegalPages';
 import AdminPage from './pages/AdminPage';
 import NotFoundPage from './pages/NotFoundPage';
+import CarritoPage from './pages/CarritoPage';
 
 export default function App() {
   return (
@@ -25,6 +26,7 @@ export default function App() {
         <Route path="reservar" element={<ReservarPage />} />
         <Route path="reserva-confirmada/:codigo" element={<ConfirmacionPage />} />
         <Route path="consultar" element={<ConsultarPage />} />
+        <Route path="carrito" element={<CarritoPage />} />
         <Route path="nosotros" element={<NosotrosPage />} />
         <Route path="preguntas-frecuentes" element={<FaqPage />} />
         <Route path="contacto" element={<ContactoPage />} />

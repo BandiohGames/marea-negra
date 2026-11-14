@@ -1,6 +1,6 @@
 # Quila Surf Club · Demo
 
-Demostración de sitio para un arriendo de tablas de surf y una escuela en Pichilemu, Chile.
+Demostración de sitio para un arriendo de tablas de surf y una escuela de surf.
 
 Es solo frontend. Las reservas se guardan en el navegador (localStorage), no en una base de datos.
 

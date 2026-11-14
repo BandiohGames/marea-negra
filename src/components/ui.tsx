@@ -61,7 +61,7 @@ export function PanelTabla({ tabla, altura = 'h-44', conOla = false }: { tabla: 
 }
 
 export function TarjetaTabla({ tabla }: { tabla: Tabla }) {
-  const { t, clp } = useIdioma();
+  const { t, precio } = useIdioma();
   return (
     <Link
       to={`/tablas/${tabla.slug}`}
@@ -76,10 +76,10 @@ export function TarjetaTabla({ tabla }: { tabla: Tabla }) {
           )}
         </div>
         <p className="text-[0.875rem] text-roca">
-          {tabla.largo} · {tabla.litros} L · {t(tabla.nivel)}
+          {tabla.largoCm} cm · {tabla.litros} L · {t(tabla.nivel)}
         </p>
         <p className="mt-auto pt-2 text-[0.9375rem] text-roca">
-          {t('Desde')} <span className="font-semibold text-tinta">{clp(tabla.precioMedioDia)}</span> {t('por medio día')}
+          {t('Desde')} <span className="font-semibold text-tinta">{precio(tabla.precioMedioDia)}</span> {t('por medio día')}
         </p>
         <span className="text-[0.875rem] font-semibold text-cochayuyo underline-offset-4 group-hover:underline">
           {t('Ver ficha')} →
@@ -90,7 +90,7 @@ export function TarjetaTabla({ tabla }: { tabla: Tabla }) {
 }
 
 export function TarjetaPrograma({ programa }: { programa: Programa }) {
-  const { t, clp } = useIdioma();
+  const { t, precio } = useIdioma();
   const modalidad = t(programa.modalidad);
   const alumnos = programa.maxAlumnos === 1 ? t('alumno') : t('alumnos');
   return (
@@ -102,7 +102,7 @@ export function TarjetaPrograma({ programa }: { programa: Programa }) {
       <p className="mt-2 text-[0.9375rem] text-roca">{t(programa.resumen)}</p>
       <p className="mt-5 text-[0.875rem] font-semibold text-cochayuyo">{t('Nivel')}: {t(programa.nivel)}</p>
       <div className="mt-auto flex items-end justify-between gap-4 border-t border-linea pt-5">
-        <p className="text-[1.125rem] font-semibold text-tinta">{clp(programa.precioClp)}</p>
+        <p className="text-[1.125rem] font-semibold text-tinta">{precio(programa.precioClp)}</p>
         <Link to={`/reservar?tipo=clase&ref=${programa.slug}`} className={btnPrimario}>
           {t('Reservar clase')}
         </Link>

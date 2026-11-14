@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { Menu, X } from 'lucide-react';
+import { Menu, ShoppingBag, X } from 'lucide-react';
 import { Logo } from './Logo';
 import { CONDICIONES, NEGOCIO } from '../data';
-import { useIdioma, type Idioma } from '../i18n/idioma';
+import { useIdioma, type Idioma, type Moneda } from '../i18n/idioma';
+import { useCarrito } from '../lib/carrito';
 
 const NAV = [
   { to: '/tablas', label: 'Arriendo de tablas' },
@@ -21,27 +22,43 @@ function ScrollAlCambiarRuta() {
   return null;
 }
 
-function SelectorIdioma({ className = '' }: { className?: string }) {
-  const { idioma, cambiar } = useIdioma();
-  const opciones: { valor: Idioma; etiqueta: string; nombre: string }[] = [
+// Selectores de idioma y moneda: van en la barra superior, fuera del camino principal.
+function SelectoresUtiles() {
+  const { idioma, cambiar, moneda, cambiarMoneda, t } = useIdioma();
+  const idiomas: { valor: Idioma; etiqueta: string; nombre: string }[] = [
     { valor: 'es', etiqueta: 'ES', nombre: 'Español' },
     { valor: 'pt', etiqueta: 'PT', nombre: 'Português' },
+    { valor: 'en', etiqueta: 'EN', nombre: 'English' },
   ];
+  const monedas: Moneda[] = ['CLP', 'BRL', 'USD'];
   return (
-    <div role="group" aria-label="Idioma" className={`inline-flex border border-tinta ${className}`}>
-      {opciones.map((o) => (
-        <button
-          key={o.valor}
-          type="button"
-          lang={o.valor === 'pt' ? 'pt-BR' : 'es-CL'}
-          aria-pressed={idioma === o.valor}
-          aria-label={o.nombre}
-          onClick={() => cambiar(o.valor)}
-          className={`min-h-10 min-w-12 px-3 font-sans text-[0.8125rem] font-bold tracking-[0.04em] transition-colors ${idioma === o.valor ? 'bg-tinta text-arena' : 'text-tinta hover:bg-arena-profunda'}`}
+    <div className="flex items-center gap-4">
+      <div role="group" aria-label={t('Idioma')} className="flex">
+        {idiomas.map((o) => (
+          <button
+            key={o.valor}
+            type="button"
+            lang={o.valor === 'pt' ? 'pt-BR' : o.valor === 'en' ? 'en' : 'es-CL'}
+            aria-pressed={idioma === o.valor}
+            aria-label={o.nombre}
+            onClick={() => cambiar(o.valor)}
+            className={`min-h-9 min-w-9 px-2 text-[0.8125rem] font-bold ${idioma === o.valor ? 'text-sol' : 'text-arena/70 hover:text-arena'}`}
+          >
+            {o.etiqueta}
+          </button>
+        ))}
+      </div>
+      <label className="flex items-center gap-2 text-[0.8125rem] font-semibold">
+        <span className="sr-only">{t('Moneda')}</span>
+        <select
+          value={moneda}
+          onChange={(e) => cambiarMoneda(e.target.value as Moneda)}
+          className="min-h-9 bg-transparent px-1 text-[0.8125rem] font-bold text-arena"
+          aria-label={t('Moneda')}
         >
-          {o.etiqueta}
-        </button>
-      ))}
+          {monedas.map((m) => <option key={m} value={m} className="text-tinta">{m}</option>)}
+        </select>
+      </label>
     </div>
   );
 }
@@ -50,15 +67,33 @@ function BarraCondiciones() {
   const { t } = useIdioma();
   return (
     <div className="bg-tinta text-arena">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-6 gap-y-1 px-4 py-2 text-[0.8125rem] font-semibold">
-        <span>Pichilemu</span>
-        <span>{t('Agua')} {CONDICIONES.agua}</span>
-        <span className="hidden sm:inline">{t('Traje')} {CONDICIONES.traje}</span>
-        <span className="hidden md:inline">Swell {CONDICIONES.swell}</span>
-        <span>{t('Abierto')} {CONDICIONES.horario}</span>
-        <span className="sr-only">{t('Datos de ejemplo')}</span>
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-1 px-4 py-2 text-[0.8125rem] font-semibold">
+        <div className="flex flex-wrap gap-x-5 gap-y-1">
+          <span>Costa de ejemplo</span>
+          <span>{t('Agua')} {CONDICIONES.agua}</span>
+          <span className="hidden sm:inline">{t('Traje')} {t(CONDICIONES.traje)}</span>
+          <span className="hidden md:inline">Swell {CONDICIONES.swell}</span>
+          <span>{t('Abierto')} {CONDICIONES.horario}</span>
+          <span className="sr-only">{t('Datos de ejemplo')}</span>
+        </div>
+        <SelectoresUtiles />
       </div>
     </div>
+  );
+}
+
+function IconoCarrito() {
+  const { t } = useIdioma();
+  const items = useCarrito();
+  return (
+    <Link to="/carrito" aria-label={`${t('Carrito')}: ${items.length}`} className="relative inline-flex h-11 w-11 items-center justify-center text-tinta hover:text-copihue">
+      <ShoppingBag size={22} aria-hidden="true" />
+      {items.length > 0 && (
+        <span className="absolute right-0 top-0 flex h-5 min-w-5 items-center justify-center bg-copihue px-1 text-[0.6875rem] font-bold text-espuma" aria-hidden="true">
+          {items.length}
+        </span>
+      )}
+    </Link>
   );
 }
 
@@ -92,23 +127,17 @@ function Cabecera() {
         </nav>
 
         <div className="hidden items-center gap-3 xl:flex">
-          <SelectorIdioma />
-          <Link
-            to="/consultar"
-            className="whitespace-nowrap border border-tinta px-4 py-2.5 text-[0.875rem] font-semibold text-tinta hover:bg-arena-profunda"
-          >
+          <Link to="/consultar" className="whitespace-nowrap border border-tinta px-4 py-2.5 text-[0.875rem] font-semibold text-tinta hover:bg-arena-profunda">
             {t('Consultar reserva')}
           </Link>
-          <Link
-            to="/reservar"
-            className="whitespace-nowrap bg-copihue px-4 py-2.5 text-[0.875rem] font-semibold text-espuma hover:bg-copihue-oscuro"
-          >
+          <Link to="/reservar" className="whitespace-nowrap bg-copihue px-4 py-2.5 text-[0.875rem] font-semibold text-espuma hover:bg-copihue-oscuro">
             {t('Reservar ahora')}
           </Link>
+          <IconoCarrito />
         </div>
 
-        <div className="flex items-center gap-2 xl:hidden">
-          <SelectorIdioma />
+        <div className="flex items-center gap-1 xl:hidden">
+          <IconoCarrito />
           <button
             type="button"
             className="inline-flex h-12 w-12 items-center justify-center text-tinta"
@@ -151,7 +180,7 @@ function PieDePagina() {
         <div className="md:col-span-1">
           <Logo />
           <p className="mt-5 max-w-xs text-[0.9375rem] leading-relaxed text-roca">
-            {t('Tablas bien mantenidas y clases para aprender a leer el mar frío de Pichilemu.')}
+            {t('Tablas bien mantenidas y clases para aprender a leer el mar frío de la costa de ejemplo.')}
           </p>
         </div>
 
@@ -162,6 +191,7 @@ function PieDePagina() {
               <li><Link className="hover:text-cochayuyo" to="/tablas">{t('Arriendo de tablas')}</Link></li>
               <li><Link className="hover:text-cochayuyo" to="/escuela">{t('Escuela de surf')}</Link></li>
               <li><Link className="hover:text-cochayuyo" to="/reservar">{t('Reservar')}</Link></li>
+              <li><Link className="hover:text-cochayuyo" to="/carrito">{t('Carrito')}</Link></li>
             </ul>
           </div>
           <div>

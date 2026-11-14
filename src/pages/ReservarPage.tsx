@@ -28,7 +28,7 @@ function Campo({ id, label, error, children }: { id: string; label: string; erro
 }
 
 export default function ReservarPage() {
-  const { t, clp } = useIdioma();
+  const { t, precio } = useIdioma();
   const [params] = useSearchParams();
   const navigate = useNavigate();
 
@@ -193,8 +193,8 @@ export default function ReservarPage() {
                 <select id="ref" className={campo} value={ref} onChange={(e) => setRef(e.target.value)} aria-invalid={!!errores.ref} aria-describedby={errores.ref ? 'ref-error' : undefined}>
                   <option value="">{t('Selecciona…')}</option>
                   {tipo === 'arriendo'
-                    ? TABLAS.map((tb) => <option key={tb.slug} value={tb.slug}>{tb.nombre} · {clp(tb.precioMedioDia)} {t('medio día')}</option>)
-                    : PROGRAMAS.map((p) => <option key={p.slug} value={p.slug}>{p.nombre} · {clp(p.precioClp)} {t('por persona')}</option>)}
+                    ? TABLAS.map((tb) => <option key={tb.slug} value={tb.slug}>{tb.nombre} · {precio(tb.precioMedioDia)} {t('medio día')}</option>)
+                    : PROGRAMAS.map((p) => <option key={p.slug} value={p.slug}>{p.nombre} · {precio(p.precioClp)} {t('por persona')}</option>)}
                 </select>
               </Campo>
             </div>
@@ -226,11 +226,11 @@ export default function ReservarPage() {
                 <div className="space-y-3">
                   <label className="flex min-h-12 cursor-pointer items-center gap-3">
                     <input type="checkbox" className="h-5 w-5 accent-tinta" checked={traje} onChange={(e) => setTraje(e.target.checked)} />
-                    {t('Arriendo traje 4/3 mm')} · {clp(NEGOCIO.precioTrajeDia)} {t('por día')}
+                    {t('Arriendo traje 4/3 mm')} · {precio(NEGOCIO.precioTrajeDia)} {t('por día')}
                   </label>
                   <label className="flex min-h-12 cursor-pointer items-center gap-3">
                     <input type="checkbox" className="h-5 w-5 accent-tinta" checked={botines} onChange={(e) => setBotines(e.target.checked)} />
-                    {t('Botines de agua fría')} · {clp(NEGOCIO.precioBotinesDia)} {t('por día')}
+                    {t('Botines de agua fría')} · {precio(NEGOCIO.precioBotinesDia)} {t('por día')}
                   </label>
                   {traje && (
                     <Campo id="talla" label={t('Talla del traje')} error={errores.talla ? t(errores.talla) : undefined}>
@@ -315,7 +315,7 @@ export default function ReservarPage() {
               <p className="mt-1 text-[0.875rem] text-roca">{resumenFechas}</p>
               <p className="mt-6 flex justify-between border-t border-linea pt-4 text-[1.125rem] font-semibold">
                 <span>{t('Total')}</span>
-                <span>{clp(total)}</span>
+                <span>{precio(total)}</span>
               </p>
               <p className="mt-2 text-[0.75rem] text-roca">{t('Ilustrativo. Se paga en el local.')}</p>
             </>

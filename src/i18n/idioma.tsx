@@ -1,63 +1,99 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { PT } from './pt';
+import { EN } from './en';
 
-// El texto fuente es español. Las claves del diccionario PT son exactamente esos textos,
-// así que una cadena sin traducción se muestra en español y avisa en desarrollo.
+// El texto fuente es español. Las claves de PT y EN son exactamente esos textos.
+// Una cadena sin traducción se muestra en español y avisa en desarrollo.
 
-export type Idioma = 'es' | 'pt';
+export type Idioma = 'es' | 'pt' | 'en';
+export type Moneda = 'CLP' | 'BRL' | 'USD';
 
-const CLAVE = 'quila-idioma-v1';
+const CLAVE_IDIOMA = 'quila-idioma-v1';
+const CLAVE_MONEDA = 'quila-moneda-v1';
+
+// Tasas ilustrativas: 1 CLP = BRL 1/180 = USD 1/950. Solo para mostrar equivalencias.
+const TASA_DESDE_CLP: Record<Moneda, number> = { CLP: 1, BRL: 1 / 180, USD: 1 / 950 };
+
+const DICCIONARIOS: Record<Idioma, Record<string, string> | null> = { es: null, pt: PT, en: EN };
+const LOCALES: Record<Idioma, string> = { es: 'es-CL', pt: 'pt-BR', en: 'en-US' };
 
 function leerIdioma(): Idioma {
   try {
-    return window.localStorage.getItem(CLAVE) === 'pt' ? 'pt' : 'es';
+    const v = window.localStorage.getItem(CLAVE_IDIOMA);
+    return v === 'pt' || v === 'en' ? v : 'es';
   } catch {
     return 'es';
   }
 }
 
+function leerMoneda(): Moneda {
+  try {
+    const v = window.localStorage.getItem(CLAVE_MONEDA);
+    return v === 'BRL' || v === 'USD' ? v : 'CLP';
+  } catch {
+    return 'CLP';
+  }
+}
+
 export interface ContextoIdioma {
   idioma: Idioma;
+  moneda: Moneda;
   /** Código de configuración regional para fechas. */
   locale: string;
   cambiar: (nuevo: Idioma) => void;
+  cambiarMoneda: (nueva: Moneda) => void;
   t: (texto: string) => string;
-  /** Precio en CLP: "$20.000 CLP" en español, "CLP 20.000" en portugués. */
-  clp: (monto: number) => string;
+  /** Precio base en CLP, mostrado en la moneda elegida. */
+  precio: (montoClp: number) => string;
 }
 
 const Contexto = createContext<ContextoIdioma | null>(null);
 
 export function ProveedorIdioma({ children }: { children: ReactNode }) {
   const [idioma, setIdioma] = useState<Idioma>(leerIdioma);
+  const [moneda, setMoneda] = useState<Moneda>(leerMoneda);
 
   const cambiar = useCallback((nuevo: Idioma) => {
     setIdioma(nuevo);
     try {
-      window.localStorage.setItem(CLAVE, nuevo);
+      window.localStorage.setItem(CLAVE_IDIOMA, nuevo);
+    } catch {
+      // Sin almacenamiento: el cambio dura hasta recargar la página.
+    }
+  }, []);
+
+  const cambiarMoneda = useCallback((nueva: Moneda) => {
+    setMoneda(nueva);
+    try {
+      window.localStorage.setItem(CLAVE_MONEDA, nueva);
     } catch {
       // Sin almacenamiento: el cambio dura hasta recargar la página.
     }
   }, []);
 
   useEffect(() => {
-    document.documentElement.lang = idioma === 'pt' ? 'pt-BR' : 'es-CL';
+    document.documentElement.lang = idioma === 'pt' ? 'pt-BR' : idioma === 'en' ? 'en' : 'es-CL';
   }, [idioma]);
 
   const valor = useMemo<ContextoIdioma>(() => {
-    const esPt = idioma === 'pt';
+    const diccionario = DICCIONARIOS[idioma];
     const t = (texto: string) => {
-      if (!esPt) return texto;
-      const traduccion = PT[texto];
+      if (!diccionario) return texto;
+      const traduccion = diccionario[texto];
       if (traduccion === undefined && import.meta.env.DEV) {
-        console.warn(`[i18n] falta traducción: "${texto}"`);
+        console.warn(`[i18n] falta traducción (${idioma}): "${texto}"`);
       }
       return traduccion ?? texto;
     };
-    const numero = new Intl.NumberFormat(esPt ? 'pt-BR' : 'es-CL', { maximumFractionDigits: 0 });
-    const clp = (monto: number) => (esPt ? `CLP ${numero.format(monto)}` : `$${numero.format(monto)} CLP`);
-    return { idioma, locale: esPt ? 'pt-BR' : 'es-CL', cambiar, t, clp };
-  }, [idioma, cambiar]);
+    const formato = new Intl.NumberFormat(LOCALES[idioma], {
+      style: 'currency',
+      currency: moneda,
+      currencyDisplay: 'code',
+      maximumFractionDigits: 0,
+    });
+    const precio = (montoClp: number) => formato.format(Math.round(montoClp * TASA_DESDE_CLP[moneda]));
+    return { idioma, moneda, locale: LOCALES[idioma], cambiar, cambiarMoneda, t, precio };
+  }, [idioma, moneda, cambiar, cambiarMoneda]);
 
   return <Contexto.Provider value={valor}>{children}</Contexto.Provider>;
 }

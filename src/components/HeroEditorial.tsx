@@ -8,7 +8,7 @@ export function HeroEditorial() {
   const { t } = useIdioma();
   const datos = [
     { etiqueta: t('Agua'), valor: CONDICIONES.agua },
-    { etiqueta: t('Traje'), valor: CONDICIONES.traje },
+    { etiqueta: t('Traje'), valor: t(CONDICIONES.traje) },
     { etiqueta: t('Abierto'), valor: CONDICIONES.horario },
   ];
 
@@ -16,12 +16,12 @@ export function HeroEditorial() {
     <section className="border-b border-tinta">
       <div className="mx-auto grid max-w-6xl lg:grid-cols-[1.05fr_1fr] lg:items-stretch">
         <div className="flex flex-col justify-end gap-8 px-4 pb-14 pt-14 lg:pb-20 lg:pr-12 lg:pt-24">
-          <Etiqueta>{t('Temporada 2026 · La Puntilla, Pichilemu')}</Etiqueta>
+          <Etiqueta>{t('Temporada 2026 · Costa de ejemplo')}</Etiqueta>
           <h1 className="font-display text-[3rem] font-extrabold leading-[0.95] tracking-[-0.035em] text-tinta sm:text-[4.5rem] md:text-[5.5rem]">
             {t('Tablas con alma para olas de agua fría.')}
           </h1>
           <p className="max-w-lg text-[1.125rem] leading-[1.6] text-roca">
-            {t('Arrienda tu quiver o aprende a leer el mar en Pichilemu. Tablas revisadas, trajes sellados y clases con instructores que explican cada paso.')}
+            {t('Arrienda tu quiver o aprende a leer el mar en la costa de ejemplo. Tablas revisadas, trajes sellados y clases con instructores que explican cada paso.')}
           </p>
           <div className="flex flex-col gap-3 sm:flex-row">
             <Link to="/tablas" className={btnPrimario}>{t('Explorar quiver en arriendo')}</Link>
@@ -44,7 +44,8 @@ export function HeroEditorial() {
         </figure>
       </div>
 
-      <dl className="mx-auto grid max-w-6xl grid-cols-1 border-t border-tinta sm:grid-cols-3">
+      <div className="border-t border-tinta">
+      <dl className="mx-auto grid max-w-6xl grid-cols-1 sm:grid-cols-3">
         {datos.map((d, i) => (
           <div key={d.etiqueta} className={`px-4 py-5 ${i > 0 ? 'sm:border-l sm:border-tinta' : ''} ${i > 0 ? 'border-t border-tinta sm:border-t-0' : ''}`}>
             <dt className="text-[0.8125rem] font-semibold text-roca">{d.etiqueta}</dt>
@@ -52,6 +53,7 @@ export function HeroEditorial() {
           </div>
         ))}
       </dl>
+      </div>
     </section>
   );
 }
