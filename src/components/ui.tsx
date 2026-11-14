@@ -264,6 +264,7 @@ export function TarjetaTabla({ tabla }: { tabla: Tabla }) {
   return (
     <Link
       to={`/tablas/${tabla.slug}`}
+      data-revelar
       className="group flex flex-col rounded-2xl border border-linea bg-espuma p-4 transition-colors hover:border-tinta"
     >
       <h3 className="line-clamp-2 min-h-[2.65rem] font-display text-[1.0625rem] font-extrabold leading-[1.25] text-tinta">{nombreTabla(tabla, u)}</h3>

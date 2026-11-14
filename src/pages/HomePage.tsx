@@ -106,9 +106,9 @@ export default function HomePage() {
             <h2 id="titulo-escuela" className="font-display text-[1.875rem] font-extrabold leading-[1.05] tracking-[-0.025em] md:text-[2.5rem]">{t('Aprende con quien conoce la costa')}</h2>
             <p className="text-arena/85">{t('Todos los programas incluyen lycra y tabla. Tú solo llegas con ganas de remar.')}</p>
           </div>
-          <ul className="mt-10 grid gap-3 md:grid-cols-2 lg:grid-cols-4">
+          <ul className="mt-10 grid gap-3 md:grid-cols-2 lg:grid-cols-4" data-revelar-grupo>
             {PROGRAMAS.map((p) => (
-              <li key={p.slug}>
+              <li key={p.slug} data-revelar>
                 <Link to={`/reservar?tipo=clase&ref=${p.slug}`} className="flex h-full flex-col rounded-2xl border border-arena/25 p-5 transition-colors hover:border-sol hover:bg-arena/5">
                   <span className="ancho-condensado text-[0.9375rem] font-bold text-sol">{t(p.nivel)}</span>
                   <span className="mt-1 font-display text-[1.125rem] font-extrabold">{t(p.nombre)}</span>
@@ -147,13 +147,13 @@ export default function HomePage() {
       {/* Preguntas */}
       <Seccion className="border-t border-linea">
         <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">
-          <div>
+          <div data-revelar>
             <Titulo>{t('Lo que más nos preguntan')}</Titulo>
             <Link to="/preguntas-frecuentes" className="mt-6 inline-flex min-h-11 items-center gap-2 font-bold underline decoration-2 underline-offset-4 hover:decoration-copihue">
               {t('Todas las preguntas')}
             </Link>
           </div>
-          <div className="divide-y divide-linea border-y border-linea">
+          <div data-revelar style={{ '--i': 1 } as React.CSSProperties} className="divide-y divide-linea border-y border-linea">
             {FAQ.slice(0, 3).map((f) => (
               <details key={f.p} className="group py-2">
                 <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 text-[1.0625rem] font-bold [&::-webkit-details-marker]:hidden">
@@ -170,7 +170,7 @@ export default function HomePage() {
       {/* Cierre */}
       <section className="bg-copihue text-espuma" aria-labelledby="titulo-cierre">
         <div className="mx-auto max-w-6xl px-4 py-16 md:py-20">
-          <h2 id="titulo-cierre" className="ancho-max text-[2.25rem] font-black leading-[0.95] tracking-[-0.03em] md:text-[3.5rem]">{t('¿Listo para el agua?')}</h2>
+          <h2 data-revelar id="titulo-cierre" className="ancho-max text-[2.25rem] font-black leading-[0.95] tracking-[-0.03em] md:text-[3.5rem]">{t('¿Listo para el agua?')}</h2>
           <div className="mt-6 flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
             <p className="max-w-xl text-[1.0625rem] text-espuma/90">{t('Reserva tu tabla o tu clase en un par de minutos. Te respondemos con tu código de seguimiento.')}</p>
             <div className="flex flex-col gap-3 sm:flex-row">

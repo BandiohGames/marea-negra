@@ -218,7 +218,7 @@ export default function TablasPage() {
         {tablas.length === 0 ? (
           <EstadoVacio titulo="No hay tablas con esos filtros" texto="Prueba quitando algún filtro." />
         ) : (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" data-revelar-grupo>
             {tablas.map((tb) => <TarjetaTabla key={tb.slug} tabla={tb} />)}
           </div>
         )}

@@ -64,8 +64,8 @@ export function AntesDeIr() {
         <p className="mt-3 max-w-2xl text-roca">{t('La playa en un vistazo: dónde retirar la tabla, dónde aprender y por dónde no entrar.')}</p>
 
         <div className="mt-8 grid gap-8 lg:grid-cols-[1.35fr_1fr] lg:items-start">
-          <FotoPlaya />
-          <ol className="space-y-4">
+          <div data-revelar><FotoPlaya /></div>
+          <ol data-revelar style={{ '--i': 1 } as React.CSSProperties} className="space-y-4">
             {PUNTOS.map((p) => (
               <li key={p.n} className="grid grid-cols-[auto_1fr] gap-x-3">
                 <span className="flex h-8 w-8 items-center justify-center rounded-full bg-tinta text-[0.875rem] font-black text-sol" aria-hidden="true">{p.n}</span>
@@ -78,8 +78,8 @@ export function AntesDeIr() {
           </ol>
         </div>
 
-        <div className="mt-10 grid gap-6 md:grid-cols-3">
-          <div className="rounded-2xl bg-espuma p-5">
+        <div className="mt-10 grid gap-6 md:grid-cols-3" data-revelar-grupo>
+          <div data-revelar className="rounded-2xl bg-espuma p-5">
             <h3 className="font-display text-[1.125rem] font-extrabold">{t('Qué incluye el arriendo')}</h3>
             <ul className="mt-3 space-y-2">
               {INCLUYE.map((x) => (
@@ -87,7 +87,7 @@ export function AntesDeIr() {
               ))}
             </ul>
           </div>
-          <div className="rounded-2xl bg-espuma p-5">
+          <div data-revelar className="rounded-2xl bg-espuma p-5">
             <h3 className="font-display text-[1.125rem] font-extrabold">{t('Qué traer')}</h3>
             <ul className="mt-3 space-y-2">
               {TRAER.map((x) => (
@@ -95,7 +95,7 @@ export function AntesDeIr() {
               ))}
             </ul>
           </div>
-          <div className="rounded-2xl bg-espuma p-5">
+          <div data-revelar className="rounded-2xl bg-espuma p-5">
             <h3 className="font-display text-[1.125rem] font-extrabold">{t('Dónde y cuándo')}</h3>
             <p className="mt-3 text-[0.9375rem]">{t(NEGOCIO.direccion)}</p>
             <p className="mt-2 text-[0.9375rem]"><span className="font-semibold">{t('Abierto')}:</span> {CONDICIONES.horario}</p>

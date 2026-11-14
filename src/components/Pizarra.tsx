@@ -46,7 +46,7 @@ export function PizarraDelDia() {
         </p>
       </div>
 
-      <div className="mt-8 grid gap-6 rounded-3xl bg-tinta p-4 text-arena sm:p-5 md:p-8 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
+      <div data-revelar className="mt-8 grid gap-6 rounded-3xl bg-tinta p-4 text-arena sm:p-5 md:p-8 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
         {/* Condiciones, escritas "con tiza" */}
         <div className="flex min-w-0 flex-col">
           <dl className="grid grid-cols-2 gap-x-4 gap-y-7 sm:gap-x-6">

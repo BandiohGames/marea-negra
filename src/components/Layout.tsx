@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { Link, NavLink, useLocation, useOutlet } from 'react-router-dom';
 import { MessageCircle, Menu, ShoppingBag, X } from 'lucide-react';
 import { enlaceWhatsApp } from '../lib/whatsapp';
 import { Logo } from './Logo';
@@ -15,11 +15,116 @@ const NAV = [
   { to: '/contacto', label: 'Contacto' },
 ];
 
-function ScrollAlCambiarRuta() {
+const subirArriba = () => window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
+const sinMovimiento = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const ENTRA_MS = 460; // la ola sube y cubre (animación de 440 ms)
+const SALE_MS = 700; // la ola sigue de largo y deja ver la página nueva
+
+/** Borde de ola para la transición (dos crestas por ancho, se desliza en horizontal). */
+function BordeOla({ abajo = false, color }: { abajo?: boolean; color: string }) {
+  const d = abajo
+    ? 'M0 0 H2400 V40 C2250 75 2100 10 1800 40 C1500 75 1350 10 1200 40 C1050 75 900 10 600 40 C300 75 150 10 0 40 Z'
+    : 'M0 80 V40 C150 5 300 70 600 40 C900 5 1050 70 1200 40 C1350 5 1500 70 1800 40 C2100 5 2250 70 2400 40 V80 Z';
+  return (
+    <svg className={abajo ? 'borde-abajo' : 'borde-arriba'} viewBox="0 0 2400 80" preserveAspectRatio="none" aria-hidden="true">
+      <path d={d} fill={color} />
+    </svg>
+  );
+}
+
+/**
+ * Cambio de página con una ola: al hacer clic, una ola sube y cubre la pantalla; justo cuando
+ * cubre, se cambia el contenido (y se vuelve arriba), y la ola sigue de largo dejando ver la
+ * página nueva. Mientras sube se sigue viendo la página anterior, así nada aparece de golpe.
+ * Los cambios dentro de la misma página (filtros en la dirección) no la disparan.
+ */
+function TransicionOla() {
   const { pathname } = useLocation();
+  const outlet = useOutlet();
+  const [rutaMostrada, setRutaMostrada] = useState(pathname);
+  const [fase, setFase] = useState<'quieta' | 'entra' | 'sale'>('quieta');
+  // Último contenido vivo de la página que se está mostrando: es lo que se ve mientras sube la ola.
+  const ultimo = useRef(outlet);
+  if (pathname === rutaMostrada) ultimo.current = outlet;
+
   useEffect(() => {
-    window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
+    if (pathname === rutaMostrada) return;
+    if (sinMovimiento()) {
+      setRutaMostrada(pathname);
+      subirArriba();
+      return;
+    }
+    setFase('entra');
+    const cubre = window.setTimeout(() => {
+      setRutaMostrada(pathname);
+      subirArriba();
+      setFase('sale');
+    }, ENTRA_MS);
+    const termina = window.setTimeout(() => setFase('quieta'), ENTRA_MS + SALE_MS);
+    return () => {
+      window.clearTimeout(cubre);
+      window.clearTimeout(termina);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname]);
+
+  // Si la ruta mostrada es la actual se usa el contenido vivo; si no, el último de la página anterior.
+  const contenido = pathname === rutaMostrada ? outlet : ultimo.current;
+
+  return (
+    <>
+      {contenido}
+      {fase !== 'quieta' && (
+        <div className={`paso-ola no-imprimir ${fase === 'entra' ? 'paso-ola--entra' : 'paso-ola--sale'}`} aria-hidden="true">
+          {/* Espuma detrás (asoma como cresta al subir y queda como estela al irse) y mar delante */}
+          <div className="paso-ola__capa paso-ola__capa--atras">
+            <BordeOla color="#F7F9F7" />
+            <div className="paso-ola__cuerpo" style={{ background: '#F7F9F7' }} />
+            <BordeOla abajo color="#F7F9F7" />
+          </div>
+          <div className="paso-ola__capa paso-ola__capa--delante">
+            <BordeOla color="#2F6F7E" />
+            <div className="paso-ola__cuerpo" style={{ background: '#2F6F7E' }} />
+            <BordeOla abajo color="#2F6F7E" />
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
+/**
+ * Apariciones al bajar: los elementos con data-revelar suben unos píxeles y se asientan
+ * cuando entran en pantalla. Observa también los que aparecen después (filtros, cambios de página).
+ */
+function Revelador() {
+  useEffect(() => {
+    if (sinMovimiento() || !('IntersectionObserver' in window)) return;
+    const raiz = document.documentElement;
+    raiz.classList.add('revelar-on');
+    const io = new IntersectionObserver(
+      (entradas) => {
+        for (const e of entradas) {
+          if (e.isIntersecting) {
+            e.target.classList.add('visto');
+            io.unobserve(e.target);
+          }
+        }
+      },
+      { rootMargin: '0px 0px -8% 0px' },
+    );
+    const observar = (base: ParentNode) =>
+      base.querySelectorAll('[data-revelar]:not(.visto)').forEach((el) => io.observe(el));
+    observar(document);
+    const mo = new MutationObserver(() => observar(document));
+    mo.observe(document.body, { childList: true, subtree: true });
+    return () => {
+      io.disconnect();
+      mo.disconnect();
+      raiz.classList.remove('revelar-on');
+    };
+  }, []);
   return null;
 }
 
@@ -262,8 +367,20 @@ function WhatsAppFlotante() {
       }
       setOtroVisible(visibles.size > 0);
     });
-    document.querySelectorAll('[data-whatsapp]').forEach((el) => obs.observe(el));
-    return () => obs.disconnect();
+    const observar = () => {
+      // Empieza de cero: los botones de la página anterior ya no están en pantalla.
+      obs.disconnect();
+      visibles.clear();
+      setOtroVisible(false);
+      document.querySelectorAll('[data-whatsapp]').forEach((el) => obs.observe(el));
+    };
+    observar();
+    // Con la transición de ola, la página nueva aparece un poco después del cambio de ruta.
+    const despues = window.setTimeout(observar, ENTRA_MS + 50);
+    return () => {
+      window.clearTimeout(despues);
+      obs.disconnect();
+    };
   }, [pathname]);
   const conBarra = pathname.startsWith('/tablas/') || pathname.startsWith('/carrito') || pathname.startsWith('/reservar');
   if (conBarra) return null;
@@ -293,10 +410,10 @@ export default function Layout() {
       >
         {t('Saltar al contenido')}
       </a>
-      <ScrollAlCambiarRuta />
+      <Revelador />
       <Cabecera />
       <main id="contenido" className="flex-1">
-        <Outlet />
+        <TransicionOla />
       </main>
       <PieDePagina />
       <WhatsAppFlotante />

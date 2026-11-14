@@ -136,12 +136,107 @@ select {
   animation: aviso-entra 240ms ease-out both;
 }
 
+/* ---------- Transición entre páginas: una ola que sube, cubre y sigue de largo ----------
+   Dos capas (espuma clara delante, mar detrás) con un pequeño desfase, como una serie.
+   La página cambia justo cuando la ola cubre la pantalla (ver TransicionOla en Layout). */
+.paso-ola {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  overflow: hidden;
+}
+.paso-ola__capa {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: calc(100% + 160px); /* cuerpo + cresta arriba y abajo */
+  transform: translate3d(0, 110%, 0);
+}
+.paso-ola__capa svg.borde-arriba {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 200%;
+  height: 80px;
+}
+.paso-ola__capa svg.borde-abajo {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 200%;
+  height: 80px;
+}
+.paso-ola__cuerpo {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 79px;
+  bottom: 79px;
+}
+/* Atrás va la espuma (blanca), 28 px más alta y más larga que el mar: viaja pegada a él y
+   asoma como cresta arriba y como estela abajo. "both" mantiene cada capa en su sitio
+   entre una fase y la otra. */
+.paso-ola--entra .paso-ola__capa {
+  animation: ola-entra 440ms cubic-bezier(0.55, 0, 0.35, 1) both;
+}
+.paso-ola--sale .paso-ola__capa {
+  animation: ola-sale 620ms cubic-bezier(0.3, 0, 0.15, 1) both;
+}
+.paso-ola__capa--atras {
+  top: -28px;
+  height: calc(100% + 216px);
+}
+.paso-ola__capa svg {
+  animation: deriva-ola 2.6s linear infinite;
+}
+@keyframes ola-entra {
+  from {
+    transform: translate3d(0, 110%, 0);
+  }
+  to {
+    transform: translate3d(0, -80px, 0);
+  }
+}
+@keyframes ola-sale {
+  from {
+    transform: translate3d(0, -80px, 0);
+  }
+  to {
+    transform: translate3d(0, -110%, 0);
+  }
+}
+
+/* ---------- Aparición al bajar: sube unos píxeles y se asienta, como la ola en la orilla ----------
+   Solo se activa cuando el script marca <html class="revelar-on">: sin JS todo se ve normal. */
+.revelar-on [data-revelar] {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  transition:
+    opacity 700ms ease-out,
+    transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: calc(var(--i, 0) * 70ms);
+}
+.revelar-on [data-revelar].visto {
+  opacity: 1;
+  transform: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ola-animada,
   .tabla-rack {
     animation: none;
   }
   .tabla-rack svg {
+    transition: none;
+  }
+  .paso-ola {
+    display: none;
+  }
+  .revelar-on [data-revelar] {
+    opacity: 1;
+    transform: none;
     transition: none;
   }
 }
@@ -152,4 +247,15 @@ select {
   .no-imprimir {
     display: none !important;
   }
+}
+
+/* En las grillas, cada elemento llega un poco después que el anterior (hasta 4 por fila). */
+[data-revelar-grupo] > [data-revelar]:nth-child(4n + 2) {
+  --i: 1;
+}
+[data-revelar-grupo] > [data-revelar]:nth-child(4n + 3) {
+  --i: 2;
+}
+[data-revelar-grupo] > [data-revelar]:nth-child(4n + 4) {
+  --i: 3;
 }
