@@ -1,8 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
-import { FAQ, INSTRUCTORES, PROGRAMAS, TABLAS, TESTIMONIOS } from '../data';
-import { btnPrimario, btnSecundario, Etiqueta, Seccion, TarjetaTabla, Titulo, campo } from '../components/ui';
+import { CATEGORIAS, FAQ, INSTRUCTORES, PROGRAMAS, TABLAS, TESTIMONIOS } from '../data';
+import { btnPrimario, Etiqueta, Seccion, TarjetaTabla, Titulo, campo } from '../components/ui';
 import { useIdioma } from '../i18n/idioma';
 import { DivisorOla } from '../components/Olas';
 import { HeroEditorial } from '../components/HeroEditorial';
@@ -11,38 +11,51 @@ function BuscadorRapido() {
   const navigate = useNavigate();
   const { t } = useIdioma();
   const [que, setQue] = useState<'tabla' | 'clase'>('tabla');
+  const [categoria, setCategoria] = useState('Todas');
   const [nivel, setNivel] = useState<'Principiante' | 'Intermedio' | 'Avanzado'>('Principiante');
 
   function buscar(e: FormEvent) {
     e.preventDefault();
     if (que === 'clase') {
-      navigate('/escuela');
+      navigate(`/escuela?nivel=${encodeURIComponent(nivel)}`);
     } else {
-      navigate(`/tablas?nivel=${encodeURIComponent(nivel)}`);
+      navigate(categoria === 'Todas' ? '/tablas' : `/tablas?categoria=${encodeURIComponent(categoria)}`);
     }
   }
 
+  const opcion = 'flex items-center gap-2 border-b-2 pb-2 text-[1.0625rem] font-semibold transition-colors cursor-pointer';
+
   return (
-    <form onSubmit={buscar} className="grid gap-6 border-b border-tinta pb-6 sm:grid-cols-[1fr_220px_auto] sm:items-end" aria-label={t('Buscador rápido')}>
+    <form onSubmit={buscar} className="grid gap-6 border-b border-tinta pb-6 sm:grid-cols-[1fr_260px_auto] sm:items-end" aria-label={t('Buscador rápido')}>
       <fieldset>
         <legend className="text-[0.875rem] font-semibold text-roca">{t('¿Qué buscas hoy?')}</legend>
-        <div className="mt-2 flex gap-6">
+        <div className="mt-3 flex gap-8">
           {(['tabla', 'clase'] as const).map((op) => (
-            <label key={op} className={`flex min-h-12 cursor-pointer items-center border-b-2 pr-6 text-[1.0625rem] font-semibold transition-colors ${que === op ? 'border-copihue text-tinta' : 'border-transparent text-roca hover:text-tinta'}`}>
+            <label key={op} className={`${opcion} ${que === op ? 'border-copihue text-tinta' : 'border-transparent text-roca hover:text-tinta'}`}>
               <input type="radio" name="que" value={op} checked={que === op} onChange={() => setQue(op)} className="sr-only" />
               {op === 'tabla' ? t('Arrendar tabla') : t('Tomar una clase')}
             </label>
           ))}
         </div>
       </fieldset>
-      <div>
-        <label htmlFor="nivel" className="text-[0.875rem] font-semibold text-roca">{t('Tu nivel')}</label>
-        <select id="nivel" className={campo} value={nivel} onChange={(e) => setNivel(e.target.value as typeof nivel)} disabled={que === 'clase'}>
-          <option value="Principiante">{t('Principiante')}</option>
-          <option value="Intermedio">{t('Intermedio')}</option>
-          <option value="Avanzado">{t('Avanzado')}</option>
-        </select>
-      </div>
+      {que === 'tabla' ? (
+        <div>
+          <label htmlFor="categoria-busq" className="text-[0.875rem] font-semibold text-roca">{t('Tipo de tabla')}</label>
+          <select id="categoria-busq" className={campo} value={categoria} onChange={(e) => setCategoria(e.target.value)}>
+            <option value="Todas">{t('Todas')}</option>
+            {CATEGORIAS.map((c) => <option key={c.id} value={c.id}>{t(c.id)}</option>)}
+          </select>
+        </div>
+      ) : (
+        <div>
+          <label htmlFor="nivel-busq" className="text-[0.875rem] font-semibold text-roca">{t('Tu nivel')}</label>
+          <select id="nivel-busq" className={campo} value={nivel} onChange={(e) => setNivel(e.target.value as typeof nivel)}>
+            <option value="Principiante">{t('Principiante')}</option>
+            <option value="Intermedio">{t('Intermedio')}</option>
+            <option value="Avanzado">{t('Avanzado')}</option>
+          </select>
+        </div>
+      )}
       <button type="submit" className={btnPrimario}>{t('Ver opciones')}</button>
     </form>
   );
@@ -182,15 +195,15 @@ export default function HomePage() {
       </Seccion>
 
       {/* Conversión final */}
-      <section className="border-t border-linea bg-arena-profunda">
+      <section className="bg-copihue text-espuma">
         <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-16 md:flex-row md:items-center md:justify-between md:py-20">
           <div>
-            <Titulo>{t('¿Listo para el agua?')}</Titulo>
-            <p className="mt-3 max-w-xl text-roca">{t('Reserva tu tabla o tu clase en un par de minutos. Te respondemos con tu código de seguimiento.')}</p>
+            <h2 className="font-display text-[2rem] font-bold leading-[1.1] tracking-[-0.02em] md:text-[2.75rem]">{t('¿Listo para el agua?')}</h2>
+            <p className="mt-3 max-w-xl text-espuma/90">{t('Reserva tu tabla o tu clase en un par de minutos. Te respondemos con tu código de seguimiento.')}</p>
           </div>
           <div className="flex flex-col gap-3 sm:flex-row">
-            <Link to="/reservar" className={btnPrimario}>{t('Reservar ahora')}</Link>
-            <Link to="/contacto" className={btnSecundario}>{t('Hacer una consulta')}</Link>
+            <Link to="/reservar" className="inline-flex min-h-12 items-center justify-center bg-tinta px-6 text-[0.875rem] font-semibold text-espuma hover:bg-cochayuyo">{t('Reservar ahora')}</Link>
+            <Link to="/contacto" className="inline-flex min-h-12 items-center justify-center border border-espuma px-6 text-[0.875rem] font-semibold text-espuma hover:bg-espuma hover:text-copihue">{t('Hacer una consulta')}</Link>
           </div>
         </div>
       </section>

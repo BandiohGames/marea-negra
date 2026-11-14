@@ -49,6 +49,7 @@ export default function TablasPage() {
   const [params, setParams] = useSearchParams();
   const nivel = params.get('nivel') ?? 'Todos';
   const q = params.get('q') ?? '';
+  const categoriaParam = params.get('categoria');
 
   function fijar(clave: string, valor: string) {
     const next = new URLSearchParams(params);
@@ -64,12 +65,13 @@ export default function TablasPage() {
       return true;
     });
     return CATEGORIAS
+      .filter((cat) => !categoriaParam || cat.id === categoriaParam)
       .map((cat) => ({
         ...cat,
         tablas: filtradas.filter((tb) => tb.categoria === cat.id).sort((a, b) => a.largoCm - b.largoCm),
       }))
       .filter((cat) => cat.tablas.length > 0);
-  }, [nivel, q]);
+  }, [nivel, q, categoriaParam]);
 
   const total = porCategoria.reduce((suma, cat) => suma + cat.tablas.length, 0);
 

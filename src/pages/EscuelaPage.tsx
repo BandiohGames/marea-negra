@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { INSTRUCTORES, PROGRAMAS, HORARIOS } from '../data';
 import { btnPrimario, Etiqueta, Migaja, TarjetaPrograma, Titulo } from '../components/ui';
 import { useIdioma } from '../i18n/idioma';
@@ -7,6 +7,9 @@ const BLOQUES = ['Marea baja, agua más calma', 'Mediodía, buena luz', 'Sesión
 
 export default function EscuelaPage() {
   const { t } = useIdioma();
+  const [params] = useSearchParams();
+  const nivelParam = params.get('nivel');
+  const programas = nivelParam ? PROGRAMAS.filter((p) => p.nivel === nivelParam || p.nivel === 'Todos') : PROGRAMAS;
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 md:py-16">
       <Migaja items={[{ to: '/', label: 'Inicio' }, { label: 'Escuela de surf' }]} />
@@ -17,7 +20,7 @@ export default function EscuelaPage() {
       </p>
 
       <div className="mt-12 grid gap-6 md:grid-cols-2">
-        {PROGRAMAS.map((p) => <TarjetaPrograma key={p.slug} programa={p} />)}
+        {programas.map((p) => <TarjetaPrograma key={p.slug} programa={p} />)}
       </div>
 
       <section className="mt-20 grid gap-12 border-t border-linea pt-16 lg:grid-cols-2">

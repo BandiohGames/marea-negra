@@ -175,7 +175,7 @@ function Cabecera() {
 function PieDePagina() {
   const { t } = useIdioma();
   return (
-    <footer className="mt-24 border-t border-linea bg-arena-profunda">
+    <footer className="border-t border-linea bg-arena-profunda">
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 md:grid-cols-4">
         <div className="md:col-span-1">
           <Logo />

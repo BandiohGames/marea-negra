@@ -456,4 +456,5 @@ export const EN: Record<string, string> = {
 
   "4/3 mm recomendado": "4/3 mm recommended",
   "Arriendo Mid-Length 218 cm": "Mid-Length 218 cm rental",
+  "Tipo de tabla": "Board type",
 };

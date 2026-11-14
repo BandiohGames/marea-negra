@@ -44,12 +44,12 @@ export function HeroEditorial() {
         </figure>
       </div>
 
-      <div className="border-t border-tinta">
+      <div className="bg-cochayuyo text-arena">
       <dl className="mx-auto grid max-w-6xl grid-cols-1 sm:grid-cols-3">
         {datos.map((d, i) => (
-          <div key={d.etiqueta} className={`px-4 py-5 ${i > 0 ? 'sm:border-l sm:border-tinta' : ''} ${i > 0 ? 'border-t border-tinta sm:border-t-0' : ''}`}>
-            <dt className="text-[0.8125rem] font-semibold text-roca">{d.etiqueta}</dt>
-            <dd className="mt-1 text-[1.0625rem] font-semibold text-tinta">{d.valor}</dd>
+          <div key={d.etiqueta} className={`px-4 py-5 ${i > 0 ? 'sm:border-l sm:border-arena/30' : ''} ${i > 0 ? 'border-t border-arena/30 sm:border-t-0' : ''}`}>
+            <dt className="text-[0.8125rem] font-semibold text-sol">{d.etiqueta}</dt>
+            <dd className="mt-1 text-[1.0625rem] font-semibold text-arena">{d.valor}</dd>
           </div>
         ))}
       </dl>

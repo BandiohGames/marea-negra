@@ -482,4 +482,5 @@ export const PT: Record<string, string> = {
   "4/3 mm recomendado": "4/3 mm recomendado",
   "Ciudad de ejemplo": "Cidade de exemplo",
   "Arriendo Mid-Length 218 cm": "Aluguel Mid-Length 218 cm",
+  "Tipo de tabla": "Tipo de prancha",
 };
