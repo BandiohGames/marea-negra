@@ -4,42 +4,125 @@
 import type { Unidad } from './data';
 
 export const UNIDADES: Record<string, Unidad[]> = {
-  "softboard-8-0": [
+  "softboard-infantil-150": [
     {
       "id": "u1",
-      "nombre": "Azul cielo",
-      "foto": "/fotos/tablas/softboard-8-0-1.jpg",
-      "fotoChica": "/fotos/tablas/softboard-8-0-1-chica.jpg",
-      "ancho": 920,
-      "alto": 576,
+      "nombre": "Amarilla",
+      "foto": "/fotos/tablas/softboard-infantil-150-1.jpg",
+      "fotoChica": "/fotos/tablas/softboard-infantil-150-1-chica.jpg",
+      "ancho": 729,
+      "alto": 821,
       "credito": {
-        "autor": "SURF&ROCK (Miguel Navaza)",
+        "autor": "Andy Beecroft",
+        "licencia": "CC BY-SA 2.0",
+        "licenciaUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+        "fuente": "https://commons.wikimedia.org/wiki/File:Surfboards_on_the_Beach_-_geograph.org.uk_-_7477128.jpg",
+        "recortada": true
+      }
+    }
+  ],
+  "softboard-infantil-170": [
+    {
+      "id": "u1",
+      "nombre": "Verde lima",
+      "foto": "/fotos/tablas/softboard-infantil-170-1.jpg",
+      "fotoChica": "/fotos/tablas/softboard-infantil-170-1-chica.jpg",
+      "ancho": 1024,
+      "alto": 768,
+      "credito": {
+        "autor": "apasciuto",
         "licencia": "CC BY 2.0",
         "licenciaUrl": "https://creativecommons.org/licenses/by/2.0/",
-        "fuente": "https://www.flickr.com/photos/59825644@N00/7446456078",
+        "fuente": "https://www.flickr.com/photos/9462200@N08/4525809877",
+        "recortada": false
+      }
+    },
+    {
+      "id": "u2",
+      "nombre": "Amarilla, logo rojo",
+      "foto": "/fotos/tablas/softboard-infantil-170-2.jpg",
+      "fotoChica": "/fotos/tablas/softboard-infantil-170-2-chica.jpg",
+      "ancho": 1248,
+      "alto": 706,
+      "credito": {
+        "autor": "Andy Beecroft",
+        "licencia": "CC BY-SA 2.0",
+        "licenciaUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+        "fuente": "https://commons.wikimedia.org/wiki/File:Surfboards_on_the_Beach_-_geograph.org.uk_-_7477128.jpg",
+        "recortada": true
+      }
+    }
+  ],
+  "softboard-6-6": [
+    {
+      "id": "u1",
+      "nombre": "Blanca, franjas amarillas",
+      "foto": "/fotos/tablas/softboard-6-6-1.jpg",
+      "fotoChica": "/fotos/tablas/softboard-6-6-1-chica.jpg",
+      "ancho": 680,
+      "alto": 512,
+      "credito": {
+        "autor": "Hitchster",
+        "licencia": "CC BY 2.0",
+        "licenciaUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "fuente": "https://www.flickr.com/photos/15786211@N00/3160709660",
+        "recortada": true
+      }
+    }
+  ],
+  "softboard-7-0": [
+    {
+      "id": "u1",
+      "nombre": "Azul y blanca",
+      "foto": "/fotos/tablas/softboard-7-0-1.jpg",
+      "fotoChica": "/fotos/tablas/softboard-7-0-1-chica.jpg",
+      "ancho": 957,
+      "alto": 492,
+      "credito": {
+        "autor": "Darren Kirby from Penticton, Canada",
+        "licencia": "CC BY-SA 2.0",
+        "licenciaUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+        "fuente": "https://commons.wikimedia.org/wiki/File:Long_Beach_(25616070822).jpg",
         "recortada": true
       }
     },
     {
       "id": "u2",
+      "nombre": "Azul celeste",
+      "foto": "/fotos/tablas/softboard-7-0-2.jpg",
+      "fotoChica": "/fotos/tablas/softboard-7-0-2-chica.jpg",
+      "ancho": 737,
+      "alto": 384,
+      "credito": {
+        "autor": "hjl",
+        "licencia": "CC BY 2.0",
+        "licenciaUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "fuente": "https://www.flickr.com/photos/92605333@N00/201511553",
+        "recortada": true
+      }
+    }
+  ],
+  "softboard-8-0": [
+    {
+      "id": "u1",
       "nombre": "Azul océano",
-      "foto": "/fotos/tablas/softboard-8-0-2.jpg",
-      "fotoChica": "/fotos/tablas/softboard-8-0-2-chica.jpg",
-      "ancho": 1280,
-      "alto": 709,
+      "foto": "/fotos/tablas/softboard-8-0-1.jpg",
+      "fotoChica": "/fotos/tablas/softboard-8-0-1-chica.jpg",
+      "ancho": 922,
+      "alto": 340,
       "credito": {
         "autor": "Louis Moncouyoux louis_moncouyoux",
         "licencia": "CC0",
         "licenciaUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
         "fuente": "https://commons.wikimedia.org/wiki/File:Abandoned_surfboard_(Unsplash).jpg",
-        "recortada": false
+        "recortada": true
       }
     },
     {
-      "id": "u3",
+      "id": "u2",
       "nombre": "Roja y blanca",
-      "foto": "/fotos/tablas/softboard-8-0-3.jpg",
-      "fotoChica": "/fotos/tablas/softboard-8-0-3-chica.jpg",
+      "foto": "/fotos/tablas/softboard-8-0-2.jpg",
+      "fotoChica": "/fotos/tablas/softboard-8-0-2-chica.jpg",
       "ancho": 1280,
       "alto": 852,
       "credito": {
@@ -51,44 +134,12 @@ export const UNIDADES: Record<string, Unidad[]> = {
       }
     }
   ],
-  "softboard-7-0": [
-    {
-      "id": "u1",
-      "nombre": "Gris y turquesa",
-      "foto": "/fotos/tablas/softboard-7-0-1.jpg",
-      "fotoChica": "/fotos/tablas/softboard-7-0-1-chica.jpg",
-      "ancho": 1024,
-      "alto": 819,
-      "credito": {
-        "autor": "Chris Hunkeler",
-        "licencia": "CC BY-SA 2.0",
-        "licenciaUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
-        "fuente": "https://www.flickr.com/photos/14913305@N00/8642011231",
-        "recortada": false
-      }
-    }
-  ],
   "mid-7-2": [
     {
       "id": "u1",
-      "nombre": "Llama naranja",
+      "nombre": "Blanca, canto azul",
       "foto": "/fotos/tablas/mid-7-2-1.jpg",
       "fotoChica": "/fotos/tablas/mid-7-2-1-chica.jpg",
-      "ancho": 768,
-      "alto": 1024,
-      "credito": {
-        "autor": "adactio",
-        "licencia": "CC BY 2.0",
-        "licenciaUrl": "https://creativecommons.org/licenses/by/2.0/",
-        "fuente": "https://www.flickr.com/photos/74105777@N00/44752147",
-        "recortada": false
-      }
-    },
-    {
-      "id": "u2",
-      "nombre": "Blanca, canto azul",
-      "foto": "/fotos/tablas/mid-7-2-2.jpg",
-      "fotoChica": "/fotos/tablas/mid-7-2-2-chica.jpg",
       "ancho": 1024,
       "alto": 768,
       "credito": {
@@ -97,6 +148,21 @@ export const UNIDADES: Record<string, Unidad[]> = {
         "licenciaUrl": "https://creativecommons.org/licenses/by/2.0/",
         "fuente": "https://www.flickr.com/photos/86485297@N00/5583352731",
         "recortada": false
+      }
+    },
+    {
+      "id": "u2",
+      "nombre": "Verde petróleo",
+      "foto": "/fotos/tablas/mid-7-2-2.jpg",
+      "fotoChica": "/fotos/tablas/mid-7-2-2-chica.jpg",
+      "ancho": 922,
+      "alto": 535,
+      "credito": {
+        "autor": "Macjordangh",
+        "licencia": "CC BY 2.0",
+        "licenciaUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "fuente": "https://www.flickr.com/photos/41525276@N03/6759307531",
+        "recortada": true
       }
     }
   ],
@@ -244,17 +310,17 @@ export const UNIDADES: Record<string, Unidad[]> = {
     },
     {
       "id": "u3",
-      "nombre": "Rosa y verde",
+      "nombre": "Amarilla gastada",
       "foto": "/fotos/tablas/shortboard-5-11-3.jpg",
       "fotoChica": "/fotos/tablas/shortboard-5-11-3-chica.jpg",
-      "ancho": 660,
-      "alto": 1024,
+      "ancho": 731,
+      "alto": 1023,
       "credito": {
-        "autor": "djrsterenborg",
+        "autor": "Ryan J. Quick",
         "licencia": "CC BY 2.0",
         "licenciaUrl": "https://creativecommons.org/licenses/by/2.0/",
-        "fuente": "https://www.flickr.com/photos/8695217@N07/3825919514",
-        "recortada": true
+        "fuente": "https://www.flickr.com/photos/79837063@N00/7736726512",
+        "recortada": false
       }
     }
   ],
@@ -333,21 +399,6 @@ export const UNIDADES: Record<string, Unidad[]> = {
         "licencia": "CC BY 2.0",
         "licenciaUrl": "https://creativecommons.org/licenses/by/2.0/",
         "fuente": "https://www.flickr.com/photos/86485297@N00/5587258091",
-        "recortada": false
-      }
-    },
-    {
-      "id": "u3",
-      "nombre": "Blanca, cantos amarillos",
-      "foto": "/fotos/tablas/longboard-9-0-3.jpg",
-      "fotoChica": "/fotos/tablas/longboard-9-0-3-chica.jpg",
-      "ancho": 900,
-      "alto": 1400,
-      "credito": {
-        "autor": "Isurfwater (Wikimedia Commons)",
-        "licencia": "Public domain",
-        "licenciaUrl": "",
-        "fuente": "https://commons.wikimedia.org/wiki/File:Elevenfooter.jpg",
         "recortada": false
       }
     }

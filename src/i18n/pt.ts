@@ -589,4 +589,12 @@ export const PT: Record<string, string> = {
   "Foto anterior": "Foto anterior",
   "Foto siguiente": "Próxima foto",
   "de": "de",
+  "Amarilla": "Amarela",
+  "Verde lima": "Verde-limão",
+  "Amarilla, logo rojo": "Amarela, logo vermelho",
+  "Blanca, franjas amarillas": "Branca, faixas amarelas",
+  "Azul y blanca": "Azul e branca",
+  "Azul celeste": "Azul-celeste",
+  "Verde petróleo": "Verde-petróleo",
+  "Amarilla gastada": "Amarela gasta",
 };

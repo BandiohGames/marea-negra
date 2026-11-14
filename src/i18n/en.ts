@@ -571,4 +571,12 @@ export const EN: Record<string, string> = {
   "Foto anterior": "Previous photo",
   "Foto siguiente": "Next photo",
   "de": "of",
+  "Amarilla": "Yellow",
+  "Verde lima": "Lime green",
+  "Amarilla, logo rojo": "Yellow, red logo",
+  "Blanca, franjas amarillas": "White, yellow stripes",
+  "Azul y blanca": "Blue and white",
+  "Azul celeste": "Light blue",
+  "Verde petróleo": "Teal",
+  "Amarilla gastada": "Worn yellow",
 };
