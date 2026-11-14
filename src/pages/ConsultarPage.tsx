@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { buscarReserva } from '../lib/reservas';
-import { AlertaError, btnPrimario, campo, Etiqueta, Migaja, Titulo } from '../components/ui';
+import { AlertaError, btnPrimario, campo, Migaja, Titulo } from '../components/ui';
 import { useIdioma } from '../i18n/idioma';
 
 export default function ConsultarPage() {
@@ -28,8 +28,7 @@ export default function ConsultarPage() {
     <div className="mx-auto max-w-xl px-4 py-16">
       <Migaja items={[{ to: '/', label: 'Inicio' }, { label: 'Consultar reserva' }]} />
       <div className="mt-8">
-        <Etiqueta>{t('Consultar reserva')}</Etiqueta>
-        <Titulo as="h1" className="mt-3">{t('¿Tienes tu código?')}</Titulo>
+        <Titulo as="h1" className="mt-6">{t('¿Tienes tu código?')}</Titulo>
         <p className="mt-3 text-roca">{t('Escríbelo tal como aparece en tu comprobante, por ejemplo QS-ARR-1234.')}</p>
       </div>
       <form onSubmit={buscar} noValidate className="mt-8 space-y-4">

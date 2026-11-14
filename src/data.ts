@@ -446,6 +446,8 @@ export const NEGOCIO = {
   direccion: 'Av. Ejemplo 123, playa de ejemplo (dirección de ejemplo)',
   telefono: '+00 00 0000 0000 (reemplazar)',
   email: 'hola@ejemplo.cl (reemplazar)',
+  // Número de WhatsApp en formato internacional, solo dígitos (reemplazar por el real).
+  whatsapp: '56900000000',
   precioTrajeDia: 7000,
   precioBotinesDia: 3000,
 };

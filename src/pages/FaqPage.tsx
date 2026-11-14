@@ -1,5 +1,5 @@
 import { FAQ } from '../data';
-import { Etiqueta, Migaja, Titulo } from '../components/ui';
+import { Migaja, Titulo } from '../components/ui';
 import { useIdioma } from '../i18n/idioma';
 
 export default function FaqPage() {
@@ -9,8 +9,7 @@ export default function FaqPage() {
   return (
     <div className="mx-auto max-w-4xl px-4 py-10 md:py-16">
       <Migaja items={[{ to: '/', label: 'Inicio' }, { label: 'Preguntas frecuentes' }]} />
-      <Etiqueta>{t('Preguntas frecuentes')}</Etiqueta>
-      <Titulo as="h1" className="mt-3">{t('Antes de venir, lo que suele preguntarse')}</Titulo>
+      <Titulo as="h1" className="mt-6">{t('Antes de venir, lo que suele preguntarse')}</Titulo>
 
       <div className="mt-12 space-y-12">
         {categorias.map((cat) => (

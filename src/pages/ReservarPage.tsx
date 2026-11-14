@@ -3,7 +3,9 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { HORARIOS, NEGOCIO, PROGRAMAS, TABLAS } from '../data';
 import { calcularArriendo } from '../lib/precios';
 import { cupoUsado, fechaFinDe, guardarReserva, hoyISO } from '../lib/reservas';
-import { AlertaError, btnPrimario, campo, Etiqueta, Migaja, Titulo } from '../components/ui';
+import { AlertaError, btnPrimario, btnTexto, campo, Contador, Migaja, panel, Segmentos, Titulo } from '../components/ui';
+import { MessageCircle } from 'lucide-react';
+import { enlaceWhatsApp } from '../lib/whatsapp';
 import { useIdioma } from '../i18n/idioma';
 
 type Tipo = 'arriendo' | 'clase';
@@ -56,6 +58,8 @@ export default function ReservarPage() {
 
   const tabla = tipo === 'arriendo' ? TABLAS.find((tb) => tb.slug === ref) : undefined;
   const programa = tipo === 'clase' ? PROGRAMAS.find((p) => p.slug === ref) : undefined;
+  const cupoLibre = programa ? Math.max(0, programa.maxAlumnos - cupoUsado(programa.slug, inicio, horario)) : 0;
+  if (programa && participantes > programa.maxAlumnos) setParticipantes(programa.maxAlumnos);
 
   // Vista previa del total: el servidor (aquí, la misma función) es quien lo confirma.
   let total = 0;
@@ -75,7 +79,7 @@ export default function ReservarPage() {
     if (!tabla && !programa) e.ref = tipo === 'arriendo' ? 'Elige una tabla.' : 'Elige un programa.';
     if (nombre.trim().length < 3) e.nombre = 'Escribe tu nombre completo.';
     if (!EMAIL.test(email.trim())) e.email = 'Revisa el correo: falta algo como nombre@dominio.cl';
-    const digitos = telefono.replace(/[\s+]/g, '');
+    const digitos = telefono.replace(/[\s+()-]/g, '');
     if (!/^\d{8,15}$/.test(digitos)) e.telefono = 'Ingresa un teléfono o WhatsApp válido (mínimo 8 dígitos).';
     if (!inicio || inicio < hoyISO()) e.inicio = 'La fecha debe ser hoy o más adelante.';
     if (tipo === 'arriendo' && modo === 'dias' && (dias < 1 || dias > 7)) e.dias = 'Elige entre 1 y 7 días.';
@@ -170,8 +174,7 @@ export default function ReservarPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 md:py-16">
       <Migaja items={[{ to: '/', label: 'Inicio' }, { label: 'Reservar' }]} />
-      <Etiqueta>{t('Reserva')}</Etiqueta>
-      <Titulo as="h1" className="mt-3">{t(titulo)}</Titulo>
+      <Titulo as="h1" className="mt-6">{t(titulo)}</Titulo>
       <p className="mt-3 max-w-2xl text-roca">
         {t('Esta solicitud bloquea tu cupo mientras la revisamos. El pago se hace en el local antes de retirar la tabla o entrar a clase.')}
       </p>
@@ -179,15 +182,13 @@ export default function ReservarPage() {
       <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_360px]">
         <form onSubmit={enviar} noValidate className="space-y-10">
           <fieldset>
-            <legend className="font-display text-[1.25rem] font-bold">1. {t('¿Qué quieres reservar?')}</legend>
-            <div className="mt-4 grid grid-cols-2 gap-2">
-              {([['arriendo', 'Arriendo de tabla'], ['clase', 'Clase de surf']] as const).map(([v, l]) => (
-                <label key={v} className={`flex min-h-12 cursor-pointer items-center justify-center border text-[0.9375rem] font-semibold ${tipo === v ? 'border-tinta bg-tinta text-arena' : 'border-linea hover:bg-arena-profunda'}`}>
-                  <input type="radio" name="tipo" value={v} checked={tipo === v} onChange={() => { setTipo(v); setRef(''); setErrores({}); }} className="sr-only" />
-                  {t(l)}
-                </label>
-              ))}
-            </div>
+            <legend className="font-display text-[1.25rem] font-extrabold">1. {t('¿Qué quieres reservar?')}</legend>
+            <Segmentos
+              nombre="tipo"
+              valor={tipo}
+              opciones={[['arriendo', 'Arriendo de tabla'], ['clase', 'Clase de surf']] as const}
+              onChange={(v) => { setTipo(v); setRef(''); setErrores({}); }}
+            />
             <div className="mt-5">
               <Campo id="ref" label={tipo === 'arriendo' ? t('Tabla') : t('Programa')} error={errores.ref ? t(errores.ref) : undefined}>
                 <select id="ref" className={campo} value={ref} onChange={(e) => setRef(e.target.value)} aria-invalid={!!errores.ref} aria-describedby={errores.ref ? 'ref-error' : undefined}>
@@ -201,24 +202,20 @@ export default function ReservarPage() {
           </fieldset>
 
           <fieldset className="space-y-5">
-            <legend className="font-display text-[1.25rem] font-bold">2. {t('Fecha y detalles')}</legend>
+            <legend className="font-display text-[1.25rem] font-extrabold">2. {t('Fecha y detalles')}</legend>
             {tipo === 'arriendo' ? (
               <>
-                <div className="grid gap-2 sm:grid-cols-2">
+                <div className="grid gap-4 sm:grid-cols-2">
                   <div>
                     <span className="text-[0.875rem] font-semibold text-roca">{t('Modalidad')}</span>
-                    <div className="mt-2 grid grid-cols-2 gap-2">
-                      {([['dias', 'Por días'], ['medio', 'Medio día']] as const).map(([v, l]) => (
-                        <label key={v} className={`flex min-h-12 cursor-pointer items-center justify-center border text-[0.9375rem] font-semibold ${modo === v ? 'border-tinta bg-tinta text-arena' : 'border-linea hover:bg-arena-profunda'}`}>
-                          <input type="radio" name="modo" value={v} checked={modo === v} onChange={() => setModo(v)} className="sr-only" />
-                          {t(l)}
-                        </label>
-                      ))}
-                    </div>
+                    <Segmentos nombre="modo" valor={modo} opciones={[['dias', 'Por días'], ['medio', 'Medio día']] as const} onChange={setModo} />
                   </div>
-                  <Campo id="dias" label={t('Días')} error={errores.dias ? t(errores.dias) : undefined}>
-                    <input id="dias" type="number" min={1} max={7} disabled={modo === 'medio'} value={modo === 'medio' ? 1 : dias} onChange={(e) => setDias(Math.min(7, Math.max(1, Number(e.target.value) || 1)))} className={campo} aria-invalid={!!errores.dias} />
-                  </Campo>
+                  {modo === 'dias' && (
+                    <div>
+                      <span className="text-[0.875rem] font-semibold text-roca">{t('Días')}</span>
+                      <Contador id="dias" valor={dias} min={1} max={7} onChange={setDias} />
+                    </div>
+                  )}
                 </div>
                 <Campo id="inicio" label={t('Fecha de inicio')} error={errores.inicio ? t(errores.inicio) : undefined}>
                   <input id="inicio" type="date" min={hoyISO()} value={inicio} onChange={(e) => setInicio(e.target.value)} className={campo} aria-invalid={!!errores.inicio} />
@@ -253,10 +250,21 @@ export default function ReservarPage() {
                       {HORARIOS.map((h) => <option key={h}>{h}</option>)}
                     </select>
                   </Campo>
-                  <Campo id="participantes" label={t('Personas')} error={errores.participantes ? t(errores.participantes) : undefined}>
-                    <input id="participantes" type="number" min={1} max={programa?.maxAlumnos ?? 4} value={participantes} onChange={(e) => setParticipantes(Number(e.target.value))} className={campo} />
-                  </Campo>
+                  <div>
+                    <span className="text-[0.875rem] font-semibold text-roca">{t('Personas')}</span>
+                    <Contador id="participantes" valor={participantes} min={1} max={programa?.maxAlumnos ?? 4} onChange={setParticipantes} />
+                    {errores.participantes && <p className="mt-1 text-[0.875rem] text-peligro">{t(errores.participantes)}</p>}
+                  </div>
                 </div>
+                {programa && (
+                  <p className={`text-[0.9375rem] font-semibold ${cupoLibre >= participantes ? 'text-ok' : 'text-peligro'}`} aria-live="polite">
+                    {cupoLibre >= participantes
+                      ? t('Quedan {n} cupos en ese bloque.').replace('{n}', String(cupoLibre))
+                      : cupoLibre > 0
+                        ? t('Solo quedan {n} cupos en ese bloque.').replace('{n}', String(cupoLibre))
+                        : t('Ese bloque está lleno. Elige otro horario o fecha.')}
+                  </p>
+                )}
                 <Campo id="nivel" label={t('Tu nivel de experiencia')}>
                   <select id="nivel" className={campo} value={nivel} onChange={(e) => setNivel(e.target.value)}>
                     {NIVELES_CLASE.map((n) => <option key={n} value={n}>{t(n)}</option>)}
@@ -281,7 +289,7 @@ export default function ReservarPage() {
           </fieldset>
 
           <fieldset className="space-y-5">
-            <legend className="font-display text-[1.25rem] font-bold">3. {t('Tus datos')}</legend>
+            <legend className="font-display text-[1.25rem] font-extrabold">3. {t('Tus datos')}</legend>
             <Campo id="nombre" label={t('Nombre completo')} error={errores.nombre ? t(errores.nombre) : undefined}>
               <input id="nombre" autoComplete="name" className={campo} value={nombre} onChange={(e) => setNombre(e.target.value)} aria-invalid={!!errores.nombre} aria-describedby={errores.nombre ? 'nombre-error' : undefined} />
             </Campo>
@@ -307,15 +315,15 @@ export default function ReservarPage() {
           </button>
         </form>
 
-        <aside className="h-fit border border-tinta bg-espuma p-6 lg:sticky lg:top-24" aria-label={t('Resumen de la reserva')}>
-          <h2 className="font-display text-[1.125rem] font-bold">{t('Resumen')}</h2>
+        <aside className={`h-fit p-6 lg:sticky lg:top-28 ${panel} border-tinta`} aria-label={t('Resumen de la reserva')}>
+          <h2 className="font-display text-[1.125rem] font-extrabold">{t('Resumen')}</h2>
           {tabla || programa ? (
             <>
               <p className="mt-4 text-[1.0625rem] font-semibold">{tabla?.nombre ?? programa?.nombre}</p>
               <p className="mt-1 text-[0.875rem] text-roca">{resumenFechas}</p>
-              <p className="mt-6 flex justify-between border-t border-linea pt-4 text-[1.125rem] font-semibold">
-                <span>{t('Total')}</span>
-                <span>{precio(total)}</span>
+              <p className="mt-6 flex items-baseline justify-between border-t border-linea pt-4">
+                <span className="font-bold">{t('Total')}</span>
+                <span className="text-[1.375rem] font-black tabular-nums">{precio(total)}</span>
               </p>
               <p className="mt-2 text-[0.75rem] text-roca">{t('Ilustrativo. Se paga en el local.')}</p>
             </>
@@ -326,6 +334,14 @@ export default function ReservarPage() {
             {t('Cancelaciones con más de 48 horas tienen devolución completa. Revisa las condiciones en')}{' '}
             <Link to="/terminos" className="underline underline-offset-4">{t('términos y condiciones')}</Link>.
           </p>
+          <a
+            href={enlaceWhatsApp(t('Hola, quiero reservar {que}.').replace('{que}', tabla?.nombre ?? (programa ? t(programa.nombre) : t('una tabla o una clase'))))}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`${btnTexto} mt-4 text-whatsapp`}
+          >
+            <MessageCircle size={18} aria-hidden="true" /> {t('¿Dudas? Escríbenos por WhatsApp')}
+          </a>
         </aside>
       </div>
     </div>

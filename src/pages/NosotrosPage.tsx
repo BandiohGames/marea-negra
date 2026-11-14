@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Migaja, Etiqueta, Titulo } from '../components/ui';
+import { Migaja, Titulo } from '../components/ui';
 import { useIdioma } from '../i18n/idioma';
 
 const VALORES = [
@@ -16,8 +16,7 @@ export default function NosotrosPage() {
 
       <div className="mt-8 grid gap-10 lg:grid-cols-[1fr_0.9fr]">
         <div>
-          <Etiqueta>{t('El club')}</Etiqueta>
-          <Titulo as="h1" className="mt-3">{t('Agua fría, tablas cuidadas y ganas de aprender')}</Titulo>
+          <Titulo as="h1" className="mt-6">{t('Agua fría, tablas cuidadas y ganas de aprender')}</Titulo>
           <div className="mt-6 space-y-4 text-[1.0625rem] text-roca">
             <p>
               {t('Quila Surf Club nace frente a la playa de ejemplo, en la costa de ejemplo, donde el surf es otro: agua de 12 a 15 °C, costa de roca volcánica y viento sur que cambia la ola cada día.')}
@@ -39,14 +38,14 @@ export default function NosotrosPage() {
       <section className="mt-20 grid gap-8 border-t border-linea pt-16 md:grid-cols-3">
         {VALORES.map((v) => (
           <article key={v.t} className="border-t border-tinta pt-5">
-            <h2 className="font-display text-[1.25rem] font-bold">{t(v.t)}</h2>
+            <h2 className="font-display text-[1.25rem] font-extrabold">{t(v.t)}</h2>
             <p className="mt-3 text-roca">{t(v.d)}</p>
           </article>
         ))}
       </section>
 
       <div className="mt-20 flex flex-col items-start gap-4 bg-cochayuyo p-8 text-arena md:flex-row md:items-center md:justify-between">
-        <p className="font-display text-[1.25rem] font-bold">{t('¿Quieres conocer el local?')}</p>
+        <p className="font-display text-[1.25rem] font-extrabold">{t('¿Quieres conocer el local?')}</p>
         <Link to="/contacto" className="inline-flex min-h-12 items-center border border-arena px-6 font-semibold hover:bg-arena hover:text-cochayuyo">
           {t('Escríbenos')}
         </Link>

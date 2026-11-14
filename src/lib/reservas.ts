@@ -124,13 +124,19 @@ export function guardarReserva(
 ): ResultadoGuardado {
   const lista = leer();
 
-  // Evita dobles envíos: mismo correo y misma referencia en los últimos 2 minutos.
+  // Evita dobles envíos (doble clic, recarga): misma solicitud exacta en los últimos 2 minutos.
+  // Compara también fechas y horario, para que dos tablas iguales en fechas distintas no se confundan.
   const reciente = Date.now() - 2 * 60 * 1000;
   const duplicada = lista.find(
     (r) =>
       r.email === datos.email &&
       r.referencia === datos.referencia &&
       r.tipo === datos.tipo &&
+      r.fechaInicio === datos.fechaInicio &&
+      r.fechaFin === datos.fechaFin &&
+      r.horario === datos.horario &&
+      r.modo === datos.modo &&
+      r.estado !== 'CANCELADA' &&
       new Date(r.creadaEn).getTime() > reciente,
   );
   if (duplicada) return { ok: true, reserva: duplicada, duplicada: true };

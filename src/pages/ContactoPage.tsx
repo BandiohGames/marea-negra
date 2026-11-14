@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { NEGOCIO } from '../data';
-import { btnPrimario, campo, Etiqueta, Migaja, Titulo } from '../components/ui';
+import { btnPrimario, campo, Migaja, Titulo } from '../components/ui';
 import { useIdioma } from '../i18n/idioma';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -29,22 +29,21 @@ export default function ContactoPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 md:py-16">
       <Migaja items={[{ to: '/', label: 'Inicio' }, { label: 'Contacto' }]} />
-      <Etiqueta>{t('Contacto')}</Etiqueta>
-      <Titulo as="h1" className="mt-3">{t('Escríbenos o pasa por el local')}</Titulo>
+      <Titulo as="h1" className="mt-6">{t('Escríbenos o pasa por el local')}</Titulo>
 
       <div className="mt-12 grid gap-12 lg:grid-cols-[0.8fr_1.2fr]">
         <div className="space-y-8">
           <div>
-            <h2 className="font-display text-[1.125rem] font-bold">{t('Dónde estamos')}</h2>
+            <h2 className="font-display text-[1.125rem] font-extrabold">{t('Dónde estamos')}</h2>
             <p className="mt-2 text-roca">{t(NEGOCIO.direccion)}</p>
             <p className="mt-1 text-[0.8125rem] text-roca">{t('Mapa de ejemplo: se integra con Google Maps al publicar.')}</p>
           </div>
           <div>
-            <h2 className="font-display text-[1.125rem] font-bold">{t('Horario')}</h2>
+            <h2 className="font-display text-[1.125rem] font-extrabold">{t('Horario')}</h2>
             <p className="mt-2 text-[0.9375rem]">{t('Lunes a domingo')} · 08:30 – 19:30</p>
           </div>
           <div>
-            <h2 className="font-display text-[1.125rem] font-bold">{t('Teléfono y correo')}</h2>
+            <h2 className="font-display text-[1.125rem] font-extrabold">{t('Teléfono y correo')}</h2>
             <p className="mt-2 text-roca">{t(NEGOCIO.telefono)}</p>
             <p className="mt-1 text-roca">{t(NEGOCIO.email)}</p>
           </div>
@@ -52,8 +51,8 @@ export default function ContactoPage() {
 
         <div>
           {enviado ? (
-            <div role="status" className="border-l-4 border-ok bg-espuma p-6">
-              <p className="font-display text-[1.25rem] font-bold">{t('Mensaje recibido')}</p>
+            <div role="status" className="rounded-2xl border-l-8 border-ok bg-espuma p-6">
+              <p className="font-display text-[1.25rem] font-extrabold">{t('Mensaje recibido')}</p>
               <p className="mt-2 text-roca">
                 {t('Te responderemos a')} {email} {t('lo antes posible. En esta demostración el mensaje no se envía a ninguna parte.')}
               </p>

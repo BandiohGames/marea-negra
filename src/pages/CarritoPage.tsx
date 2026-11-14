@@ -1,51 +1,164 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { NEGOCIO, TABLAS } from '../data';
-import { calcularArriendo } from '../lib/precios';
-import { actualizarItem, quitarDelCarrito, quitarVarios, useCarrito, type ItemCarrito } from '../lib/carrito';
-import { buscarReserva, fechaFinDe, guardarReserva, hoyISO } from '../lib/reservas';
-import { AlertaError, btnPrimario, btnSecundario, campo, Migaja, Titulo } from '../components/ui';
+import { MessageCircle, Trash2 } from 'lucide-react';
+import { NEGOCIO } from '../data';
+import {
+  actualizarItem,
+  fechaFinItem,
+  problemasDelCarrito,
+  quitarDelCarrito,
+  quitarVarios,
+  resumenItem,
+  useCarrito,
+  type ItemCarrito,
+  type ProblemaItem,
+} from '../lib/carrito';
+import { buscarReserva, guardarReserva, hoyISO } from '../lib/reservas';
+import { enlaceWhatsApp } from '../lib/whatsapp';
+import { AlertaError, btnPrimario, btnSecundario, campo, Contador, etiquetaCampo, Migaja, panel, Segmentos, Titulo } from '../components/ui';
+import { SiluetaHorizontal } from '../components/Silueta';
 import { useIdioma } from '../i18n/idioma';
 
 const TALLAS = ['XS', 'S', 'M', 'L', 'XL'];
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-function resumenItem(it: ItemCarrito) {
-  const tabla = TABLAS.find((t) => t.slug === it.slug);
-  const d = tabla ? calcularArriendo(tabla, { modo: it.modo, dias: it.dias, traje: it.traje, botines: it.botines }) : null;
-  return { tabla, total: d?.total ?? 0, dias: d?.dias ?? 1 };
+const TEXTO_PROBLEMA: Record<Exclude<ProblemaItem, null>, string> = {
+  'fecha-pasada': 'Esta fecha ya pasó. Elige hoy o una fecha más adelante.',
+  'sin-stock': 'No quedan unidades de esta tabla para esas fechas. Cambia la fecha o los días.',
+  'choca-en-carrito': 'Ya tienes esta tabla en el carrito para esos días y no quedan más unidades. Cambia la fecha de una de las dos.',
+};
+
+function useFechaCorta() {
+  const { locale } = useIdioma();
+  return (iso: string) => {
+    const [y, m, d] = iso.split('-').map(Number);
+    return new Date(y, m - 1, d).toLocaleDateString(locale, { weekday: 'short', day: 'numeric', month: 'short' });
+  };
 }
 
 function Confirmados({ codigos }: { codigos: string[] }) {
   const { t, precio } = useIdioma();
+  const fecha = useFechaCorta();
   const reservas = codigos.map((c) => buscarReserva(c)).filter((r): r is NonNullable<typeof r> => !!r);
+  const mensaje = [
+    t('Hola, acabo de enviar estas solicitudes de arriendo:'),
+    ...reservas.map((r) => `${r.codigo}: ${r.referenciaNombre}, ${fecha(r.fechaInicio)}`),
+  ].join('\n');
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 md:py-16">
       <Migaja items={[{ to: '/', label: 'Inicio' }, { label: 'Carrito' }]} />
-      <div className="mt-8 border-l-4 border-ok bg-espuma p-6">
-        <p role="status" className="text-[0.875rem] font-semibold text-ok">{t('Solicitud enviada')}</p>
-        <Titulo as="h1" className="mt-2">{t('Recibimos tus solicitudes')}</Titulo>
-        <p className="mt-3 text-roca">{t('Cada tabla tiene su propio código. Guárdalos: sirven para consultar cada reserva.')}</p>
+      <div className="mt-8 rounded-2xl bg-cochayuyo p-6 text-arena md:p-8">
+        <p role="status" className="ancho-condensado text-[0.9375rem] font-bold text-sol">{t('Solicitud enviada')}</p>
+        <h1 className="mt-2 font-display text-[1.875rem] font-extrabold leading-[1.1] md:text-[2.25rem]">{t('Recibimos tus solicitudes')}</h1>
+        <p className="mt-3 text-arena/90">{t('Cada tabla tiene su propio código. Guárdalos: sirven para consultar cada reserva.')}</p>
       </div>
-      <ul className="mt-8 divide-y divide-linea border-y border-linea">
+      <ul className={`mt-8 divide-y divide-linea ${panel}`}>
         {reservas.map((r) => (
-          <li key={r.codigo} className="flex flex-wrap items-center justify-between gap-3 py-4">
-            <div>
-              <p className="font-semibold">{r.referenciaNombre}</p>
-              <p className="text-[0.875rem] text-roca">{r.fechaInicio} · {r.dias ?? 1} {t('día(s)')}</p>
-            </div>
-            <div className="text-right">
-              <p className="font-semibold tracking-[0.04em]">{r.codigo}</p>
-              <p className="text-[0.875rem] text-roca">{precio(r.total)}</p>
-            </div>
+          <li key={r.codigo}>
+            <Link to={`/reserva-confirmada/${r.codigo}`} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 hover:bg-arena">
+              <div>
+                <p className="font-bold">{r.referenciaNombre}</p>
+                <p className="text-[0.875rem] text-roca">
+                  {fecha(r.fechaInicio)}, {r.modo === 'medio' ? t('medio día') : `${r.dias ?? 1} ${t('día(s)')}`}
+                </p>
+              </div>
+              <div className="text-right">
+                <p className="font-bold tracking-[0.04em] underline decoration-2 underline-offset-4">{r.codigo}</p>
+                <p className="text-[0.875rem] text-roca">{precio(r.total)}</p>
+              </div>
+            </Link>
           </li>
         ))}
       </ul>
       <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-        {reservas[0] && <Link to={`/reserva-confirmada/${reservas[0].codigo}`} className={btnSecundario}>{t('Ver primera reserva')}</Link>}
+        <a href={enlaceWhatsApp(mensaje)} target="_blank" rel="noopener noreferrer" className={btnSecundario}>
+          <MessageCircle size={18} aria-hidden="true" /> {t('Avisar por WhatsApp')}
+        </a>
         <Link to="/" className={btnPrimario}>{t('Volver al inicio')}</Link>
       </div>
     </div>
+  );
+}
+
+function ArticuloCarrito({ it, problema }: { it: ItemCarrito; problema: ProblemaItem }) {
+  const { t, precio } = useIdioma();
+  const fecha = useFechaCorta();
+  const { tabla, total, dias } = resumenItem(it);
+  if (!tabla) return null;
+  const p = `item-${it.id}`;
+  return (
+    <li className={`p-5 ${panel} ${problema ? 'border-peligro' : ''}`}>
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <Link to={`/tablas/${tabla.slug}`} className="font-display text-[1.125rem] font-extrabold hover:underline">{tabla.nombre}</Link>
+          <p className="text-[0.875rem] text-roca">{tabla.largoCm} cm, {tabla.litros} L</p>
+        </div>
+        <p className="text-right text-[1.125rem] font-bold tabular-nums">{precio(total)}</p>
+      </div>
+      <div className="mt-3 max-w-[16rem]">
+        <SiluetaHorizontal tabla={tabla} />
+      </div>
+
+      <div className="mt-4 grid gap-4 sm:grid-cols-2">
+        <div>
+          <span className={etiquetaCampo}>{t('Modalidad')}</span>
+          <Segmentos
+            nombre={`${p}-modo`}
+            valor={it.modo}
+            opciones={[['dias', 'Por días'], ['medio', 'Medio día']] as const}
+            onChange={(v) => actualizarItem(it.id, { modo: v })}
+          />
+        </div>
+        <div>
+          <label htmlFor={`${p}-inicio`} className={etiquetaCampo}>{t('Fecha de inicio')}</label>
+          <input
+            id={`${p}-inicio`}
+            type="date"
+            min={hoyISO()}
+            value={it.inicio}
+            onChange={(e) => e.target.value && actualizarItem(it.id, { inicio: e.target.value })}
+            className={campo}
+          />
+        </div>
+        {it.modo === 'dias' && (
+          <div>
+            <span className={etiquetaCampo}>{t('Días')}</span>
+            <Contador id={`${p}-dias`} valor={dias} min={1} max={7} onChange={(v) => actualizarItem(it.id, { dias: v })} />
+            <p className="mt-1 text-[0.8125rem] text-roca">{t('Devuelves el')} {fecha(fechaFinItem({ ...it, dias }))}</p>
+          </div>
+        )}
+        <div className="space-y-1">
+          <span className={etiquetaCampo}>{t('Equipamiento')}</span>
+          <label className="flex min-h-11 cursor-pointer items-center gap-3 text-[0.9375rem]">
+            <input type="checkbox" className="h-5 w-5 accent-tinta" checked={it.traje} onChange={(e) => actualizarItem(it.id, { traje: e.target.checked })} />
+            {t('Traje 4/3 mm')}
+          </label>
+          {it.traje && (
+            <div className="pb-2">
+              <label htmlFor={`${p}-talla`} className="sr-only">{t('Talla del traje')}</label>
+              <select id={`${p}-talla`} className={`${campo} mt-0 ${!it.talla ? 'border-aviso' : ''}`} value={it.talla} onChange={(e) => actualizarItem(it.id, { talla: e.target.value })}>
+                <option value="">{t('Talla del traje')}…</option>
+                {TALLAS.map((tl) => <option key={tl}>{tl}</option>)}
+              </select>
+            </div>
+          )}
+          <label className="flex min-h-11 cursor-pointer items-center gap-3 text-[0.9375rem]">
+            <input type="checkbox" className="h-5 w-5 accent-tinta" checked={it.botines} onChange={(e) => actualizarItem(it.id, { botines: e.target.checked })} />
+            {t('Botines de agua fría')}
+          </label>
+        </div>
+      </div>
+
+      {problema && <p role="alert" className="mt-4 rounded-lg bg-peligro/10 p-3 text-[0.9375rem] font-semibold text-peligro">{t(TEXTO_PROBLEMA[problema])}</p>}
+
+      <button
+        type="button"
+        onClick={() => quitarDelCarrito(it.id)}
+        className="mt-4 inline-flex min-h-11 items-center gap-2 text-[0.875rem] font-bold text-roca hover:text-peligro"
+      >
+        <Trash2 size={16} aria-hidden="true" /> {t('Quitar')} <span className="sr-only">{tabla.nombre}</span>
+      </button>
+    </li>
   );
 }
 
@@ -54,39 +167,49 @@ export default function CarritoPage() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const items = useCarrito();
+  const fecha = useFechaCorta();
 
   const [nombre, setNombre] = useState('');
   const [email, setEmail] = useState('');
   const [telefono, setTelefono] = useState('');
   const [error, setError] = useState('');
-  const [fallidos, setFallidos] = useState<string[]>([]);
   const [enviando, setEnviando] = useState(false);
 
   const codigosParam = params.get('codigos');
   if (codigosParam) return <Confirmados codigos={codigosParam.split(',').filter(Boolean)} />;
 
+  const problemas = problemasDelCarrito(items);
+  const conProblema = items.filter((it) => problemas[it.id]).length;
   const totalGeneral = items.reduce((suma, it) => suma + resumenItem(it).total, 0);
+
+  const mensajeWhatsApp = [
+    t('Hola, quiero arrendar:'),
+    ...items.map((it) => {
+      const { tabla, dias } = resumenItem(it);
+      const cuando = it.modo === 'medio' ? `${fecha(it.inicio)}, ${t('medio día')}` : `${fecha(it.inicio)}, ${dias} ${t('día(s)')}`;
+      const extras = [it.traje ? `${t('traje')} ${it.talla}`.trim() : '', it.botines ? t('botines') : ''].filter(Boolean).join(', ');
+      return `- ${tabla?.nombre}: ${cuando}${extras ? ` (${extras})` : ''}`;
+    }),
+    `${t('Total')}: ${precio(totalGeneral)}`,
+    nombre.trim() ? `${t('Nombre')}: ${nombre.trim()}` : '',
+  ].filter(Boolean).join('\n');
 
   function enviar(e: FormEvent) {
     e.preventDefault();
     if (enviando || items.length === 0) return;
     setError('');
-    setFallidos([]);
+    if (conProblema > 0) return setError('Hay tablas con problemas en el carrito. Corrígelas antes de reservar.');
+    if (items.some((it) => it.traje && !it.talla)) return setError('Elige la talla del traje en cada tabla que lo necesite.');
     if (nombre.trim().length < 3) return setError('Escribe tu nombre completo.');
     if (!EMAIL.test(email.trim())) return setError('Revisa el correo: falta algo como nombre@dominio.cl');
-    if (!/^\d{8,15}$/.test(telefono.replace(/[\s+]/g, ''))) return setError('Ingresa un teléfono o WhatsApp válido (mínimo 8 dígitos).');
-    const sinTalla = items.find((it) => it.traje && !it.talla);
-    if (sinTalla) return setError('Elige la talla del traje en cada tabla que lo necesite.');
-    if (items.some((it) => it.inicio < hoyISO())) return setError('La fecha debe ser hoy o más adelante.');
+    if (!/^\d{8,15}$/.test(telefono.replace(/[\s+()-]/g, ''))) return setError('Ingresa un teléfono o WhatsApp válido (mínimo 8 dígitos).');
 
     setEnviando(true);
     const creados: string[] = [];
     const ids: string[] = [];
-    const noReservados: string[] = [];
     for (const it of items) {
       const { tabla, total, dias } = resumenItem(it);
-      if (!tabla) { noReservados.push(it.id); continue; }
-      const fin = it.modo === 'medio' ? it.inicio : fechaFinDe(it.inicio, dias);
+      if (!tabla) continue;
       const res = guardarReserva(
         {
           tipo: 'arriendo',
@@ -97,7 +220,7 @@ export default function CarritoPage() {
           telefono: telefono.trim(),
           notas: '',
           fechaInicio: it.inicio,
-          fechaFin: fin,
+          fechaFin: fechaFinItem({ ...it, dias }),
           modo: it.modo,
           dias,
           traje: it.traje,
@@ -110,17 +233,22 @@ export default function CarritoPage() {
       if (res.ok) {
         creados.push(res.reserva.codigo);
         ids.push(it.id);
-      } else {
-        noReservados.push(it.id);
       }
     }
     quitarVarios(ids);
     setEnviando(false);
-    if (noReservados.length > 0) {
-      setFallidos(noReservados.map((id) => items.find((it) => it.id === id)?.slug ?? ''));
-      setError('Algunas tablas no tienen unidades para esas fechas. Quedaron en el carrito para que cambies las fechas.');
+    if (creados.length === items.length) {
+      navigate(`/carrito?codigos=${creados.join(',')}`);
+    } else {
+      // Caso raro: otra reserva tomó la última unidad justo antes. Lo reservado se informa y lo demás queda aquí.
+      setError(
+        creados.length > 0
+          ? t('Reservamos {n} tabla(s) con los códigos {codigos}. Las que siguen abajo se quedaron sin unidades: cambia sus fechas.')
+              .replace('{n}', String(creados.length))
+              .replace('{codigos}', creados.join(', '))
+          : 'Algunas tablas no tienen unidades para esas fechas. Quedaron en el carrito para que cambies las fechas.',
+      );
     }
-    if (creados.length > 0) navigate(`/carrito?codigos=${creados.join(',')}`);
   }
 
   if (items.length === 0) {
@@ -137,69 +265,48 @@ export default function CarritoPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 md:py-16">
       <Migaja items={[{ to: '/', label: 'Inicio' }, { label: 'Carrito' }]} />
-      <Titulo as="h1" className="mt-8">{t('Tu carrito')}</Titulo>
+      <div className="mt-8 flex flex-wrap items-baseline justify-between gap-3">
+        <Titulo as="h1">{t('Tu carrito')}</Titulo>
+        <Link to="/tablas" className="text-[0.9375rem] font-bold underline decoration-2 underline-offset-4">{t('Agregar otra tabla')}</Link>
+      </div>
 
-      <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_340px]">
+      <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_360px]">
         <div>
-          <ul className="divide-y divide-linea border-y border-linea">
-            {items.map((it) => {
-              const { tabla, total, dias } = resumenItem(it);
-              const fechas = it.modo === 'medio' ? `${it.inicio} · ${t('Medio día')}` : `${it.inicio} · ${dias} ${t('día(s)')}`;
-              return (
-                <li key={it.id} className="grid gap-4 py-6 sm:grid-cols-[1fr_auto]">
-                  <div>
-                    <p className="font-display text-[1.125rem] font-bold">{tabla?.nombre}</p>
-                    <p className="mt-1 text-[0.875rem] text-roca">{fechas}</p>
-                    <p className="text-[0.875rem] text-roca">
-                      {it.traje ? `${t('Neoprene')} ${it.talla ? it.talla : ''}` : ''}
-                      {it.traje && it.botines ? ' · ' : ''}
-                      {it.botines ? t('Botinhas para agua fría') : ''}
-                    </p>
-                    {it.traje && (
-                      <div className="mt-3 max-w-xs">
-                        <label htmlFor={`talla-${it.id}`} className="text-[0.875rem] font-semibold text-roca">{t('Talla del traje')}</label>
-                        <select id={`talla-${it.id}`} className={campo} value={it.talla} onChange={(e) => actualizarItem(it.id, { talla: e.target.value })}>
-                          <option value="">{t('Selecciona…')}</option>
-                          {TALLAS.map((tl) => <option key={tl}>{tl}</option>)}
-                        </select>
-                      </div>
-                    )}
-                    <button type="button" onClick={() => quitarDelCarrito(it.id)} className="mt-3 text-[0.875rem] font-semibold text-tinta underline underline-offset-4 hover:text-copihue">
-                      {t('Quitar')}
-                    </button>
-                  </div>
-                  <p className="text-right text-[1.0625rem] font-semibold">{precio(total)}</p>
-                </li>
-              );
-            })}
+          <ul className="space-y-4">
+            {items.map((it) => <ArticuloCarrito key={it.id} it={it} problema={problemas[it.id] ?? null} />)}
           </ul>
-          <p className="mt-4 flex justify-between text-[1.125rem] font-semibold">
-            <span>{t('Total')}</span>
-            <span>{precio(totalGeneral)}</span>
-          </p>
-          <p className="mt-2 text-[0.8125rem] text-roca">{t('Se paga en el local. Las equivalencias en otras monedas son ilustrativas.')}</p>
         </div>
 
-        <form onSubmit={enviar} noValidate className="h-fit space-y-5 border border-tinta bg-espuma p-6 lg:sticky lg:top-24">
-          <h2 className="font-display text-[1.25rem] font-bold">{t('Tus datos')}</h2>
+        <form onSubmit={enviar} noValidate className={`h-fit space-y-5 p-6 lg:sticky lg:top-24 ${panel} border-tinta`} aria-label={t('Tus datos')}>
+          <div className="flex items-baseline justify-between border-b border-linea pb-4">
+            <span className="font-display text-[1.125rem] font-extrabold">
+              {t('Total')} <span className="text-[0.875rem] font-normal text-roca">({items.length} {items.length === 1 ? t('tabla') : t('tablas')})</span>
+            </span>
+            <span className="text-[1.375rem] font-black tabular-nums">{precio(totalGeneral)}</span>
+          </div>
+          <p className="-mt-2 text-[0.8125rem] text-roca">{t('Se paga en el local. Las equivalencias en otras monedas son ilustrativas.')}</p>
+
+          <h2 className="font-display text-[1.125rem] font-extrabold">{t('Tus datos')}</h2>
           <div>
-            <label htmlFor="c-nombre-carrito" className="text-[0.875rem] font-semibold text-roca">{t('Nombre completo')}</label>
+            <label htmlFor="c-nombre-carrito" className={etiquetaCampo}>{t('Nombre completo')}</label>
             <input id="c-nombre-carrito" autoComplete="name" className={campo} value={nombre} onChange={(e) => setNombre(e.target.value)} />
           </div>
           <div>
-            <label htmlFor="c-email-carrito" className="text-[0.875rem] font-semibold text-roca">{t('Correo')}</label>
-            <input id="c-email-carrito" type="email" autoComplete="email" className={campo} value={email} onChange={(e) => setEmail(e.target.value)} />
+            <label htmlFor="c-email-carrito" className={etiquetaCampo}>{t('Correo')}</label>
+            <input id="c-email-carrito" type="email" inputMode="email" autoComplete="email" className={campo} value={email} onChange={(e) => setEmail(e.target.value)} />
           </div>
           <div>
-            <label htmlFor="c-tel-carrito" className="text-[0.875rem] font-semibold text-roca">{t('Teléfono / WhatsApp')}</label>
-            <input id="c-tel-carrito" type="tel" autoComplete="tel" className={campo} value={telefono} onChange={(e) => setTelefono(e.target.value)} placeholder="+00 9 0000 0000" />
+            <label htmlFor="c-tel-carrito" className={etiquetaCampo}>{t('Teléfono / WhatsApp')}</label>
+            <input id="c-tel-carrito" type="tel" inputMode="tel" autoComplete="tel" className={campo} value={telefono} onChange={(e) => setTelefono(e.target.value)} placeholder="+56 9 1234 5678" />
           </div>
           {error && <AlertaError>{t(error)}</AlertaError>}
-          {fallidos.length > 0 && <p className="sr-only">{fallidos.join(', ')}</p>}
           <button type="submit" className={`${btnPrimario} w-full`} disabled={enviando}>
-            {enviando ? t('Enviando solicitud…') : t('Reservar todo')}
+            {enviando ? t('Enviando solicitud…') : items.length === 1 ? t('Reservar esta tabla') : t('Reservar las {n} tablas').replace('{n}', String(items.length))}
           </button>
-          <p className="text-[0.8125rem] text-roca">{t('Contacto')}: {NEGOCIO.email}</p>
+          <a href={enlaceWhatsApp(mensajeWhatsApp)} target="_blank" rel="noopener noreferrer" className={`${btnSecundario} w-full`}>
+            <MessageCircle size={18} aria-hidden="true" /> {t('Prefiero pedirlo por WhatsApp')}
+          </a>
+          <p className="text-[0.8125rem] text-roca">{t('Contacto')}: {t(NEGOCIO.email)}</p>
         </form>
       </div>
     </div>

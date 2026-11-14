@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { Menu, ShoppingBag, X } from 'lucide-react';
+import { MessageCircle, Menu, ShoppingBag, X } from 'lucide-react';
+import { enlaceWhatsApp } from '../lib/whatsapp';
 import { Logo } from './Logo';
 import { CONDICIONES, NEGOCIO } from '../data';
 import { useIdioma, type Idioma, type Moneda } from '../i18n/idioma';
@@ -23,7 +24,7 @@ function ScrollAlCambiarRuta() {
 }
 
 // Selectores de idioma y moneda: van en la barra superior, fuera del camino principal.
-function SelectoresUtiles() {
+function SelectoresUtiles({ claro = false }: { claro?: boolean }) {
   const { idioma, cambiar, moneda, cambiarMoneda, t } = useIdioma();
   const idiomas: { valor: Idioma; etiqueta: string; nombre: string }[] = [
     { valor: 'es', etiqueta: 'ES', nombre: 'Español' },
@@ -42,7 +43,7 @@ function SelectoresUtiles() {
             aria-pressed={idioma === o.valor}
             aria-label={o.nombre}
             onClick={() => cambiar(o.valor)}
-            className={`min-h-9 min-w-9 px-2 text-[0.8125rem] font-bold ${idioma === o.valor ? 'text-sol' : 'text-arena/70 hover:text-arena'}`}
+            className={`min-h-11 min-w-11 rounded-full px-2 text-[0.8125rem] font-bold ${claro ? (idioma === o.valor ? 'bg-tinta text-arena' : 'text-tinta hover:bg-arena-profunda') : idioma === o.valor ? 'text-sol' : 'text-arena/75 hover:text-arena'}`}
           >
             {o.etiqueta}
           </button>
@@ -53,7 +54,7 @@ function SelectoresUtiles() {
         <select
           value={moneda}
           onChange={(e) => cambiarMoneda(e.target.value as Moneda)}
-          className="min-h-9 bg-transparent px-1 text-[0.8125rem] font-bold text-arena"
+          className={`min-h-11 rounded-full bg-transparent bg-none px-3 text-[0.8125rem] font-bold ${claro ? 'border border-tinta text-tinta' : 'text-arena'}`}
           aria-label={t('Moneda')}
         >
           {monedas.map((m) => <option key={m} value={m} className="text-tinta">{m}</option>)}
@@ -66,13 +67,13 @@ function SelectoresUtiles() {
 function BarraCondiciones() {
   const { t } = useIdioma();
   return (
-    <div className="bg-tinta text-arena">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-1 px-4 py-2 text-[0.8125rem] font-semibold">
+    <div className="hidden bg-tinta text-arena md:block">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-1 px-4 py-1 text-[0.8125rem] font-semibold">
         <div className="flex flex-wrap gap-x-5 gap-y-1">
           <span>Costa de ejemplo</span>
           <span>{t('Agua')} {CONDICIONES.agua}</span>
-          <span className="hidden sm:inline">{t('Traje')} {t(CONDICIONES.traje)}</span>
-          <span className="hidden md:inline">Swell {CONDICIONES.swell}</span>
+          <span className="hidden lg:inline">{t('Traje')} {t(CONDICIONES.traje)}</span>
+          <span className="hidden lg:inline">Swell {CONDICIONES.swell}</span>
           <span>{t('Abierto')} {CONDICIONES.horario}</span>
           <span className="sr-only">{t('Datos de ejemplo')}</span>
         </div>
@@ -86,10 +87,10 @@ function IconoCarrito() {
   const { t } = useIdioma();
   const items = useCarrito();
   return (
-    <Link to="/carrito" aria-label={`${t('Carrito')}: ${items.length}`} className="relative inline-flex h-11 w-11 items-center justify-center text-tinta hover:text-copihue">
+    <Link to="/carrito" aria-label={`${t('Carrito')}: ${items.length}`} className="relative inline-flex h-12 w-12 items-center justify-center rounded-full text-tinta hover:bg-arena-profunda">
       <ShoppingBag size={22} aria-hidden="true" />
       {items.length > 0 && (
-        <span className="absolute right-0 top-0 flex h-5 min-w-5 items-center justify-center bg-copihue px-1 text-[0.6875rem] font-bold text-espuma" aria-hidden="true">
+        <span className="absolute right-0.5 top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-copihue px-1 text-[0.6875rem] font-bold text-espuma" aria-hidden="true">
           {items.length}
         </span>
       )}
@@ -104,21 +105,34 @@ function Cabecera() {
 
   useEffect(() => setAbierto(false), [pathname]);
 
+  // Menú móvil: se cierra con Escape y la página no se desplaza detrás.
+  useEffect(() => {
+    if (!abierto) return;
+    const alTeclear = (e: KeyboardEvent) => e.key === 'Escape' && setAbierto(false);
+    document.addEventListener('keydown', alTeclear);
+    const previo = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.removeEventListener('keydown', alTeclear);
+      document.body.style.overflow = previo;
+    };
+  }, [abierto]);
+
   return (
     <header className="sticky top-0 z-40 border-b border-linea bg-arena">
       <BarraCondiciones />
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-2.5 md:py-3">
         <Link to="/" aria-label={t('Quila Surf Club, inicio')} className="shrink-0">
           <Logo variante="compacto" />
         </Link>
 
-        <nav aria-label={t('Principal')} className="hidden items-center gap-5 xl:flex">
+        <nav aria-label={t('Principal')} className="hidden items-center gap-1 xl:flex">
           {NAV.map((n) => (
             <NavLink
               key={n.to}
               to={n.to}
               className={({ isActive }) =>
-                `whitespace-nowrap text-[0.9375rem] font-medium transition-colors hover:text-cochayuyo ${isActive ? 'text-cochayuyo underline underline-offset-8' : 'text-tinta'}`
+                `whitespace-nowrap rounded-full px-3 py-2 text-[0.9375rem] font-semibold transition-colors ${isActive ? 'bg-tinta text-arena' : 'text-tinta hover:bg-arena-profunda'}`
               }
             >
               {t(n.label)}
@@ -127,10 +141,10 @@ function Cabecera() {
         </nav>
 
         <div className="hidden items-center gap-3 xl:flex">
-          <Link to="/consultar" className="whitespace-nowrap border border-tinta px-4 py-2.5 text-[0.875rem] font-semibold text-tinta hover:bg-arena-profunda">
+          <Link to="/consultar" className="whitespace-nowrap rounded-full px-3 py-2.5 text-[0.875rem] font-bold text-tinta underline decoration-2 underline-offset-4 hover:decoration-copihue">
             {t('Consultar reserva')}
           </Link>
-          <Link to="/reservar" className="whitespace-nowrap bg-copihue px-4 py-2.5 text-[0.875rem] font-semibold text-espuma hover:bg-copihue-oscuro">
+          <Link to="/reservar" className="whitespace-nowrap rounded-full bg-copihue px-5 py-2.5 text-[0.875rem] font-bold text-espuma hover:bg-copihue-oscuro">
             {t('Reservar ahora')}
           </Link>
           <IconoCarrito />
@@ -152,19 +166,22 @@ function Cabecera() {
       </div>
 
       {abierto && (
-        <div id="menu-movil" className="border-t border-linea bg-arena xl:hidden">
+        <div id="menu-movil" className="max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-t border-linea bg-arena xl:hidden">
           <nav aria-label={t('Móvil')} className="mx-auto flex max-w-6xl flex-col px-4 py-2">
             {NAV.map((n) => (
-              <Link key={n.to} to={n.to} className="flex min-h-12 items-center border-b border-linea text-lg font-medium text-tinta">
+              <Link key={n.to} to={n.to} className="flex min-h-14 items-center border-b border-linea font-display text-lg font-bold text-tinta">
                 {t(n.label)}
               </Link>
             ))}
-            <Link to="/consultar" className="flex min-h-12 items-center border-b border-linea text-lg font-medium text-tinta">
+            <Link to="/consultar" className="flex min-h-14 items-center border-b border-linea font-display text-lg font-bold text-tinta">
               {t('Consultar reserva')}
             </Link>
-            <Link to="/reservar" className="my-4 flex min-h-12 items-center justify-center bg-copihue text-base font-semibold text-espuma">
+            <Link to="/reservar" className="my-4 flex min-h-12 items-center justify-center rounded-full bg-copihue text-base font-bold text-espuma">
               {t('Reservar ahora')}
             </Link>
+            <div className="pb-4">
+              <SelectoresUtiles claro />
+            </div>
           </nav>
         </div>
       )}
@@ -174,51 +191,76 @@ function Cabecera() {
 
 function PieDePagina() {
   const { t } = useIdioma();
+  const enlace = 'inline-flex min-h-9 items-center text-arena/85 hover:text-sol';
   return (
-    <footer className="border-t border-linea bg-arena-profunda">
+    <footer className="bg-tinta text-arena">
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 md:grid-cols-4">
-        <div className="md:col-span-1">
-          <Logo />
-          <p className="mt-5 max-w-xs text-[0.9375rem] leading-relaxed text-roca">
+        <div>
+          <span className="inline-flex rounded-full bg-arena py-1.5 pl-1.5 pr-4"><Logo variante="compacto" /></span>
+          <p className="mt-5 max-w-xs text-[0.9375rem] leading-relaxed text-arena/80">
             {t('Tablas bien mantenidas y clases para aprender a leer el mar frío de la costa de ejemplo.')}
           </p>
         </div>
 
         <nav aria-label={t('Pie de página')} className="grid grid-cols-2 gap-8 md:col-span-2">
           <div>
-            <p className="mb-3 text-[0.8125rem] font-semibold uppercase tracking-[0.04em] text-roca">{t('Servicios')}</p>
-            <ul className="space-y-2 text-[0.9375rem]">
-              <li><Link className="hover:text-cochayuyo" to="/tablas">{t('Arriendo de tablas')}</Link></li>
-              <li><Link className="hover:text-cochayuyo" to="/escuela">{t('Escuela de surf')}</Link></li>
-              <li><Link className="hover:text-cochayuyo" to="/reservar">{t('Reservar')}</Link></li>
-              <li><Link className="hover:text-cochayuyo" to="/carrito">{t('Carrito')}</Link></li>
+            <p className="ancho-condensado mb-2 text-[0.9375rem] font-bold text-sol">{t('Servicios')}</p>
+            <ul className="text-[0.9375rem]">
+              <li><Link className={enlace} to="/tablas">{t('Arriendo de tablas')}</Link></li>
+              <li><Link className={enlace} to="/escuela">{t('Escuela de surf')}</Link></li>
+              <li><Link className={enlace} to="/reservar">{t('Reservar')}</Link></li>
+              <li><Link className={enlace} to="/consultar">{t('Consultar reserva')}</Link></li>
+              <li><Link className={enlace} to="/carrito">{t('Carrito')}</Link></li>
             </ul>
           </div>
           <div>
-            <p className="mb-3 text-[0.8125rem] font-semibold uppercase tracking-[0.04em] text-roca">{t('Club')}</p>
-            <ul className="space-y-2 text-[0.9375rem]">
-              <li><Link className="hover:text-cochayuyo" to="/nosotros">{t('Nosotros')}</Link></li>
-              <li><Link className="hover:text-cochayuyo" to="/preguntas-frecuentes">{t('Preguntas frecuentes')}</Link></li>
-              <li><Link className="hover:text-cochayuyo" to="/contacto">{t('Contacto')}</Link></li>
-              <li><Link className="hover:text-cochayuyo" to="/privacidad">{t('Privacidad')}</Link></li>
-              <li><Link className="hover:text-cochayuyo" to="/terminos">{t('Términos y condiciones')}</Link></li>
+            <p className="ancho-condensado mb-2 text-[0.9375rem] font-bold text-sol">{t('Club')}</p>
+            <ul className="text-[0.9375rem]">
+              <li><Link className={enlace} to="/nosotros">{t('Nosotros')}</Link></li>
+              <li><Link className={enlace} to="/preguntas-frecuentes">{t('Preguntas frecuentes')}</Link></li>
+              <li><Link className={enlace} to="/contacto">{t('Contacto')}</Link></li>
+              <li><Link className={enlace} to="/privacidad">{t('Privacidad')}</Link></li>
+              <li><Link className={enlace} to="/terminos">{t('Términos y condiciones')}</Link></li>
             </ul>
           </div>
         </nav>
 
-        <div className="text-[0.9375rem] text-roca">
-          <p className="mb-3 text-[0.8125rem] font-semibold uppercase tracking-[0.04em]">{t('Contacto')}</p>
+        <div className="text-[0.9375rem] text-arena/85">
+          <p className="ancho-condensado mb-2 text-[0.9375rem] font-bold text-sol">{t('Contacto')}</p>
           <p>{t(NEGOCIO.direccion)}</p>
           <p className="mt-2">{t(NEGOCIO.telefono)}</p>
           <p className="mt-1">{t(NEGOCIO.email)}</p>
+          <a href={enlaceWhatsApp(t('Hola, tengo una consulta.'))} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full bg-whatsapp px-4 font-bold text-white hover:brightness-110">
+            <MessageCircle size={18} aria-hidden="true" /> WhatsApp
+          </a>
         </div>
       </div>
-      <div className="border-t border-linea">
-        <p className="mx-auto max-w-6xl px-4 py-5 text-[0.8125rem] text-roca">
+      <div className="border-t border-arena/15">
+        <p className="mx-auto max-w-6xl px-4 py-5 text-[0.8125rem] text-arena/70">
           © {new Date().getFullYear()} {NEGOCIO.nombre}. {t('Demostración: precios, datos y opiniones son ilustrativos.')}
         </p>
       </div>
     </footer>
+  );
+}
+
+// Botón flotante de WhatsApp. En la ficha, el carrito y la reserva hay enlaces propios,
+// así que ahí se oculta para no tapar la calculadora, la barra inferior ni los botones.
+function WhatsAppFlotante() {
+  const { t } = useIdioma();
+  const { pathname } = useLocation();
+  const conBarra = pathname.startsWith('/tablas/') || pathname.startsWith('/carrito') || pathname.startsWith('/reservar');
+  return (
+    <a
+      href={enlaceWhatsApp(t('Hola, tengo una consulta.'))}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={t('Escribir por WhatsApp')}
+      className={`no-imprimir fixed bottom-4 right-4 z-30 h-14 items-center gap-2 rounded-full bg-whatsapp px-4 font-bold text-white shadow-[0_6px_20px_rgba(15,42,48,0.35)] transition hover:brightness-110 md:bottom-6 md:right-6 ${conBarra ? 'hidden' : 'inline-flex'}`}
+    >
+      <MessageCircle size={24} aria-hidden="true" />
+      <span className="hidden sm:inline">WhatsApp</span>
+    </a>
   );
 }
 
@@ -238,6 +280,7 @@ export default function Layout() {
         <Outlet />
       </main>
       <PieDePagina />
+      <WhatsAppFlotante />
     </div>
   );
 }

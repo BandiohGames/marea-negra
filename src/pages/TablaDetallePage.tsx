@@ -1,14 +1,19 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
+import { Check, MessageCircle } from 'lucide-react';
 import { agregarAlCarrito } from '../lib/carrito';
 import { NEGOCIO, TABLAS } from '../data';
 import { calcularArriendo } from '../lib/precios';
 import { contarSuperpuestos, fechaFinDe, hoyISO } from '../lib/reservas';
-import { btnPrimario, btnSecundario, campo, Etiqueta, Migaja, PanelTabla } from '../components/ui';
+import { enlaceWhatsApp } from '../lib/whatsapp';
+import { btnPrimario, btnTexto, campo, Contador, Etiqueta, etiquetaCampo, Migaja, panel, Segmentos, TarjetaTabla } from '../components/ui';
+import { SiluetaHorizontal } from '../components/Silueta';
 import { useIdioma } from '../i18n/idioma';
 
+const TALLAS = ['XS', 'S', 'M', 'L', 'XL'];
+
 export default function TablaDetallePage() {
-  const { t, precio } = useIdioma();
+  const { t, precio, locale } = useIdioma();
   const { slug } = useParams();
   const tabla = TABLAS.find((tb) => tb.slug === slug);
 
@@ -16,15 +21,37 @@ export default function TablaDetallePage() {
   const [dias, setDias] = useState(2);
   const [inicio, setInicio] = useState(hoyISO());
   const [traje, setTraje] = useState(false);
+  const [talla, setTalla] = useState('');
   const [botines, setBotines] = useState(false);
-  const [agregado, setAgregado] = useState(false);
+  const [agregadoClave, setAgregadoClave] = useState('');
+  const [resultado, setResultado] = useState<'agregado' | 'ya-estaba'>('agregado');
+  const [calcVisible, setCalcVisible] = useState(false);
+  const calcRef = useRef<HTMLElement>(null);
+
+  // La barra inferior del móvil se oculta cuando la calculadora ya está a la vista.
+  useEffect(() => {
+    const el = calcRef.current;
+    if (!el || !('IntersectionObserver' in window)) return;
+    const io = new IntersectionObserver(([e]) => setCalcVisible(e.isIntersecting), { threshold: 0.15 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [tabla]);
 
   if (!tabla) return <Navigate to="/tablas" replace />;
 
+  const fechaValida = !!inicio && inicio >= hoyISO();
   const desglose = calcularArriendo(tabla, { modo, dias, traje, botines });
   const fin = modo === 'medio' ? inicio : fechaFinDe(inicio, desglose.dias);
-  const ocupadas = contarSuperpuestos(tabla.slug, 'arriendo', inicio, fin);
+  const ocupadas = fechaValida ? contarSuperpuestos(tabla.slug, 'arriendo', inicio, fin) : 0;
   const libres = tabla.stock - ocupadas;
+  const clave = [tabla.slug, modo, desglose.dias, inicio, traje, talla, botines].join('|');
+  const agregado = agregadoClave === clave;
+  const puedeAgregar = fechaValida && libres > 0 && (!traje || !!talla);
+
+  const fechaLarga = (iso: string) => {
+    const [y, m, d] = iso.split('-').map(Number);
+    return new Date(y, m - 1, d).toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' });
+  };
 
   const queryReserva = new URLSearchParams({
     tipo: 'arriendo',
@@ -36,138 +63,203 @@ export default function TablaDetallePage() {
     botines: botines ? '1' : '0',
   });
 
+  const mensaje = t('Hola, quiero consultar por la {tabla} desde el {fecha}, {duracion}.')
+    .replace('{tabla}', tabla.nombre)
+    .replace('{fecha}', fechaValida ? fechaLarga(inicio) : inicio)
+    .replace('{duracion}', modo === 'medio' ? t('medio día') : `${desglose.dias} ${t('día(s)')}`);
+
   const especificaciones: [string, string][] = [
     [t('Largo'), `${tabla.largoCm} cm (${tabla.largo})`],
     [t('Ancho'), `${tabla.anchoCm} cm (${tabla.ancho})`],
     [t('Grosor'), `${tabla.grosorCm} cm (${tabla.grosor})`],
     [t('Volumen'), `${tabla.litros} L`],
-    [t('Quillas'), tabla.quillas],
+    [t('Quillas'), t(tabla.quillas)],
     [t('Ola ideal'), t(tabla.olaIdeal)],
   ];
 
+  const parecidas = TABLAS.filter((tb) => tb.categoria === tabla.categoria && tb.slug !== tabla.slug).slice(0, 2);
+
   return (
-    <div className="mx-auto max-w-6xl px-4 pb-32 pt-10 md:py-16 lg:pb-16">
+    <div className="mx-auto max-w-6xl px-4 pb-32 pt-8 md:pt-12 lg:pb-20">
       <Migaja items={[{ to: '/', label: 'Inicio' }, { to: '/tablas', label: 'Arriendo de tablas' }, { label: tabla.nombre }]} />
 
-      <div className="mt-8 grid gap-12 lg:grid-cols-[1.2fr_0.8fr]">
-        <div>
-          <PanelTabla tabla={tabla} altura="h-72 md:h-96" />
-          <p className="mt-2 text-[0.75rem] text-roca">{t('Foto de ejemplo: no corresponde al modelo exacto. Reemplazar por fotografía de la tabla.')}</p>
+      <div className="mt-6 grid gap-x-12 gap-y-8 lg:grid-cols-[1.2fr_0.8fr]">
+        {/* Encabezado */}
+        <div className="lg:col-start-1">
+          <Etiqueta>{t(tabla.categoria)}, {t('nivel')} {t(tabla.nivel).toLowerCase()}</Etiqueta>
+          <h1 className="ancho-max mt-2 text-[2.25rem] font-black leading-[1] tracking-[-0.03em] md:text-[3.25rem]">{tabla.nombre}</h1>
+          <p className="mt-4 max-w-xl text-[1.0625rem] text-roca">{t(tabla.descripcion)}</p>
+          <div className="mt-8 rounded-2xl bg-espuma px-4 py-6 md:px-6">
+            <SiluetaHorizontal tabla={tabla} />
+            <p className="ancho-condensado mt-2 flex justify-between text-[0.8125rem] font-semibold text-roca" aria-hidden="true">
+              <span>0</span><span>1 m</span><span>2 m</span><span>3 m</span>
+            </p>
+          </div>
+        </div>
 
-          <Etiqueta>{tabla.categoria} · {t(tabla.nivel)}</Etiqueta>
-          <h1 className="mt-3 font-display text-[2.25rem] font-bold leading-[1.08] tracking-[-0.02em] md:text-[2.75rem]">{tabla.nombre}</h1>
-          <p className="mt-5 text-[1.0625rem] text-roca">{t(tabla.descripcion)}</p>
-          <p className="mt-4 border-l-2 border-cochayuyo pl-4 italic text-tinta">{t(tabla.sensacion)}</p>
+        {/* Calculadora */}
+        <aside ref={calcRef} id="calculadora" className="scroll-mt-28 lg:sticky lg:top-24 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start" aria-label={t('Arrienda esta tabla')}>
+          <div className={`p-5 md:p-6 ${panel} border-tinta`}>
+            <h2 className="font-display text-[1.25rem] font-extrabold">{t('Arrienda esta tabla')}</h2>
 
-          <h2 className="mt-12 font-display text-[1.5rem] font-bold">{t('Especificaciones')}</h2>
-          <dl className="mt-5 grid grid-cols-1 border-t border-linea sm:grid-cols-2">
+            <div className="mt-5">
+              <span className={etiquetaCampo}>{t('Modalidad')}</span>
+              <Segmentos nombre="modo" valor={modo} opciones={[['dias', 'Por días'], ['medio', 'Medio día']] as const} onChange={setModo} />
+            </div>
+
+            <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+              <div>
+                <label htmlFor="inicio" className={etiquetaCampo}>{t('Fecha de inicio')}</label>
+                <input id="inicio" type="date" min={hoyISO()} value={inicio} onChange={(e) => setInicio(e.target.value)} className={campo} aria-invalid={!fechaValida} />
+              </div>
+              {modo === 'dias' && (
+                <div>
+                  <span className={etiquetaCampo}>{t('Días')}</span>
+                  <Contador id="dias" valor={desglose.dias} min={1} max={7} onChange={setDias} />
+                </div>
+              )}
+            </div>
+
+            <p className={`mt-4 text-[0.9375rem] font-semibold ${!fechaValida || libres <= 0 ? 'text-peligro' : 'text-ok'}`} aria-live="polite">
+              {!fechaValida
+                ? t('La fecha debe ser hoy o más adelante.')
+                : libres > 0
+                  ? t('Disponible para esas fechas: {libres} de {stock} unidades').replace('{libres}', String(libres)).replace('{stock}', String(tabla.stock))
+                  : t('Sin unidades para esas fechas. Prueba otro rango.')}
+            </p>
+            {fechaValida && modo === 'dias' && (
+              <p className="text-[0.875rem] text-roca">{t('Devuelves el')} {fechaLarga(fin)}</p>
+            )}
+
+            <fieldset className="mt-5 space-y-1">
+              <legend className={etiquetaCampo}>{t('Equipamiento')}</legend>
+              <label className="flex min-h-12 cursor-pointer items-center gap-3 text-[0.9375rem]">
+                <input type="checkbox" checked={traje} onChange={(e) => setTraje(e.target.checked)} className="h-5 w-5 accent-tinta" />
+                <span>{t('Traje 4/3 mm sellado')} <span className="text-roca">{precio(NEGOCIO.precioTrajeDia)} {t('por día')}</span></span>
+              </label>
+              {traje && (
+                <div className="pb-2 pl-8">
+                  <label htmlFor="talla" className={etiquetaCampo}>{t('Talla del traje')}</label>
+                  <select id="talla" className={campo} value={talla} onChange={(e) => setTalla(e.target.value)}>
+                    <option value="">{t('Selecciona…')}</option>
+                    {TALLAS.map((tl) => <option key={tl}>{tl}</option>)}
+                  </select>
+                </div>
+              )}
+              <label className="flex min-h-12 cursor-pointer items-center gap-3 text-[0.9375rem]">
+                <input type="checkbox" checked={botines} onChange={(e) => setBotines(e.target.checked)} className="h-5 w-5 accent-tinta" />
+                <span>{t('Botines de agua fría')} <span className="text-roca">{precio(NEGOCIO.precioBotinesDia)} {t('por día')}</span></span>
+              </label>
+            </fieldset>
+
+            <dl className="mt-5 space-y-2 border-t border-linea pt-4 text-[0.9375rem]">
+              <div className="flex justify-between"><dt>{t('Tabla')}</dt><dd className="tabular-nums">{precio(desglose.base)}</dd></div>
+              {desglose.descuentoPct > 0 && (
+                <div className="flex justify-between font-semibold text-ok"><dt>{t('Descuento')} {desglose.descuentoPct}%</dt><dd className="tabular-nums">−{precio(desglose.descuento)}</dd></div>
+              )}
+              {traje && <div className="flex justify-between"><dt>{t('Traje')}</dt><dd className="tabular-nums">{precio(desglose.traje)}</dd></div>}
+              {botines && <div className="flex justify-between"><dt>{t('Botines')}</dt><dd className="tabular-nums">{precio(desglose.botines)}</dd></div>}
+              <div className="flex items-baseline justify-between border-t border-tinta pt-3">
+                <dt className="font-bold">{t('Total')}</dt>
+                <dd className="text-[1.375rem] font-black tabular-nums">{precio(desglose.total)}</dd>
+              </div>
+            </dl>
+            {modo === 'dias' && desglose.descuentoPct === 0 && (
+              <p className="mt-1 text-[0.8125rem] text-roca">{t('Desde 3 días tienes 10 % de descuento en la tabla.')}</p>
+            )}
+
+            {traje && !talla && <p className="mt-4 text-[0.875rem] font-semibold text-aviso">{t('Elige la talla del traje para continuar.')}</p>}
+
+            {agregado ? (
+              <div className="aviso-entra mt-4 rounded-xl bg-cochayuyo p-4 text-arena" role="status">
+                <p className="flex items-center gap-2 font-bold">
+                  <Check size={18} aria-hidden="true" /> {resultado === 'ya-estaba' ? t('Ya estaba en tu carrito: lo actualizamos.') : t('Agregada al carrito')}
+                </p>
+                <div className="mt-3 flex flex-wrap gap-3">
+                  <Link to="/carrito" className="inline-flex min-h-11 items-center rounded-full bg-arena px-5 text-[0.9375rem] font-bold text-tinta hover:bg-espuma">{t('Ver carrito')}</Link>
+                  <Link to="/tablas" className="inline-flex min-h-11 items-center px-2 text-[0.9375rem] font-bold text-arena underline underline-offset-4">{t('Seguir mirando tablas')}</Link>
+                </div>
+              </div>
+            ) : (
+              <button
+                type="button"
+                disabled={!puedeAgregar}
+                onClick={() => {
+                  setResultado(agregarAlCarrito({ slug: tabla.slug, modo, dias: desglose.dias, inicio, traje, talla, botines }));
+                  setAgregadoClave(clave);
+                }}
+                className={`${btnPrimario} mt-4 w-full`}
+              >
+                {t('Agregar al carrito')}
+              </button>
+            )}
+
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4">
+              <Link
+                to={`/reservar?${queryReserva.toString()}`}
+                aria-disabled={!puedeAgregar}
+                onClick={(e) => { if (!puedeAgregar) e.preventDefault(); }}
+                className={`${btnTexto} ${!puedeAgregar ? 'pointer-events-none opacity-50' : ''}`}
+              >
+                {t('Reservar solo esta')}
+              </Link>
+              <a href={enlaceWhatsApp(mensaje)} target="_blank" rel="noopener noreferrer" className={`${btnTexto} text-whatsapp`}>
+                <MessageCircle size={18} aria-hidden="true" /> {t('Preguntar por WhatsApp')}
+              </a>
+            </div>
+            <p className="mt-3 text-[0.75rem] text-roca">{t('Valores ilustrativos. Se paga en el local.')}</p>
+          </div>
+        </aside>
+
+        {/* Detalle */}
+        <div className="lg:col-start-1">
+          <p className="max-w-xl border-l-4 border-sol pl-4 text-[1.0625rem] italic text-tinta">{t(tabla.sensacion)}</p>
+
+          <h2 className="mt-10 font-display text-[1.5rem] font-extrabold">{t('Especificaciones')}</h2>
+          <dl className="mt-4 grid grid-cols-1 border-t border-linea sm:grid-cols-2 sm:gap-x-8">
             {especificaciones.map(([k, v]) => (
               <div key={k} className="flex justify-between gap-4 border-b border-linea py-3">
                 <dt className="text-[0.875rem] font-semibold text-roca">{k}</dt>
-                <dd className="text-right text-[0.9375rem] text-tinta">{v}</dd>
+                <dd className="text-right text-[0.9375rem] font-semibold text-tinta">{v}</dd>
               </div>
             ))}
           </dl>
-          <p className="mt-6 text-roca">
-            {t('Cuidado: enjuaga la tabla con agua dulce después de cada sesión y guárdala a la sombra. Pequeños golpes en el arriendo son normales.')}
-          </p>
-        </div>
 
-        {/* Calculadora de arriendo */}
-        <aside id="calculadora" className="scroll-mt-24 lg:sticky lg:top-24 lg:self-start">
-          <div className="border border-tinta bg-espuma p-6">
-            <h2 className="font-display text-[1.25rem] font-bold">{t('Arrienda esta tabla')}</h2>
-
-            <fieldset className="mt-6">
-              <legend className="text-[0.875rem] font-semibold text-roca">{t('Modalidad')}</legend>
-              <div className="mt-2 grid grid-cols-2 gap-2">
-                {([['dias', 'Por días'], ['medio', 'Medio día']] as const).map(([v, l]) => (
-                  <label key={v} className={`flex min-h-12 cursor-pointer items-center justify-center border text-[0.9375rem] font-semibold ${modo === v ? 'border-tinta bg-tinta text-arena' : 'border-linea hover:bg-arena-profunda'}`}>
-                    <input type="radio" name="modo" value={v} checked={modo === v} onChange={() => setModo(v)} className="sr-only" />
-                    {t(l)}
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-
-            <div className="mt-5 grid grid-cols-2 gap-4">
-              <div>
-                <label htmlFor="inicio" className="text-[0.875rem] font-semibold text-roca">{t('Fecha de inicio')}</label>
-                <input id="inicio" type="date" min={hoyISO()} value={inicio} onChange={(e) => setInicio(e.target.value)} className={campo} />
-              </div>
-              <div>
-                <label htmlFor="dias" className="text-[0.875rem] font-semibold text-roca">{t('Días')}</label>
-                <input id="dias" type="number" min={1} max={7} disabled={modo === 'medio'} value={modo === 'medio' ? 1 : dias} onChange={(e) => setDias(Math.min(7, Math.max(1, Number(e.target.value) || 1)))} className={campo} />
-              </div>
+          <div className="mt-10 grid grid-cols-[120px_1fr] gap-4 sm:grid-cols-[200px_1fr] sm:gap-6 sm:items-start">
+            <figure className="m-0">
+              <img src={tabla.foto} alt="" loading="lazy" decoding="async" className="aspect-[4/5] w-full rounded-xl object-cover" />
+              <figcaption className="mt-1 text-[0.75rem] text-roca">{t('Foto de ejemplo: no corresponde al modelo exacto. Reemplazar por fotografía de la tabla.')}</figcaption>
+            </figure>
+            <div>
+              <h2 className="font-display text-[1.125rem] font-extrabold">{t('Cuidados')}</h2>
+              <p className="mt-2 text-roca">
+                {t('Cuidado: enjuaga la tabla con agua dulce después de cada sesión y guárdala a la sombra. Pequeños golpes en el arriendo son normales.')}
+              </p>
+              <p className="mt-3 text-[0.875rem] text-roca">{t('Ruta de retiro: Costa de ejemplo. Descuentos: 10 % desde 3 días y 20 % desde 7 días.')}</p>
             </div>
-
-            <p className={`mt-4 text-[0.875rem] font-semibold ${libres > 0 ? 'text-ok' : 'text-peligro'}`} aria-live="polite">
-              {libres > 0
-                ? t('Disponible para esas fechas: {libres} de {stock} unidades').replace('{libres}', String(libres)).replace('{stock}', String(tabla.stock))
-                : t('Sin unidades para esas fechas. Prueba otro rango.')}
-            </p>
-
-            <fieldset className="mt-6 space-y-3">
-              <legend className="text-[0.875rem] font-semibold text-roca">{t('Equipamiento')}</legend>
-              <label className="flex min-h-12 cursor-pointer items-center gap-3 text-[0.9375rem]">
-                <input type="checkbox" checked={traje} onChange={(e) => setTraje(e.target.checked)} className="h-5 w-5 accent-tinta" />
-                {t('Traje 4/3 mm sellado')} · {precio(NEGOCIO.precioTrajeDia)} {t('por día')}
-              </label>
-              <label className="flex min-h-12 cursor-pointer items-center gap-3 text-[0.9375rem]">
-                <input type="checkbox" checked={botines} onChange={(e) => setBotines(e.target.checked)} className="h-5 w-5 accent-tinta" />
-                {t('Botines de agua fría')} · {precio(NEGOCIO.precioBotinesDia)} {t('por día')}
-              </label>
-            </fieldset>
-
-            <dl className="mt-6 space-y-2 border-t border-linea pt-5 text-[0.9375rem]">
-              <div className="flex justify-between"><dt>{t('Tabla')}</dt><dd>{precio(desglose.base)}</dd></div>
-              {desglose.descuentoPct > 0 && (
-                <div className="flex justify-between text-ok"><dt>{t('Descuento')} {desglose.descuentoPct}%</dt><dd>−{precio(desglose.descuento)}</dd></div>
-              )}
-              {traje && <div className="flex justify-between"><dt>{t('Traje')}</dt><dd>{precio(desglose.traje)}</dd></div>}
-              {botines && <div className="flex justify-between"><dt>{t('Botines')}</dt><dd>{precio(desglose.botines)}</dd></div>}
-              <div className="flex justify-between border-t border-tinta pt-3 text-[1.0625rem] font-semibold">
-                <dt>{t('Total')}</dt>
-                <dd>{precio(desglose.total)}</dd>
-              </div>
-            </dl>
-            <p className="mt-2 text-[0.75rem] text-roca">{t('Valores ilustrativos. Se paga en el local.')}</p>
-
-            <button
-              type="button"
-              disabled={libres <= 0}
-              onClick={() => {
-                agregarAlCarrito({ slug: tabla.slug, modo, dias: desglose.dias, inicio, traje, talla: '', botines });
-                setAgregado(true);
-              }}
-              className={`${btnSecundario} mt-3 w-full disabled:opacity-50`}
-            >
-              {agregado ? t('Agregado al carrito') : t('Agregar al carrito')}
-            </button>
-            {agregado && (
-              <Link to="/carrito" className="mt-2 block text-center text-[0.875rem] font-semibold underline underline-offset-4">{t('Ver carrito')}</Link>
-            )}
-
-            <Link
-              to={`/reservar?${queryReserva.toString()}`}
-              aria-disabled={libres <= 0}
-              onClick={(e) => { if (libres <= 0) e.preventDefault(); }}
-              className={`${btnPrimario} mt-6 w-full ${libres <= 0 ? 'pointer-events-none opacity-50' : ''}`}
-            >
-              {t('Continuar con la reserva')}
-            </Link>
           </div>
-          <p className="mt-4 text-[0.875rem] text-roca">{t('Ruta de retiro: Costa de ejemplo. Descuentos: 10 % desde 3 días y 20 % desde 7 días.')}</p>
-        </aside>
+        </div>
       </div>
 
-      {/* Barra inferior fija en móvil */}
-      <div className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-4 border-t border-tinta bg-arena px-4 py-3 lg:hidden">
+      {parecidas.length > 0 && (
+        <section className="mt-16 border-t border-linea pt-10" aria-labelledby="parecidas">
+          <h2 id="parecidas" className="font-display text-[1.5rem] font-extrabold">{t('Otras tablas parecidas')}</h2>
+          <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {parecidas.map((tb) => <TarjetaTabla key={tb.slug} tabla={tb} />)}
+          </div>
+        </section>
+      )}
+
+      {/* Barra inferior en móvil: se esconde cuando la calculadora está a la vista */}
+      <div
+        className={`no-imprimir fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-4 border-t border-tinta bg-espuma px-4 py-3 transition-transform duration-200 lg:hidden ${calcVisible ? 'translate-y-full' : 'translate-y-0'}`}
+        aria-hidden={calcVisible}
+      >
         <div>
-          <p className="text-[0.75rem] text-roca">{modo === 'medio' ? t('Medio día') : `${desglose.dias} ${t('día(s)')}`}</p>
-          <p className="text-[1.0625rem] font-semibold">{precio(desglose.total)}</p>
+          <p className="text-[0.8125rem] text-roca">{modo === 'medio' ? t('Medio día') : `${desglose.dias} ${t('día(s)')}`}</p>
+          <p className="text-[1.125rem] font-black tabular-nums">{precio(desglose.total)}</p>
         </div>
-        <a href="#calculadora" className={btnPrimario}>{t('Elegir fechas')}</a>
+        <a href="#calculadora" tabIndex={calcVisible ? -1 : 0} className={btnPrimario}>{t('Elegir fechas')}</a>
       </div>
     </div>
   );
