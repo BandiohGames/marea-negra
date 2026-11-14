@@ -1,10 +1,11 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
-import { CONDICIONES, FAQ, INSTRUCTORES, PROGRAMAS, TABLAS, TESTIMONIOS } from '../data';
+import { FAQ, INSTRUCTORES, PROGRAMAS, TABLAS, TESTIMONIOS } from '../data';
 import { btnPrimario, btnSecundario, Etiqueta, Seccion, TarjetaTabla, Titulo, campo } from '../components/ui';
 import { useIdioma } from '../i18n/idioma';
-import { DivisorOla, OlaFondo } from '../components/Olas';
+import { DivisorOla } from '../components/Olas';
+import { HeroSol } from '../components/HeroSol';
 
 function BuscadorRapido() {
   const navigate = useNavigate();
@@ -60,38 +61,7 @@ export default function HomePage() {
   return (
     <>
       {/* Portada */}
-      <section className="relative overflow-hidden border-b border-linea">
-        <OlaFondo />
-        <div className="relative mx-auto grid max-w-6xl gap-10 px-4 py-14 md:py-20 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
-          <div>
-            <Etiqueta>{t('Temporada 2026 · La Puntilla, Pichilemu')}</Etiqueta>
-            <h1 className="mt-5 font-display text-[2.5rem] font-extrabold leading-[1.02] tracking-[-0.03em] text-tinta md:text-[3.75rem]">
-              {t('Tablas con alma para olas de agua fría.')}
-            </h1>
-            <p className="mt-6 max-w-xl text-[1.125rem] leading-[1.65] text-roca">
-              {t('Arrienda tu quiver o aprende a leer el mar en Pichilemu. Tablas revisadas, trajes sellados y clases con instructores que explican cada paso.')}
-            </p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Link to="/tablas" className={btnPrimario}>{t('Explorar quiver en arriendo')}</Link>
-              <Link to="/escuela" className={btnSecundario}>{t('Ver programas de escuela')}</Link>
-            </div>
-          </div>
-
-          <figure className="relative m-0 aspect-[4/5] overflow-hidden bg-cochayuyo md:aspect-[5/4] lg:aspect-[4/5]">
-            <img
-              src="/fotos/tabla-playa.jpg"
-              alt={t('Tabla de surf sobre la playa')}
-              className="h-full w-full object-cover object-[80%_95%]"
-              width={1400}
-              height={2100}
-              fetchPriority="high"
-            />
-            <figcaption className="absolute bottom-0 left-0 right-0 bg-tinta/70 px-5 py-3 text-[0.875rem] text-arena">
-              {t('Agua')} {CONDICIONES.agua} · {t('traje')} {CONDICIONES.traje}
-            </figcaption>
-          </figure>
-        </div>
-      </section>
+      <HeroSol />
 
       <Seccion>
         <BuscadorRapido />
