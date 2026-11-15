@@ -115,7 +115,7 @@ export default function HomePage() {
         <div className="mx-auto max-w-6xl px-4 pb-16 pt-6 md:pb-24">
           <div className="grid gap-6 md:grid-cols-[1.2fr_1fr] md:items-end">
             <h2 id="titulo-escuela" className="font-display text-[1.875rem] font-extrabold leading-[1.05] tracking-[-0.025em] md:text-[2.5rem]">{t('Aprende con quien conoce la costa')}</h2>
-            <p className="text-arena/85">{t('Todos los programas incluyen lycra y tabla. Tú solo llegas con ganas de remar.')}</p>
+            <p className="text-arena/85">{t('Todos los programas incluyen lycra y tabla.')}</p>
           </div>
           {/* Los programas como un camino (de la espuma a la pared), no como cuatro tarjetas iguales.
               Escritorio: paradas sobre una línea de ola. Celular: el camino baja en vertical. */}

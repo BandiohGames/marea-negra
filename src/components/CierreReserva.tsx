@@ -40,7 +40,7 @@ export function CierreReserva() {
         <div>
           <p className="ancho-condensado text-[0.875rem] font-bold uppercase tracking-[0.18em] text-copihue-oscuro">{t('Así se ve tu reserva')}</p>
           <h2 id="titulo-cierre" className="ancho-max mt-3 text-[2.25rem] font-black leading-[0.98] tracking-[-0.03em] md:text-[3.25rem]">
-            {t('Reservas en dos minutos. Retiras en uno.')}
+            {t('Reservas en dos minutos y retiras la tabla en uno.')}
           </h2>
           <ol className="mt-8 space-y-4">
             {pasos.map((p, i) => (

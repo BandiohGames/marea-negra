@@ -55,7 +55,7 @@ export default function EscuelaPage() {
         <Migaja items={[{ to: '/', label: 'Inicio' }, { label: 'Escuela de surf' }]} />
         <Titulo as="h1" className="mt-6">{t('Aprende a leer el mar')}</Titulo>
         <p className="mt-4 max-w-2xl text-[1.0625rem] text-roca">
-          {t('Clases chicas, con instructor que te acompaña en el agua. Todas las clases incluyen lycra, tabla y seguro. Antes de entrar al agua, revisamos corrientes, la rompiente y tu nivel.')}
+          {t('Las clases son de hasta 4 alumnos y el instructor entra al agua contigo. Incluyen lycra, tabla y seguro. Antes de empezar miramos la corriente y la rompiente, y vemos en qué nivel estás.')}
         </p>
 
         {/* El camino: cada parada es un programa con lo que se trabaja en él (antes eran cuatro

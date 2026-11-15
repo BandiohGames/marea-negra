@@ -57,7 +57,7 @@ export function HeroEditorial() {
             {t('Mídete con el quiver antes de salir al agua.')}
           </h1>
           <p className="mx-auto mt-6 max-w-xl text-[1.0625rem] font-medium leading-[1.6] text-[#fff4e0]/90">
-            {t('Arrienda tu quiver o aprende a leer el mar en la playa de ejemplo. Tablas revisadas, lycras con protección UV y clases con instructores que explican cada paso.')}
+            {t('Arrienda una tabla o toma una clase en la playa de ejemplo. Cada tabla se revisa antes de salir y las clases incluyen lycra con protección UV.')}
           </p>
           <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row sm:flex-wrap">
             <Link to="/tablas" className={`${btnPrimario} whitespace-nowrap`}>{t('Explorar quiver en arriendo')}</Link>
