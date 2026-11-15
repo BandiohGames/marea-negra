@@ -337,3 +337,10 @@ select {
       radial-gradient(circle var(--r) at calc(100% - 10rem) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
   }
 }
+
+/* Carné de socio: perforación para el cordón, arriba al centro (hoyo real con máscara) */
+.carne-perforado {
+  -webkit-mask: radial-gradient(circle 9px at 50% 16px, #0000 98%, #000);
+  mask: radial-gradient(circle 9px at 50% 16px, #0000 98%, #000);
+}
+

@@ -3,10 +3,14 @@ import { Migaja, Titulo } from '../components/ui';
 import { useIdioma } from '../i18n/idioma';
 import { BandaFoto } from '../components/Fondos';
 
-const VALORES = [
-  { t: 'Oficio oceánico', d: 'Enseñamos a leer el mar, las corrientes y las prioridades antes de pararse en la tabla.' },
-  { t: 'Material cuidado', d: 'Tablas revisadas después de cada uso, resinas en buen estado y lycras limpias en todas las tallas.' },
-  { t: 'Hospitalidad local', d: 'Un café caliente al salir del agua y respeto por la rompiente y por quienes surfean allí hace años.' },
+// Un día en el local, de la apertura al cierre. Concreto y verificable (horarios del sitio),
+// en vez de una tríada de "valores" genéricos.
+const DIA = [
+  { h: '08:30', t: 'Abre el local', d: 'Se revisa cada tabla que sale hoy: quillas, leash y parafina.' },
+  { h: '09:30', t: 'Primera clase', d: 'Marea baja y agua más calma. Antes de entrar, se mira la corriente desde la arena.' },
+  { h: '12:00', t: 'Mediodía', d: 'Buena luz para la clase del mediodía. Las tablas que vuelven se lavan con agua dulce.' },
+  { h: '16:00', t: 'Sesión de tarde', d: 'Entra el viento del mar: la tarde es para practicar en la espuma.' },
+  { h: '19:30', t: 'Cierra el local', d: 'Se anotan los golpes del día y se deja la pizarra lista para mañana.' },
 ];
 
 export default function NosotrosPage() {
@@ -39,21 +43,23 @@ export default function NosotrosPage() {
         </figure>
       </div>
 
-      <section className="mt-20 grid gap-8 border-t border-linea pt-16 md:grid-cols-3">
-        {VALORES.map((v) => (
-          <article key={v.t} className="border-t border-tinta pt-5">
-            <h2 className="font-display text-[1.25rem] font-extrabold">{t(v.t)}</h2>
-            <p className="mt-3 text-roca">{t(v.d)}</p>
-          </article>
-        ))}
+      <section className="mt-20 border-t-2 border-tinta pt-10" aria-labelledby="t-dia">
+        <h2 id="t-dia" className="font-display text-[1.5rem] font-extrabold">{t('Un día en el local')}</h2>
+        {/* Línea de horas: en pantallas grandes corre de izquierda a derecha; en el celular, hacia abajo */}
+        <ol className="ml-2 mt-8 grid gap-8 border-l-2 border-dashed border-cochayuyo/40 pl-6 md:ml-0 md:grid-cols-5 md:gap-6 md:border-l-0 md:border-t-2 md:pl-0 md:pt-6">
+          {DIA.map((x) => (
+            <li key={x.h} className="relative">
+              <span aria-hidden="true" className="absolute -left-[1.95rem] top-1.5 h-3 w-3 rounded-full bg-sol ring-4 ring-arena md:-top-[1.95rem] md:left-0" />
+              <p className="font-mono text-[1.25rem] font-bold">{x.h}</p>
+              <p className="mt-1 font-display text-[1.0625rem] font-extrabold">{t(x.t)}</p>
+              <p className="mt-1 text-[0.9375rem] text-roca">{t(x.d)}</p>
+            </li>
+          ))}
+        </ol>
+        <p className="mt-10 text-[0.9375rem]">
+          <Link to="/contacto" className="font-bold underline decoration-2 underline-offset-4 hover:decoration-copihue">{t('¿Quieres pasar por el local? Escríbenos')}</Link>
+        </p>
       </section>
-
-      <div className="mt-20 flex flex-col items-start gap-4 bg-cochayuyo p-8 text-arena md:flex-row md:items-center md:justify-between">
-        <p className="font-display text-[1.25rem] font-extrabold">{t('¿Quieres conocer el local?')}</p>
-        <Link to="/contacto" className="inline-flex min-h-12 items-center border border-arena px-6 font-semibold hover:bg-arena hover:text-cochayuyo">
-          {t('Escríbenos')}
-        </Link>
-      </div>
     </div>
     </>
   );

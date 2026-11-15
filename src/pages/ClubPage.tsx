@@ -1,14 +1,18 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Check, Minus } from 'lucide-react';
-import { TABLAS } from '../data';
+import { TABLAS, type Categoria } from '../data';
 import { btnPrimario, Migaja } from '../components/ui';
+import { SiluetaVertical } from '../components/Silueta';
 import { useIdioma } from '../i18n/idioma';
 import { PLANES, suscribir, useCuenta, type IdPlan } from '../lib/cuentas';
 
 // Membresía (Quiver Club / Quiver Pro). Demostración visual: suscribirse solo marca el plan en la
 // cuenta, sin cobro. La regla clave para el negocio: el miembro reserva con pocos días de
 // anticipación, así quien paga por día reserva primero y el club llena los días que quedan libres.
+
+// Una tabla de cada tipo, en el orden del rack (de la más chica a la más larga)
+const CATEGORIAS_CARNE: Categoria[] = ['Infantil', 'Fish', 'Shortboard', 'Softboard', 'Mid-Length', 'Longboard'];
 
 const promedioDia = (ids: string[]) => {
   const ts = TABLAS.filter((t) => ids.includes(t.categoria));
@@ -32,6 +36,11 @@ export default function ClubPage() {
   }
 
   const diaQuiver = promedioDia(PLANES.quiver.categorias);
+  const diaPro = promedioDia(PLANES.pro.categorias);
+  const [dias, setDias] = useState(6);
+  const porDia = diaQuiver * dias;
+  const ahorroClub = porDia - (anual ? PLANES.quiver.anual : PLANES.quiver.mensual);
+  const topeBarra = Math.max(diaQuiver * 20, PLANES.pro.mensual);
   const filas: [string, boolean | string, boolean | string][] = [
     ['Softboard, mid-length y longboard', true, true],
     ['Fish y shortboard', false, true],
@@ -76,36 +85,58 @@ export default function ClubPage() {
         </div>
       </section>
 
-      {/* Planes */}
+      {/* Planes: carnés de socio (no tarjetas de precios). Cada carné muestra, dibujadas a escala,
+          las tablas que incluye: la diferencia entre planes se ve sin leer la lista. */}
       <section className="mx-auto -mt-8 max-w-6xl px-4" aria-label={t('Planes')}>
-        <div className="grid gap-5 md:grid-cols-2">
+        <div className="grid gap-10 md:grid-cols-2 md:gap-6">
           {(Object.keys(PLANES) as IdPlan[]).map((id) => {
             const p = PLANES[id];
-            const destacado = id === 'pro';
             const activo = cuenta?.plan === id;
+            const tablas = CATEGORIAS_CARNE.filter((c) => p.categorias.includes(c)).map((c) => TABLAS.find((tb) => tb.categoria === c)).filter((x): x is (typeof TABLAS)[number] => !!x);
             return (
-              <article key={id} className={`relative flex flex-col rounded-3xl border-2 bg-espuma p-6 shadow-[0_14px_40px_rgba(15,42,48,0.12)] md:p-8 ${destacado ? 'border-tinta' : 'border-linea'}`}>
-                {destacado && <span className="absolute -top-3 right-6 rounded-full bg-sol px-3 py-1 text-[0.8125rem] font-black">{t('El más elegido')}</span>}
-                <h2 className="font-display text-[1.5rem] font-extrabold">{p.nombre}</h2>
-                <p className="mt-1 text-roca">{id === 'quiver' ? t('Para aprender y progresar todo el mes.') : t('Para quien surfea casi todos los días.')}</p>
-                <p className="mt-5 flex items-baseline gap-2">
-                  <span className="font-display text-[2.75rem] font-extrabold leading-none tabular-nums">{precio(anual ? p.anual : p.mensual)}</span>
-                  <span className="text-roca">{t('al mes')}</span>
-                </p>
-                <p className="mt-1 min-h-5 text-[0.875rem] text-roca">{anual ? t('Pago anual de {total}').replace('{total}', precio(p.anual * 12)) : t('Sin permanencia')}</p>
-                <ul className="mt-5 flex-1 space-y-2.5 text-[0.9375rem]">
+              <article key={id} className="flex flex-col">
+                {/* El carné: papel grueso con la perforación del cordón (hoyo real: máscara + drop-shadow) */}
+                <div className="[filter:drop-shadow(0_2px_1px_rgba(15,42,48,0.15))_drop-shadow(0_18px_24px_rgba(15,42,48,0.25))]">
+                  <div className={`carne-perforado relative overflow-hidden rounded-xl ${id === 'pro' ? 'bg-[#0f2a30] text-[#fff4e0]' : 'bg-[#fffaf2] text-tinta'}`}>
+                    <div className={`flex items-center justify-between px-5 pb-3 pt-8 ${id === 'pro' ? 'bg-copihue text-espuma' : 'bg-cochayuyo text-arena'}`}>
+                      <span className="ancho-condensado text-[0.8125rem] font-bold uppercase tracking-[0.16em]"><span className="hidden sm:inline">Quila Surf Club · </span>{t('Carné de socio')}</span>
+                      <span className="font-mono text-[0.8125rem] font-bold">{id === 'pro' ? 'PRO' : 'CLUB'}</span>
+                    </div>
+                    <div className="grid items-end gap-4 px-5 pb-5 pt-4 sm:grid-cols-[minmax(0,1fr)_auto]">
+                      <div className="min-w-0">
+                        <h2 className="font-display text-[1.75rem] font-extrabold leading-none">{p.nombre}</h2>
+                        <p className={`mt-1 text-[0.9375rem] ${id === 'pro' ? 'text-[#fff4e0]/75' : 'text-roca'}`}>{id === 'quiver' ? t('Para aprender y progresar todo el mes.') : t('Para quien surfea casi todos los días.')}</p>
+                        <p className="mt-4 flex items-baseline gap-2">
+                          <span className="whitespace-nowrap font-display text-[2.5rem] font-extrabold leading-none tabular-nums">{precio(anual ? p.anual : p.mensual)}</span>
+                          <span className={id === 'pro' ? 'text-[#fff4e0]/75' : 'text-roca'}>{t('al mes')}</span>
+                        </p>
+                        <p className={`mt-1 min-h-5 text-[0.8125rem] ${id === 'pro' ? 'text-[#fff4e0]/70' : 'text-roca'}`}>{anual ? t('Pago anual de {total}').replace('{total}', precio(p.anual * 12)) : t('Sin permanencia')}</p>
+                        <p className={`mt-4 border-t border-dashed pt-2 font-mono text-[0.8125rem] ${id === 'pro' ? 'border-[#fff4e0]/30 text-[#fff4e0]/80' : 'border-tinta/25 text-roca'}`}>
+                          {cuenta ? cuenta.nombre : t('Tu nombre aquí')} · {t('Socio desde {anio}').replace('{anio}', String(new Date().getFullYear()))}
+                        </p>
+                      </div>
+                      {/* Las tablas incluidas, de pie, a escala (las mismas del rack de la portada) */}
+                      <div className="order-first flex items-end gap-1.5 sm:order-none" role="img" aria-label={t('Tablas incluidas: {lista}').replace('{lista}', tablas.map((tb) => t(tb.categoria)).join(', '))}>
+                        {tablas.map((tb) => (
+                          <SiluetaVertical key={tb.slug} tabla={tb} escala={0.36} />
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <ul className="mt-5 flex-1 space-y-2.5 px-1 text-[0.9375rem]">
                   <li className="flex gap-2"><Check size={19} className="mt-0.5 shrink-0 text-ok" aria-hidden="true" />{id === 'quiver' ? t('Softboard, mid-length y longboard incluidas') : t('Todas las tablas incluidas, también fish y shortboard')}</li>
                   <li className="flex gap-2"><Check size={19} className="mt-0.5 shrink-0 text-ok" aria-hidden="true" />{t('Reservas hasta {n} días antes, hasta {m} días seguidos').replace('{n}', String(p.anticipacion)).replace('{m}', String(p.maxDias))}</li>
                   <li className="flex gap-2"><Check size={19} className="mt-0.5 shrink-0 text-ok" aria-hidden="true" />{t('{n} % de descuento en clases').replace('{n}', String(p.descuentoClases))}</li>
                   {p.lycraIncluida && <li className="flex gap-2"><Check size={19} className="mt-0.5 shrink-0 text-ok" aria-hidden="true" />{t('Lycra incluida en cada arriendo')}</li>}
                 </ul>
                 {activo || elegido === id ? (
-                  <div className="mt-6 rounded-2xl bg-ok/10 p-4 text-center" role="status">
+                  <div className="mt-6 rounded-md bg-ok/10 p-4 text-center" role="status">
                     <p className="font-bold text-ok">{t('Ya eres miembro de {plan}').replace('{plan}', p.nombre)}</p>
                     <Link to="/cuenta" className="mt-1 inline-block font-semibold underline underline-offset-4">{t('Ver mi cuenta')}</Link>
                   </div>
                 ) : (
-                  <button type="button" onClick={() => unirse(id)} className={`${btnPrimario} mt-6 w-full ${destacado ? '' : 'bg-tinta hover:bg-tinta/85'}`}>
+                  <button type="button" onClick={() => unirse(id)} className={`${btnPrimario} mt-6 w-full ${id === 'pro' ? '' : 'bg-tinta hover:bg-tinta/85'}`}>
                     {t('Unirme a {plan}').replace('{plan}', p.nombre)}
                   </button>
                 )}
@@ -116,34 +147,46 @@ export default function ClubPage() {
         <p className="mt-4 text-center text-[0.8125rem] text-roca">{t('Demostración: al unirte no se cobra nada; el plan solo queda marcado en tu cuenta.')}</p>
       </section>
 
-      {/* Cuándo conviene */}
+      {/* ¿Cuándo conviene?: una calculadora, no tres cajas fijas */}
       <section className="mx-auto max-w-6xl px-4 py-14 md:py-20" aria-labelledby="t-conviene">
         <h2 id="t-conviene" className="font-display text-[1.875rem] font-extrabold leading-tight md:text-[2.25rem]">{t('¿Cuándo conviene?')}</h2>
-        <p className="mt-2 max-w-2xl text-roca">{t('Una tabla del Quiver Club cuesta en promedio {precio} por día. Así se compara con la membresía anual:').replace('{precio}', precio(diaQuiver))}</p>
-        <div className="mt-8 grid gap-4 md:grid-cols-3">
-          {[2, 4, 8].map((dias) => {
-            const porDia = diaQuiver * dias;
-            const ahorro = porDia - PLANES.quiver.anual;
-            const max = diaQuiver * 8;
-            return (
-              <div key={dias} className="rounded-2xl border border-linea bg-espuma p-5">
-                <p className="font-display text-[1.25rem] font-extrabold">{t('{n} días al mes').replace('{n}', String(dias))}</p>
-                <div className="mt-4 space-y-2 text-[0.875rem]">
-                  <div>
-                    <div className="flex justify-between"><span className="text-roca">{t('Pagando por día')}</span><span className="font-bold tabular-nums">{precio(porDia)}</span></div>
-                    <div className="mt-1 h-2.5 rounded-full bg-arena"><div className="h-full rounded-full bg-[#C93A2F]" style={{ width: `${(porDia / max) * 100}%` }} /></div>
-                  </div>
-                  <div>
-                    <div className="flex justify-between"><span className="text-roca">{t('Con Quiver Club')}</span><span className="font-bold tabular-nums">{precio(PLANES.quiver.anual)}</span></div>
-                    <div className="mt-1 h-2.5 rounded-full bg-arena"><div className="h-full rounded-full bg-[#00869F]" style={{ width: `${(PLANES.quiver.anual / max) * 100}%` }} /></div>
-                  </div>
+        <p className="mt-2 max-w-2xl text-roca">
+          {t('Mueve la barra: cuántos días al mes sales al agua. Arrendar cuesta en promedio {club} por día (tablas del Quiver Club) y {pro} (todas las tablas).').replace('{club}', precio(diaQuiver)).replace('{pro}', precio(diaPro))}
+        </p>
+        <div className="mt-8 grid gap-8 rounded-md border-2 border-tinta bg-espuma p-5 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.6fr)] md:p-8">
+          <div>
+            <label htmlFor="dias-mes" className="font-semibold">{t('Días de surf al mes')}</label>
+            <p className="mt-1 font-display text-[3.5rem] font-extrabold leading-none tabular-nums">{dias}</p>
+            <input id="dias-mes" type="range" min={1} max={20} value={dias} onChange={(e) => setDias(Number(e.target.value))} className="mt-4 w-full accent-copihue" />
+            <div className="flex justify-between text-[0.8125rem] text-roca"><span>1</span><span>20</span></div>
+            <p className="mt-6 rounded-md bg-arena p-3 text-[0.9375rem]">
+              {t('Quiver Club conviene desde {n} días al mes; Quiver Pro, desde {m} (si usas fish o shortboard).')
+                .replace('{n}', String(Math.ceil((anual ? PLANES.quiver.anual : PLANES.quiver.mensual) / diaQuiver)))
+                .replace('{m}', String(Math.ceil((anual ? PLANES.pro.anual : PLANES.pro.mensual) / diaPro)))}
+            </p>
+          </div>
+          <div className="space-y-5" aria-live="polite">
+            {[
+              { nombre: t('Pagando por día'), valor: porDia, color: '#C93A2F' },
+              { nombre: 'Quiver Club', valor: anual ? PLANES.quiver.anual : PLANES.quiver.mensual, color: '#00869F' },
+              { nombre: 'Quiver Pro', valor: anual ? PLANES.pro.anual : PLANES.pro.mensual, color: '#0F2A30' },
+            ].map((f) => (
+              <div key={f.nombre}>
+                <div className="flex items-baseline justify-between gap-3">
+                  <span className="font-semibold">{f.nombre}</span>
+                  <span className="font-display text-[1.25rem] font-extrabold tabular-nums">{precio(f.valor)}</span>
                 </div>
-                <p className={`mt-4 font-bold ${ahorro > 0 ? 'text-ok' : 'text-roca'}`}>
-                  {ahorro > 0 ? t('Ahorras {precio}').replace('{precio}', precio(ahorro)) : t('Aún conviene pagar por día')}
-                </p>
+                <div className="mt-1.5 h-4 rounded-sm bg-arena">
+                  <div className="h-full rounded-sm transition-[width] duration-300" style={{ width: `${Math.min(100, (f.valor / topeBarra) * 100)}%`, background: f.color }} />
+                </div>
               </div>
-            );
-          })}
+            ))}
+            <p className={`border-t border-linea pt-4 text-[1.0625rem] font-bold ${ahorroClub > 0 ? 'text-ok' : 'text-roca'}`}>
+              {ahorroClub > 0
+                ? t('Con {n} días al mes, Quiver Club te ahorra {precio}.').replace('{n}', String(dias)).replace('{precio}', precio(ahorroClub))
+                : t('Con {n} días al mes todavía conviene pagar por día.').replace('{n}', String(dias))}
+            </p>
+          </div>
         </div>
       </section>
 
