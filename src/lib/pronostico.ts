@@ -26,9 +26,15 @@ export interface DiaPronostico {
   mareas: Extremo[];
   nivel: number[]; // nivel del mar, 24 valores (para dibujar la curva)
   confianza: Confianza;
+  /** Hora a hora (0–23): altura de ola (m), viento (km/h) y de dónde viene (grados). */
+  olasHora: number[];
+  vientoHora: number[];
+  vientoDirHora: number[];
+  salida: string; // "05:12"
+  puesta: string;
 }
 
-const CLAVE = 'quila-pronostico-v2';
+const CLAVE = 'quila-pronostico-v3';
 const VIGENCIA_MS = 60 * 60 * 1000;
 
 function cielo(codigo: number): Cielo {
@@ -66,11 +72,11 @@ const media = (xs: number[]) => xs.reduce((s, x) => s + x, 0) / Math.max(1, xs.l
 async function descargar(): Promise<DiaPronostico[]> {
   const tz = 'America%2FSao_Paulo';
   const [mar, clima] = await Promise.all([
-    fetch(`https://marine-api.open-meteo.com/v1/marine?latitude=${PLAYA.latMar}&longitude=${PLAYA.lonMar}&daily=wave_height_max,wave_direction_dominant,wave_period_max&hourly=sea_surface_temperature,sea_level_height_msl&timezone=${tz}&forecast_days=7`).then((r) => {
+    fetch(`https://marine-api.open-meteo.com/v1/marine?latitude=${PLAYA.latMar}&longitude=${PLAYA.lonMar}&daily=wave_height_max,wave_direction_dominant,wave_period_max&hourly=sea_surface_temperature,sea_level_height_msl,wave_height&timezone=${tz}&forecast_days=7`).then((r) => {
       if (!r.ok) throw new Error('mar');
       return r.json();
     }),
-    fetch(`https://api.open-meteo.com/v1/forecast?latitude=${PLAYA.lat}&longitude=${PLAYA.lon}&daily=wind_direction_10m_dominant,uv_index_max,temperature_2m_max,weather_code&hourly=wind_speed_10m,wind_direction_10m&timezone=${tz}&forecast_days=7`).then((r) => {
+    fetch(`https://api.open-meteo.com/v1/forecast?latitude=${PLAYA.lat}&longitude=${PLAYA.lon}&daily=wind_direction_10m_dominant,uv_index_max,temperature_2m_max,weather_code,sunrise,sunset&hourly=wind_speed_10m,wind_direction_10m&timezone=${tz}&forecast_days=7`).then((r) => {
       if (!r.ok) throw new Error('clima');
       return r.json();
     }),
@@ -108,6 +114,11 @@ async function descargar(): Promise<DiaPronostico[]> {
         .map((e) => ({ hora: hhmm(e.hora - desde), alto: e.alto, metros: Math.round(e.metros * 100) / 100 })),
       nivel: nivelTodo.slice(desde, desde + 25),
       confianza: d <= 1 ? 'alta' : d <= 3 ? 'media' : 'baja',
+      olasHora: (mar.hourly.wave_height as number[]).slice(desde, desde + 24).map((x) => x ?? 0),
+      vientoHora: vel.slice(desde, desde + 24).map((x) => Math.round(x ?? 0)),
+      vientoDirHora: dir.slice(desde, desde + 24).map((x) => x ?? 0),
+      salida: String(clima.daily.sunrise[d] ?? '').slice(11, 16) || '06:00',
+      puesta: String(clima.daily.sunset[d] ?? '').slice(11, 16) || '19:00',
     } satisfies DiaPronostico;
   });
 }
@@ -136,6 +147,12 @@ function deEjemplo(): DiaPronostico[] {
       mareas: extremos(nivel).map((e) => ({ hora: hhmm(e.hora), alto: e.alto, metros: Math.round(e.metros * 100) / 100 })),
       nivel,
       confianza: d <= 1 ? 'alta' : d <= 3 ? 'media' : 'baja',
+      // De ejemplo: mañana con terral suave, tarde con viento del mar
+      olasHora: Array.from({ length: 24 }, (_, h) => Math.round([1.2, 1.4, 0.9, 0.7, 1.1, 1.6, 1.3][d] * (0.8 + 0.2 * Math.sin((h + d) / 3.5)) * 100) / 100),
+      vientoHora: Array.from({ length: 24 }, (_, h) => Math.round(6 + Math.max(0, h - 10) * 2.2 + d)),
+      vientoDirHora: Array.from({ length: 24 }, (_, h) => (h < 11 ? 290 : 100)),
+      salida: '05:20',
+      puesta: '19:40',
     };
   });
 }
@@ -196,4 +213,72 @@ export function notaDelDia(d: DiaPronostico): string[] {
   if (d.cielo === 'lluvia' || d.cielo === 'tormenta') partes.push('Se esperan lluvias: revisa la pizarra antes de venir.');
   if (d.confianza === 'baja') partes.push('Falta para ese día: confírmalo la víspera.');
   return partes;
+}
+
+const aHoras = (hhmm: string) => {
+  const [h, m] = hhmm.split(':').map(Number);
+  return h + (m || 0) / 60;
+};
+
+/** Puntaje de una hora para surfear: viento (de tierra o suave suma; fuerte del mar resta),
+ *  marea media (ni muy llena ni muy vacía) y que haya ola. */
+export function puntajeHora(d: DiaPronostico, h: number): number {
+  const v = d.vientoHora[h] ?? 0, g = d.vientoDirHora[h] ?? 0, ola = d.olasHora[h] ?? 0;
+  let p = 0;
+  if (TERRAL(g)) p += v < 25 ? 2 : 0.5;
+  else p += v < 8 ? 1.5 : v < 15 ? 0.6 : v < 22 ? -0.4 : -1.6;
+  const min = Math.min(...d.nivel), max = Math.max(...d.nivel), rango = Math.max(0.05, max - min);
+  const n = ((d.nivel[h] ?? min) - min) / rango;
+  p += 1 - Math.abs(n - 0.5) * 2;
+  if (ola < 0.35) p -= 1.5;
+  return p;
+}
+
+export const DESDE_H = 6;
+export const HASTA_H = 20;
+
+/** Mejor bloque de horas con luz (al menos 2 h seguidas cerca del mejor puntaje del día). */
+export function mejorVentana(d: DiaPronostico): { desde: number; hasta: number } | null {
+  const luz0 = Math.ceil(aHoras(d.salida)), luz1 = Math.floor(aHoras(d.puesta));
+  const horas = [];
+  for (let h = Math.max(DESDE_H, luz0); h < Math.min(HASTA_H, luz1); h++) horas.push(h);
+  if (!horas.length) return null;
+  const pts = horas.map((h) => puntajeHora(d, h));
+  const mejor = Math.max(...pts);
+  if (mejor < 0.6) return null; // ninguna hora vale la pena
+  const umbral = mejor - 0.7;
+  let mejorBloque: { desde: number; hasta: number; suma: number } | null = null;
+  let i = 0;
+  while (i < horas.length) {
+    if (pts[i] < umbral) { i++; continue; }
+    let j = i, suma = 0;
+    while (j < horas.length && pts[j] >= umbral) { suma += pts[j]; j++; }
+    if (j - i >= 2 && (!mejorBloque || suma > mejorBloque.suma)) mejorBloque = { desde: horas[i], hasta: horas[j - 1] + 1, suma };
+    i = j;
+  }
+  if (!mejorBloque) {
+    const k = pts.indexOf(mejor);
+    return { desde: horas[k], hasta: horas[k] + 1 };
+  }
+  return { desde: mejorBloque.desde, hasta: Math.min(mejorBloque.hasta, mejorBloque.desde + 4) };
+}
+
+export type Veredicto = 'ideal' | 'cuidado' | 'poca' | 'otro';
+export type NivelVeredicto = 'Principiante' | 'Intermedio' | 'Avanzado';
+
+/** ¿Me conviene ir?, según el nivel: mira las olas y el viento en las horas con luz. */
+export function veredicto(d: DiaPronostico, nivel: NivelVeredicto): Veredicto {
+  const luz0 = Math.max(DESDE_H, Math.ceil(aHoras(d.salida))), luz1 = Math.min(HASTA_H, Math.floor(aHoras(d.puesta)));
+  const olas = d.olasHora.slice(luz0, luz1);
+  const ola = olas.length ? olas.reduce((a, b) => a + b, 0) / olas.length : d.olasM;
+  const ventana = mejorVentana(d);
+  const ventoso = !ventana && d.vientoKmh >= 25;
+  const tormenta = d.cielo === 'tormenta';
+  let v: Veredicto;
+  if (nivel === 'Principiante') v = ola <= 1.0 ? 'ideal' : ola <= 1.6 ? 'cuidado' : 'otro';
+  else if (nivel === 'Intermedio') v = ola < 0.6 ? 'poca' : ola <= 1.8 ? 'ideal' : ola <= 2.5 ? 'cuidado' : 'otro';
+  else v = ola < 0.7 ? 'poca' : ola <= 3 ? 'ideal' : 'cuidado';
+  // Viento fuerte del mar todo el día o tormenta: un escalón más prudente
+  if (ventoso || tormenta) v = v === 'ideal' ? 'cuidado' : v === 'cuidado' ? 'otro' : v;
+  return v;
 }

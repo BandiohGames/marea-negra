@@ -1,9 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PIZARRA, TABLAS, type NivelSurf } from '../data';
 import { useIdioma } from '../i18n/idioma';
 import { nombreTabla, useEstatura, useUnidades } from '../lib/estatura';
-import { cardinal, notaDelDia, PLAYA, usePronostico, type Cielo, type Confianza, type DiaPronostico } from '../lib/pronostico';
+import { cardinal, DESDE_H, HASTA_H, mejorVentana, notaDelDia, PLAYA, usePronostico, veredicto, type Cielo, type Confianza, type DiaPronostico, type NivelVeredicto, type Veredicto } from '../lib/pronostico';
 import { TuYLaTabla } from './Silueta';
 import { btnPrimario, Comparacion, Segmentos } from './ui';
 
@@ -77,35 +77,148 @@ function Puntos({ confianza }: { confianza: Confianza }) {
   );
 }
 
-/** Curva de la marea del día, dibujada con tiza, con pleamares y bajamares marcadas. */
-function CurvaMarea({ dia, esHoy }: { dia: DiaPronostico; esHoy: boolean }) {
-  const W = 240, H = 74, n = dia.nivel.length;
-  const min = Math.min(...dia.nivel), max = Math.max(...dia.nivel), rango = Math.max(0.05, max - min);
-  const x = (h: number) => (h / 24) * W;
-  // Margen arriba y abajo para que las horas de pleamar y bajamar no se corten
-  const y = (v: number) => 18 + (1 - (v - min) / rango) * (H - 38);
-  const ruta = dia.nivel.map((v, h) => `${h ? 'L' : 'M'}${x(h).toFixed(1)} ${y(v).toFixed(1)}`).join(' ');
-  const ahora = new Date();
-  const hAhora = ahora.getHours() + ahora.getMinutes() / 60;
+/** Franja del día (06–20 h) dibujada con tiza: viento hora a hora, olas, marea y la mejor ventana. */
+function VentanaDelDia({ dia, esHoy }: { dia: DiaPronostico; esHoy: boolean }) {
+  const { t, locale } = useIdioma();
+  const u = useUnidades();
+  // La franja se dibuja al ancho real de su caja (mínimo 640): el texto queda del mismo tamaño en
+  // cualquier pantalla, en vez de agrandarse con el SVG.
+  const caja = useRef<HTMLDivElement>(null);
+  const [W, setW] = useState(860);
+  useEffect(() => {
+    const el = caja.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([e]) => setW(Math.max(640, Math.round(e.contentRect.width))));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const dec = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
+  const IZQ = 78, DER = 14;
+  const x = (h: number) => IZQ + ((h - DESDE_H) / (HASTA_H - DESDE_H)) * (W - IZQ - DER);
+  const horas = Array.from({ length: HASTA_H - DESDE_H }, (_, i) => DESDE_H + i);
+  const ventana = mejorVentana(dia);
+  const aH = (s: string) => { const [h, m] = s.split(':').map(Number); return h + (m || 0) / 60; };
+  const salida = aH(dia.salida), puesta = aH(dia.puesta);
+  // Marea: solo el tramo visible
+  const nv = horas.concat(HASTA_H).map((h) => dia.nivel[h] ?? 0);
+  const nmin = Math.min(...dia.nivel), nmax = Math.max(...dia.nivel), nr = Math.max(0.05, nmax - nmin);
+  const yM = (v: number) => 150 + (1 - (v - nmin) / nr) * 34;
+  const ruta = nv.map((v, i) => `${i ? 'L' : 'M'}${x(DESDE_H + i).toFixed(1)} ${yM(v).toFixed(1)}`).join(' ');
+  const ahora = new Date(); const hAhora = ahora.getHours() + ahora.getMinutes() / 60;
+  const mph = u === 'imperial';
+  const etiquetaFila = (y: number, texto: string) => <text x={8} y={y} fill={TIZA_AMARILLA} fontSize="16.5" fontFamily="'Cabin Sketch', cursive" fontWeight="700">{texto}</text>;
+  const hh = (h: number) => `${String(h).padStart(2, '0')}:00`;
+
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="mt-1 h-auto w-full max-w-[16rem]" aria-hidden="true" focusable="false">
-      <g style={{ color: TIZA_CELESTE }}>
-        <path d={ruta} {...trazo} strokeWidth={2.2} filter="url(#tiza)" />
-        {n > 1 &&
-          dia.mareas.map((m) => {
-            const [hh, mm] = m.hora.split(':').map(Number);
-            const hx = hh + mm / 60;
-            const v = dia.nivel[Math.min(n - 1, Math.round(hx))];
+    <div className="mt-6">
+      <div className={`flex flex-wrap items-baseline gap-x-4 gap-y-1 ${MANO}`}>
+        <span className={`text-[1.25rem] ${SKETCH}`} style={{ color: TIZA_AMARILLA }}>{t('Ventana del día')}</span>
+        <span className="text-[1.25rem]">
+          {ventana ? (
+            <>{t('Mejor hora')}: <span className={`${SKETCH} text-[1.375rem]`}>{hh(ventana.desde)}–{hh(ventana.hasta)}</span></>
+          ) : (
+            t(esHoy ? 'Hoy no hay una buena ventana: mucho viento del mar o poca ola.' : 'Ese día no hay una buena ventana: mucho viento del mar o poca ola.')
+          )}
+        </span>
+        <span className="text-[1rem] text-[#f2efe6]/70">☼ {dia.salida} · ☾ {dia.puesta}</span>
+      </div>
+      {/* En el celular la franja se desliza; en pantallas anchas ocupa todo el ancho */}
+      <div ref={caja} className="-mx-1 mt-2 overflow-x-auto px-1 [scrollbar-width:thin]">
+        <svg viewBox={`0 0 ${W} 212`} width={W} height={212} className="block" role="img" aria-label={ventana ? `${t('Mejor hora')}: ${hh(ventana.desde)}–${hh(ventana.hasta)}` : t(esHoy ? 'Hoy no hay una buena ventana: mucho viento del mar o poca ola.' : 'Ese día no hay una buena ventana: mucho viento del mar o poca ola.')}>
+          {/* Antes del amanecer y después de la puesta de sol: sombreado */}
+          {salida > DESDE_H && <rect x={x(DESDE_H)} y="4" width={x(Math.min(salida, HASTA_H)) - x(DESDE_H)} height="186" fill="rgba(0,0,0,0.22)" rx="6" />}
+          {puesta < HASTA_H && <rect x={x(puesta)} y="4" width={x(HASTA_H) - x(puesta)} height="186" fill="rgba(0,0,0,0.22)" rx="6" />}
+          {/* La mejor ventana, encerrada con tiza amarilla */}
+          {ventana && (
+            <rect filter="url(#tiza)" x={x(ventana.desde) - 2} y="6" width={x(ventana.hasta) - x(ventana.desde) + 4} height="182" rx="12" fill="rgba(246,217,124,0.07)" stroke={TIZA_AMARILLA} strokeWidth="2.4" strokeDasharray="7 5" />
+          )}
+          {etiquetaFila(40, t('Viento'))}
+          {etiquetaFila(118, t('Olas'))}
+          {etiquetaFila(172, t('Marea'))}
+          {horas.map((h) => {
+            const cx = (x(h) + x(h + 1)) / 2;
+            const v = dia.vientoHora[h] ?? 0, g = dia.vientoDirHora[h] ?? 0;
+            const terral = g >= 225 && g <= 340;
+            const ola = dia.olasHora[h] ?? 0;
+            // Escala fija 0–2,5 m: un día parejo se ve parejo
+            const alto = Math.max(3, Math.min(1, ola / 2.5) * 46);
             return (
-              <g key={m.hora}>
-                <circle cx={x(hx)} cy={y(v)} r="3.2" fill="currentColor" />
-                <text x={Math.min(W - 14, Math.max(14, x(hx)))} y={m.alto ? y(v) - 7 : y(v) + 15} textAnchor="middle" fill={TIZA} fontSize="13" fontFamily="'Patrick Hand', cursive">{m.hora}</text>
+              <g key={h}>
+                {/* Flecha hacia donde sopla; las de viento de tierra (terral), en amarillo */}
+                <g filter="url(#tiza)" transform={`rotate(${g + 180} ${cx} 30)`} stroke={terral ? TIZA_AMARILLA : TIZA} strokeWidth="2.2" strokeLinecap="round" fill="none">
+                  <path d={`M${cx} 41 V19 M${cx - 5} 25 L${cx} 19 L${cx + 5} 25`} />
+                </g>
+                <text x={cx} y={60} textAnchor="middle" fill={TIZA} fillOpacity="0.85" fontSize="14" fontFamily="'Patrick Hand', cursive">{mph ? Math.round(v * 0.6214) : v}</text>
+                <rect filter="url(#tiza)" x={cx - 9} y={126 - alto} width="18" height={alto} rx="3" fill={TIZA_CELESTE} fillOpacity="0.75" />
+                {h % 2 === 0 && <text x={cx} y={120 - alto} textAnchor="middle" fill={TIZA} fillOpacity="0.85" fontSize="13.5" fontFamily="'Patrick Hand', cursive">{u === 'imperial' ? dec.format(ola * 3.281) : dec.format(ola)}</text>}
               </g>
             );
           })}
-        {esHoy && <line x1={x(hAhora)} x2={x(hAhora)} y1="2" y2={H} stroke={TIZA_AMARILLA} strokeWidth="1.6" strokeDasharray="3 4" />}
-      </g>
-    </svg>
+          <text x={W - DER} y={60} textAnchor="end" fill={TIZA} fillOpacity="0.55" fontSize="11" fontFamily="'Patrick Hand', cursive" dy="-22">{mph ? 'mph' : 'km/h'}</text>
+          <path d={ruta} filter="url(#tiza)" fill="none" stroke={TIZA_CELESTE} strokeWidth="2.2" strokeLinecap="round" />
+          {dia.mareas.filter((m) => aH(m.hora) >= DESDE_H && aH(m.hora) <= HASTA_H).map((m) => {
+            const hx = aH(m.hora), v = dia.nivel[Math.round(hx)] ?? 0;
+            return (
+              <g key={m.hora}>
+                <circle cx={x(hx)} cy={yM(v)} r="3.4" fill={TIZA_CELESTE} />
+                <text x={x(hx)} y={m.alto ? yM(v) - 8 : yM(v) + 16} textAnchor="middle" fill={TIZA} fontSize="14" fontFamily="'Patrick Hand', cursive">{m.alto ? '▲' : '▼'} {m.hora}</text>
+              </g>
+            );
+          })}
+          {horas.filter((h) => h % 2 === 0).concat(HASTA_H).map((h) => (
+            <text key={h} x={x(h)} y={207} textAnchor="middle" fill={TIZA} fillOpacity="0.75" fontSize="14.5" fontFamily="'Patrick Hand', cursive">{String(h).padStart(2, '0')}</text>
+          ))}
+          {esHoy && hAhora > DESDE_H && hAhora < HASTA_H && (
+            <g>
+              <line x1={x(hAhora)} x2={x(hAhora)} y1="4" y2="192" stroke={TIZA_AMARILLA} strokeWidth="1.6" strokeDasharray="3 4" />
+              <text x={x(hAhora)} y="200" textAnchor="middle" fill={TIZA_AMARILLA} fontSize="11" fontFamily="'Patrick Hand', cursive" dy="-2">{t('ahora')}</text>
+            </g>
+          )}
+        </svg>
+      </div>
+      <p className={`mt-1 text-[0.9375rem] text-[#f2efe6]/70 ${MANO}`}>
+        {t('Flechas: hacia dónde sopla el viento; en amarillo, viento de tierra (el mejor). Barras: altura de la ola.')}
+      </p>
+    </div>
+  );
+}
+
+const MARCAS: Record<Veredicto, { color: string; texto: string; dibujo: string }> = {
+  ideal: { color: '#bfe5a6', texto: 'Ideal', dibujo: 'M3 11 L8 16 L18 4' },
+  cuidado: { color: TIZA_AMARILLA, texto: 'Con cuidado', dibujo: 'M2 11 C5 6 8 6 10 10 S15 15 18 9' },
+  poca: { color: TIZA_CELESTE, texto: 'Poca ola', dibujo: 'M2 12 H18' },
+  otro: { color: '#f4a9a1', texto: 'Mejor otro día', dibujo: 'M4 4 L16 16 M16 4 L4 16' },
+};
+
+/** ¿Me conviene ir?, por nivel. Tocar un nivel cambia la tarjeta de la tabla. */
+function Veredictos({ dia, nivel, onNivel }: { dia: DiaPronostico; nivel: NivelSurf; onNivel: (n: NivelSurf) => void }) {
+  const { t } = useIdioma();
+  return (
+    <div>
+      <p className={`text-[1.25rem] ${SKETCH}`} style={{ color: TIZA_AMARILLA }}>{t('¿Me conviene ir?')}</p>
+      <ul className="mt-2 space-y-1">
+        {NIVELES.map(([n]) => {
+          const v = veredicto(dia, n as NivelVeredicto);
+          const m = MARCAS[v];
+          return (
+            <li key={n}>
+              <button
+                type="button"
+                aria-pressed={nivel === n}
+                onClick={() => onNivel(n)}
+                className={`flex min-h-11 w-full items-center gap-3 rounded-lg px-2 text-left ${MANO} text-[1.1875rem] hover:bg-white/5 ${nivel === n ? 'bg-white/[0.07]' : ''}`}
+              >
+                <svg viewBox="0 0 20 20" className="h-6 w-6 shrink-0" aria-hidden="true">
+                  <path filter="url(#tiza)" d={m.dibujo} fill="none" stroke={m.color} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+                <span className="min-w-[7.5rem]">{t(n)}</span>
+                <span style={{ color: m.color }}>{t(m.texto)}</span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 }
 
@@ -236,7 +349,10 @@ export function PizarraDelDia() {
             <span className="inline-flex items-center gap-1.5"><Puntos confianza={d.confianza} /> {t(nombresConfianza[d.confianza])}</span>
           </p>
 
-          <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] 2xl:grid-cols-[minmax(0,1.5fr)_minmax(0,0.85fr)_minmax(0,1fr)] 2xl:gap-10">
+          {/* A: la ventana del día, a todo el ancho de la pizarra */}
+          <VentanaDelDia dia={d} esHoy={indice === 0} />
+
+          <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] 2xl:grid-cols-[minmax(0,1.5fr)_minmax(0,0.85fr)_minmax(0,1fr)] 2xl:gap-10">
             {/* En pantallas anchas se reparte en tres columnas: datos, nota y tabla */}
             <div className="flex min-w-0 flex-col 2xl:contents">
               <dl className="grid grid-cols-2 gap-x-5 gap-y-7 sm:gap-x-8">
@@ -248,11 +364,13 @@ export function PizarraDelDia() {
                     </dt>
                     <dd className={`mt-1 whitespace-nowrap text-[2.125rem] leading-none sm:text-[2.75rem] md:text-[3.25rem] ${SKETCH}`}>{x.valor}</dd>
                     <dd className={`mt-2 text-[1.0625rem] leading-snug text-[#f2efe6]/85 ${MANO}`}>{x.detalle}</dd>
-                    {x.id === 'marea' && <CurvaMarea dia={d} esHoy={indice === 0} />}
                   </div>
                 ))}
               </dl>
-              <figure className="mt-8 2xl:mt-0 2xl:border-l-2 2xl:border-dashed 2xl:border-[#f2efe6]/25 2xl:pl-8">
+              <div className="mt-8 2xl:mt-0 2xl:border-l-2 2xl:border-dashed 2xl:border-[#f2efe6]/25 2xl:pl-8">
+              {/* B: ¿me conviene ir?, por nivel */}
+              <Veredictos dia={d} nivel={nivel} onNivel={setNivel} />
+              <figure className="mt-7">
                 <figcaption className={`text-[1.25rem] ${SKETCH}`} style={{ color: TIZA_AMARILLA }}>{t('Nota del instructor')}</figcaption>
                 <blockquote className={`mt-1 text-[1.25rem] leading-relaxed ${MANO}`}>
                   {notaDelDia(d).map((k) => t(k).replace('{hora}', d.terralHasta ?? '')).join(' ')}
@@ -261,6 +379,7 @@ export function PizarraDelDia() {
                   <path filter="url(#tiza)" d="M2 6 C60 2 120 8 180 4 S260 7 298 3" fill="none" stroke={TIZA_AMARILLA} strokeWidth="2" strokeLinecap="round" />
                 </svg>
               </figure>
+              </div>
             </div>
 
             {/* La tabla recomendada: un papel pegado con cinta sobre la pizarra */}
