@@ -75,7 +75,7 @@ export const PT: Record<string, string> = {
   "Cómo funciona el arriendo": "Como funciona o aluguel",
   "Tres pasos, sin llamadas": "Três passos, sem ligações",
   "Temporada 2026 · Costa de ejemplo": "Temporada 2026 · a praia de exemplo, Costa de exemplo",
-  "Tablas con alma para olas de agua tibia.": "Pranchas com alma para ondas de água quente.",
+  "Mídete con el quiver antes de salir al agua.": "Meça-se com o quiver antes de cair na água.",
   "Arrienda tu quiver o aprende a leer el mar en la playa de ejemplo. Tablas revisadas, lycras con protección UV y clases con instructores que explican cada paso.": "Alugue seu quiver ou aprenda a ler o mar na praia de exemplo. Pranchas revisadas, lycras com proteção UV e aulas com instrutores que explicam cada passo.",
   "Explorar quiver en arriendo": "Explorar o quiver para alugar",
   "Ver programas de escuela": "Ver programas da escola",

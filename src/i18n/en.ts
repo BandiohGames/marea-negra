@@ -80,7 +80,7 @@ export const EN: Record<string, string> = {
   "Cómo funciona el arriendo": "How renting works",
   "Tres pasos, sin llamadas": "Three steps, no calls",
   "Temporada 2026 · Costa de ejemplo": "2026 season · Example coast",
-  "Tablas con alma para olas de agua tibia.": "Boards with soul for warm-water waves.",
+  "Mídete con el quiver antes de salir al agua.": "Size up the quiver before you paddle out.",
   "Arrienda tu quiver o aprende a leer el mar en la playa de ejemplo. Tablas revisadas, lycras con protección UV y clases con instructores que explican cada paso.": "Rent your quiver or learn to read the sea at the example beach. Checked boards, UV rash guards and lessons with instructors who explain every step.",
   "Explorar quiver en arriendo": "Explore the rental quiver",
   "Ver programas de escuela": "See school programs",

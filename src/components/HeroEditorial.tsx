@@ -52,9 +52,9 @@ export function HeroEditorial() {
           </p>
           <h1
             id="titulo-portada"
-            className="font-retro mx-auto mt-4 max-w-4xl text-[2.75rem] leading-[1.02] text-[#fff4e0] [text-shadow:0_3px_0_rgba(15,42,48,0.18),0_10px_30px_rgba(15,42,48,0.25)] sm:text-[3.75rem] lg:text-[5rem]"
+            className="font-retro mx-auto mt-4 max-w-4xl [text-wrap:balance] text-[2.75rem] leading-[1.02] text-[#fff4e0] [text-shadow:0_3px_0_rgba(15,42,48,0.18),0_10px_30px_rgba(15,42,48,0.25)] sm:text-[3.75rem] lg:text-[5rem]"
           >
-            {t('Tablas con alma para olas de agua tibia.')}
+            {t('Mídete con el quiver antes de salir al agua.')}
           </h1>
           <p className="mx-auto mt-6 max-w-xl text-[1.0625rem] font-medium leading-[1.6] text-[#fff4e0]/90">
             {t('Arrienda tu quiver o aprende a leer el mar en la playa de ejemplo. Tablas revisadas, lycras con protección UV y clases con instructores que explican cada paso.')}
