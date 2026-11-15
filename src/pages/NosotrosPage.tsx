@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { Migaja, Titulo } from '../components/ui';
 import { useIdioma } from '../i18n/idioma';
 import { BandaFoto } from '../components/Fondos';
+import { SelloPlaya } from '../components/Encabezados';
 
 // Un día en el local, de la apertura al cierre. Concreto y verificable (horarios del sitio),
 // en vez de una tríada de "valores" genéricos.
@@ -20,7 +21,11 @@ export default function NosotrosPage() {
       {/* Encabezado con foto: el título se monta sobre la parte desvanecida */}
       <BandaFoto nombre="club" />
       <div className="relative mx-auto -mt-24 max-w-6xl px-4 pb-10 sm:-mt-28 md:-mt-36 md:pb-16">
-      <Migaja items={[{ to: '/', label: 'Inicio' }, { label: 'El club' }]} />
+      <div className="flex items-start justify-between gap-4">
+        <Migaja items={[{ to: '/', label: 'Inicio' }, { label: 'El club' }]} />
+        {/* Sello de correo sobre la foto: dónde queda la playa y qué hora es allá */}
+        <div className="-mt-16 shrink-0 sm:-mt-24"><SelloPlaya /></div>
+      </div>
 
       <div className="mt-8 grid gap-10 lg:grid-cols-[1fr_0.9fr]">
         <div>

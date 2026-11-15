@@ -5,7 +5,7 @@ import { CATEGORIAS, TABLAS, type Nivel } from '../data';
 import { rangoLitros } from '../lib/precios';
 import { campo, ControlEstatura, SelectorUnidades, EstadoVacio, Migaja, TarjetaTabla, Titulo } from '../components/ui';
 import { useIdioma } from '../i18n/idioma';
-import { BandaFoto } from '../components/Fondos';
+import { QuiverDePie } from '../components/Encabezados';
 
 const NIVELES: Nivel[] = ['Principiante', 'Intermedio', 'Avanzado'];
 const ORDEN_CATEGORIA = new Map(CATEGORIAS.map((c, i) => [c.id, i]));
@@ -144,12 +144,16 @@ export default function TablasPage() {
 
   return (
     <>
-      {/* Encabezado con foto: el título se monta sobre la parte desvanecida */}
-      <BandaFoto nombre="arriendo" />
-      <div className="relative mx-auto -mt-24 max-w-6xl px-4 pb-10 sm:-mt-28 md:-mt-36 md:pb-16">
+      {/* Encabezado: todo el quiver de pie, a escala (en vez de una foto difuminada) */}
+      <div className="relative mx-auto max-w-6xl px-4 pb-10 pt-8 md:pb-16">
       <Migaja items={[{ to: '/', label: 'Inicio' }, { label: 'Arriendo de tablas' }]} />
-      <Titulo as="h1" className="mt-6">{t('Elige tu tabla')}</Titulo>
-      <p className="mt-3 max-w-2xl text-roca">{t('Medidas en centímetros, con su equivalente en pies y pulgadas. Precios ilustrativos para esta demostración.')}</p>
+      <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:items-end">
+        <div>
+          <Titulo as="h1">{t('Elige tu tabla')}</Titulo>
+          <p className="mt-3 max-w-2xl text-roca">{t('Medidas en centímetros, con su equivalente en pies y pulgadas. Precios ilustrativos para esta demostración.')}</p>
+        </div>
+        <QuiverDePie />
+      </div>
 
       {/* Filtros: categoría como botones; búsqueda, nivel, volumen y tu estatura */}
       <div className="mt-8 rounded-2xl bg-espuma p-4 md:p-5">

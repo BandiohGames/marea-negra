@@ -1,7 +1,8 @@
 import { useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { INSTRUCTORES, PROGRAMAS, HORARIOS } from '../data';
-import { btnPrimario, Migaja, Titulo } from '../components/ui';
+import { btnPrimario, Migaja } from '../components/ui';
+import { LetreroMadera } from '../components/Encabezados';
 import { useIdioma } from '../i18n/idioma';
 import { BandaFoto } from '../components/Fondos';
 import { datosPanel } from '../lib/simulacion';
@@ -53,7 +54,7 @@ export default function EscuelaPage() {
       <BandaFoto nombre="escuela" />
       <div className="relative mx-auto -mt-24 max-w-6xl px-4 pb-10 sm:-mt-28 md:-mt-36 md:pb-16">
         <Migaja items={[{ to: '/', label: 'Inicio' }, { label: 'Escuela de surf' }]} />
-        <Titulo as="h1" className="mt-6">{t('Aprende a leer el mar')}</Titulo>
+        <h1 className="mt-2"><LetreroMadera>{t('Aprende a leer el mar')}</LetreroMadera></h1>
         <p className="mt-4 max-w-2xl text-[1.0625rem] text-roca">
           {t('Las clases son de hasta 4 alumnos y el instructor entra al agua contigo. Incluyen lycra, tabla y seguro. Antes de empezar miramos la corriente y la rompiente, y vemos en qué nivel estás.')}
         </p>

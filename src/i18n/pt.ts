@@ -1046,4 +1046,6 @@ export const PT: Record<string, string> = {
   "Cierra el local": "A loja fecha",
   "Se anotan los golpes del día y se deja la pizarra lista para mañana.": "Anotamos as batidas do dia e deixamos a lousa pronta para amanhã.",
   "¿Quieres pasar por el local? Escríbenos": "Quer passar na loja? Escreva para a gente",
+  "Las {n} tablas a escala. Toca una para ver su ficha.": "As {n} pranchas em escala. Toque em uma para ver a ficha.",
+  "Sello: Praia da Ferrugem, playa de referencia; hora local {hora}": "Selo: Praia da Ferrugem, praia de referência; hora local {hora}",
 };
