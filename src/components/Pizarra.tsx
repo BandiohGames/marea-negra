@@ -190,7 +190,7 @@ export function PizarraDelDia() {
     <section className="pb-14 pt-2 md:pb-20 md:pt-4" aria-labelledby="titulo-pizarra">
       <FiltroTiza />
       <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 sm:flex-row sm:items-end sm:justify-between">
-        <h2 id="titulo-pizarra" className="font-display text-[1.875rem] font-extrabold leading-[1.05] tracking-[-0.025em] md:text-[2.5rem]">
+        <h2 id="titulo-pizarra" className="scroll-mt-32 font-display text-[1.875rem] font-extrabold leading-[1.05] tracking-[-0.025em] md:text-[2.5rem]">
           {t('La pizarra')}
         </h2>
         <p className="ancho-condensado max-w-md text-[0.9375rem] font-semibold text-roca sm:text-right">

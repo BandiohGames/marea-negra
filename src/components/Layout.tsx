@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
+import { useUnidades } from '../lib/estatura';
 import { cardinal, usePronostico } from '../lib/pronostico';
 import { Link, NavLink, UNSAFE_LocationContext, useLocation, useNavigationType, useOutlet } from 'react-router-dom';
 import { CircleUserRound, Menu, ShoppingBag, X } from 'lucide-react';
@@ -20,6 +21,12 @@ const NAV = [
 const NAV_MOVIL = [...NAV, { to: '/preguntas-frecuentes', label: 'Preguntas' }, { to: '/contacto', label: 'Contacto' }];
 
 const subirArriba = () => window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
+/** Con un ancla en la dirección (/#titulo-pizarra) baja hasta ella cuando ya está dibujada; si no, arriba. */
+const irAlInicioOAncla = (hash: string, suave = false) => {
+  if (!hash) return subirArriba();
+  const ir = () => document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView({ block: 'start', behavior: suave ? 'smooth' : ('instant' as ScrollBehavior) });
+  requestAnimationFrame(() => requestAnimationFrame(ir));
+};
 const sinMovimiento = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const ENTRA_MS = 460; // la ola sube y cubre (animación de 440 ms)
@@ -64,13 +71,13 @@ function TransicionOla() {
     if (pathname === rutaMostrada) return;
     if (sinMovimiento()) {
       setRutaMostrada(pathname);
-      subirArriba();
+      irAlInicioOAncla(ubicacion.hash);
       return;
     }
     setFase('entra');
     const cubre = window.setTimeout(() => {
       setRutaMostrada(pathname);
-      subirArriba();
+      irAlInicioOAncla(ubicacion.hash);
       setFase('sale');
     }, ENTRA_MS);
     const termina = window.setTimeout(() => setFase('quieta'), ENTRA_MS + SALE_MS);
@@ -80,6 +87,12 @@ function TransicionOla() {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname]);
+
+  // Ancla dentro de la misma página (por ejemplo, desde el pie en el inicio): baja suave hasta ella
+  useEffect(() => {
+    if (ubicacion.hash && pathname === rutaMostrada) irAlInicioOAncla(ubicacion.hash, !sinMovimiento());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ubicacion.hash, ubicacion.key]);
 
   // Si la ruta mostrada es la actual se usa el contenido vivo; si no, el último de la página anterior.
   const contenido =
@@ -445,44 +458,64 @@ function Cabecera() {
 }
 
 function PieDePagina() {
-  const { t } = useIdioma();
-  const enlace = 'inline-flex min-h-9 items-center text-arena/85 hover:text-sol';
-  return (
-    <footer className="bg-tinta text-arena">
-      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 md:grid-cols-4">
-        <div>
-          <span className="inline-flex rounded-full bg-arena py-1.5 pl-1.5 pr-4"><Logo variante="compacto" /></span>
-          <p className="mt-5 max-w-xs text-[0.9375rem] leading-relaxed text-arena/80">
-            {t('Tablas bien mantenidas y clases para aprender a leer el mar de la playa de ejemplo.')}
-          </p>
-        </div>
+  const { t, locale, idioma } = useIdioma();
+  const u = useUnidades();
+  const hoy = usePronostico().dias[0];
+  const imperial = u === 'imperial';
+  const dec = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
+  const alta = hoy.mareas.find((m) => m.alto && m.hora >= '06:00') ?? hoy.mareas.find((m) => m.alto);
+  const enlace = 'inline-flex min-h-10 items-center text-arena/85 underline-offset-4 hover:text-sol hover:underline';
+  const punto = <span aria-hidden="true" className="px-2 text-arena/30">·</span>;
+  const servicios: [string, string][] = [['/tablas', 'Arriendo de tablas'], ['/escuela', 'Escuela de surf'], ['/club', 'Membresía'], ['/reservar', 'Reservar'], ['/consultar', 'Consultar reserva'], ['/carrito', 'Carrito']];
+  const club: [string, string][] = [['/nosotros', 'Nosotros'], ['/preguntas-frecuentes', 'Preguntas frecuentes'], ['/contacto', 'Contacto'], ['/privacidad', 'Privacidad'], ['/terminos', 'Términos y condiciones'], ['/creditos', 'Créditos de fotos']];
+  const fila = (lista: [string, string][]) => (
+    <ul className="flex flex-wrap items-center text-[0.9375rem]">
+      {lista.map(([a, n], i) => (
+        <li key={a} className="flex items-center">
+          <Link className={enlace} to={a}>{t(n)}</Link>
+          {i < lista.length - 1 && punto}
+        </li>
+      ))}
+    </ul>
+  );
+  const dato = (etiqueta: string, valor: string) => (
+    <span className="whitespace-nowrap">
+      <span className="text-[#f6d97c]">{etiqueta}</span> {valor}
+    </span>
+  );
 
-        <nav aria-label={t('Pie de página')} className="grid grid-cols-2 gap-8 md:col-span-2">
+  return (
+    <footer className="overflow-hidden bg-tinta text-arena">
+      {/* Franja de pizarra: lo último que mira alguien antes de decidir si viene hoy */}
+      <div className="border-b-4 border-[#6b4529] bg-[#24322e]">
+        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-5 font-['Patrick_Hand',cursive] text-[1.1875rem] leading-snug text-[#f2efe6] md:flex-row md:items-center md:justify-between">
+          <p className="flex flex-wrap items-center gap-x-5 gap-y-1">
+            <span className="font-['Cabin_Sketch',cursive] text-[1.375rem] font-bold text-[#f2efe6]">{t('Hoy en el agua')}</span>
+            {dato(t('Olas'), imperial ? `${dec.format(hoy.olasM * 3.281)} ft` : `${dec.format(hoy.olasM)} m`)}
+            {dato(t('Viento'), `${imperial ? `${Math.round(hoy.vientoKmh * 0.6214)} mph` : `${hoy.vientoKmh} km/h`} ${t('del {dir}').replace('{dir}', cardinal(hoy.vientoDir, idioma))}`)}
+            {dato(t('Agua'), imperial ? `${Math.round(hoy.aguaC * 1.8 + 32)} °F` : `${hoy.aguaC} °C`)}
+            {alta && dato(t('Marea alta'), alta.hora)}
+          </p>
+          <Link to="/#titulo-pizarra" className="inline-flex min-h-11 shrink-0 items-center gap-1 text-[#f6d97c] underline decoration-[#f6d97c]/60 decoration-2 underline-offset-4 hover:decoration-[#f6d97c]">
+            {t('Ver la pizarra completa')} →
+          </Link>
+        </div>
+      </div>
+
+      <div className="mx-auto grid max-w-6xl gap-10 px-4 pb-4 pt-12 md:grid-cols-[minmax(0,1fr)_auto] md:gap-16">
+        <nav aria-label={t('Pie de página')} className="space-y-5">
           <div>
-            <p className="ancho-condensado mb-2 text-[0.9375rem] font-bold text-sol">{t('Servicios')}</p>
-            <ul className="text-[0.9375rem]">
-              <li><Link className={enlace} to="/tablas">{t('Arriendo de tablas')}</Link></li>
-              <li><Link className={enlace} to="/escuela">{t('Escuela de surf')}</Link></li>
-              <li><Link className={enlace} to="/reservar">{t('Reservar')}</Link></li>
-              <li><Link className={enlace} to="/consultar">{t('Consultar reserva')}</Link></li>
-              <li><Link className={enlace} to="/carrito">{t('Carrito')}</Link></li>
-            </ul>
+            <p className="ancho-condensado mb-1 text-[0.875rem] font-bold uppercase tracking-[0.14em] text-sol">{t('Servicios')}</p>
+            {fila(servicios)}
           </div>
           <div>
-            <p className="ancho-condensado mb-2 text-[0.9375rem] font-bold text-sol">{t('Club')}</p>
-            <ul className="text-[0.9375rem]">
-              <li><Link className={enlace} to="/nosotros">{t('Nosotros')}</Link></li>
-              <li><Link className={enlace} to="/preguntas-frecuentes">{t('Preguntas frecuentes')}</Link></li>
-              <li><Link className={enlace} to="/contacto">{t('Contacto')}</Link></li>
-              <li><Link className={enlace} to="/privacidad">{t('Privacidad')}</Link></li>
-              <li><Link className={enlace} to="/terminos">{t('Términos y condiciones')}</Link></li>
-              <li><Link className={enlace} to="/creditos">{t('Créditos de fotos')}</Link></li>
-            </ul>
+            <p className="ancho-condensado mb-1 text-[0.875rem] font-bold uppercase tracking-[0.14em] text-sol">{t('Club')}</p>
+            {fila(club)}
           </div>
         </nav>
 
-        <div className="text-[0.9375rem] text-arena/85">
-          <p className="ancho-condensado mb-2 text-[0.9375rem] font-bold text-sol">{t('Contacto')}</p>
+        <div className="text-[0.9375rem] text-arena/85 md:max-w-[17rem]">
+          <p className="ancho-condensado mb-1 text-[0.875rem] font-bold uppercase tracking-[0.14em] text-sol">{t('Contacto')}</p>
           <p>{t(NEGOCIO.direccion)}</p>
           <p className="mt-2">{t(NEGOCIO.telefono)}</p>
           <p className="mt-1 break-words">{t(NEGOCIO.email)}</p>
@@ -491,7 +524,15 @@ function PieDePagina() {
           </a>
         </div>
       </div>
-      <div className="border-t border-arena/15">
+
+      {/* Firma: el nombre del club enorme, en contorno, completo y sin letras encimadas */}
+      <div className="mx-auto max-w-6xl px-4" aria-hidden="true">
+        <p className="select-none whitespace-nowrap font-display pb-6 pt-2 text-[clamp(2.75rem,12vw,9.5rem)] font-black leading-none tracking-[0.03em] text-transparent [font-kerning:none] [-webkit-text-stroke:1.5px_rgba(230,236,233,0.28)]">
+          {/* La barra de la "f" es larga hacia la izquierda: un poco de aire para que no toque la "r" */}
+          Quila Sur<span className="ml-[0.07em]">f</span>
+        </p>
+      </div>
+      <div className="relative border-t border-arena/15 bg-tinta">
         <p className="mx-auto max-w-6xl px-4 py-5 text-[0.8125rem] text-arena/70">
           © {new Date().getFullYear()} {NEGOCIO.nombre}. {t('Demostración: precios, datos y opiniones son ilustrativos.')}{' '}
           <Link to="/admin" className="underline underline-offset-2 hover:text-arena">{t('Panel del dueño')}</Link>{' · '}

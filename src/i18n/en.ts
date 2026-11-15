@@ -977,4 +977,7 @@ export const EN: Record<string, string> = {
   "Fondos de la portada": "Front page backgrounds",
   "Se usa como foto fija y, separada en cielo, nubes, mar, espuma y arena, en la versión por capas.": "Used as the still photo and, split into sky, clouds, sea, foam and sand, in the layered version.",
   "Recortes de revista": "Magazine cutouts",
+  "Hoy en el agua": "Today in the water",
+  "Ver la pizarra completa": "See the full board",
+  "del {dir}": "from the {dir}",
 };

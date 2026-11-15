@@ -995,4 +995,7 @@ export const PT: Record<string, string> = {
   "Fondos de la portada": "Fundos da capa",
   "Se usa como foto fija y, separada en cielo, nubes, mar, espuma y arena, en la versión por capas.": "Usada como foto fixa e, separada em céu, nuvens, mar, espuma e areia, na versão em camadas.",
   "Recortes de revista": "Recortes de revista",
+  "Hoy en el agua": "Hoje na água",
+  "Ver la pizarra completa": "Ver a lousa completa",
+  "del {dir}": "do {dir}",
 };
