@@ -95,6 +95,28 @@ select {
   }
 }
 
+.sombra-palmera {
+  /* La palmera está a la derecha, fuera de la pantalla: la sombra se mece desde el tronco */
+  transform-origin: 85% 95%;
+  animation: sombra-mece 9s ease-in-out infinite alternate;
+  will-change: transform;
+}
+.sombra-palmera-2 {
+  /* La otra palmera (imagen en espejo: su tronco sale por la izquierda), a otro ritmo */
+  transform-origin: 15% 95%;
+  animation: sombra-mece-2 11.5s ease-in-out infinite alternate;
+}
+@keyframes sombra-mece-2 {
+  0% { transform: rotate(1.4deg); }
+  55% { transform: rotate(-0.9deg) translate3d(5px, 2px, 0); }
+  100% { transform: rotate(-1.8deg) translate3d(2px, -2px, 0); }
+}
+@keyframes sombra-mece {
+  0% { transform: rotate(-1.6deg) translate3d(0, 0, 0); }
+  45% { transform: rotate(0.8deg) translate3d(-6px, 2px, 0); }
+  100% { transform: rotate(2deg) translate3d(-3px, -2px, 0); }
+}
+
 .ola-animada {
   animation: deriva-ola var(--dur, 14s) linear infinite;
   will-change: transform;

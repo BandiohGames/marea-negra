@@ -157,6 +157,27 @@ function Cuerpo({ tabla, color, clipId, realista = false }: { tabla: Tabla; colo
   );
 }
 
+/** Foto real de la tabla para el rack, ya enderezada y ajustada a su contorno exacto (script desde
+ *  la foto más de frente de sus unidades, ver fotos/tablas/CREDITOS.md). Los modelos sin foto
+ *  se dibujan. */
+const FOTO_RACK: Record<string, string> = Object.fromEntries(
+  [
+    'fish-5-10',
+    'fish-5-7',
+    'longboard-9-0',
+    'longboard-9-2',
+    'mid-7-2',
+    'mid-7-6',
+    'shortboard-5-11',
+    'shortboard-6-0',
+    'softboard-6-6',
+    'softboard-7-0',
+    'softboard-8-0',
+    'softboard-infantil-150',
+    'softboard-infantil-170',
+  ].map((slug) => [slug, `/fotos/tablas/rack/${slug}.webp`]),
+);
+
 /** Tabla de pie (nariz arriba), dibujada a `escala` píxeles por centímetro. */
 export function SiluetaVertical({ tabla, escala, resaltada = false, className = '' }: { tabla: Tabla; escala: number; resaltada?: boolean; className?: string }) {
   const id = useId();
@@ -179,8 +200,16 @@ export function SiluetaVertical({ tabla, escala, resaltada = false, className = 
           <path d={d} stroke="#F7F9F7" strokeWidth={6} vectorEffect="non-scaling-stroke" />
         </g>
       )}
-      {/* En el rack de la portada las tablas se ven grandes: ahí va el acabado con volumen */}
-      <Cuerpo tabla={tabla} color={colorDe(tabla)} clipId={id} realista />
+      {FOTO_RACK[tabla.slug] ? (
+        // Foto real: ya viene con la forma exacta; encima solo un filo de canto para que no se vea pegada
+        <>
+          <image href={FOTO_RACK[tabla.slug]} x={0} y={0} width={tabla.anchoCm} height={tabla.largoCm} preserveAspectRatio="none" />
+          <path d={d} fill="none" stroke="rgba(15,42,48,0.55)" strokeWidth={1} vectorEffect="non-scaling-stroke" />
+        </>
+      ) : (
+        // En el rack de la portada las tablas se ven grandes: ahí va el acabado con volumen
+        <Cuerpo tabla={tabla} color={colorDe(tabla)} clipId={id} realista />
+      )}
     </svg>
   );
 }

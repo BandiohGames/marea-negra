@@ -86,6 +86,25 @@ function BuscadorRapido() {
   );
 }
 
+/** Arena clara de la playa (la misma de la portada con foto, capas y recortes). */
+const ARENA_PLAYA = GEOMETRIA.recortes.arena;
+
+/** Sombras de dos palmeras que están fuera de la pantalla (una grande a la derecha y otra más chica
+ *  a la izquierda, en espejo): se mecen despacio sobre la arena y la pizarra. Cada una es una sola
+ *  imagen con una animación de transform (barata para el navegador). Sobre la pizarra oscura el
+ *  multiply casi no cambia nada, así la tiza se sigue leyendo. */
+function SombrasPalmeras() {
+  const base = 'pointer-events-none absolute z-10 select-none mix-blend-multiply';
+  return (
+    <>
+      <img src="/fotos/recortes/sombra-palmera.webp" alt="" aria-hidden="true" decoding="async"
+        className={`sombra-palmera ${base} -right-[22%] top-[1%] w-[120vw] max-w-[1250px] opacity-[0.3] sm:-right-[10%] sm:w-[78vw]`} />
+      <img src="/fotos/recortes/sombra-palmera-2.webp" alt="" aria-hidden="true" decoding="async"
+        className={`sombra-palmera sombra-palmera-2 ${base} -left-[34%] top-[2%] w-[85vw] max-w-[780px] opacity-[0.25] sm:-left-[16%] sm:w-[50vw]`} />
+    </>
+  );
+}
+
 export default function HomePage() {
   const { t } = useIdioma();
   const [modoPortada] = useModoPortada();
@@ -93,20 +112,37 @@ export default function HomePage() {
   return (
     <>
       <HeroEditorial />
-      {/* La arena de la portada termina en dunas (mismo color que la arena del fondo elegido) */}
-      <DivisorArena color={GEOMETRIA[modoPortada].arena} />
+      {/* La playa sigue: el buscador y la pizarra están en la misma arena que el rack (sin corte a
+          la página). Solo con el video, cuya arena es más oscura, unas dunas pasan a la arena clara. */}
+      {GEOMETRIA[modoPortada].arena !== ARENA_PLAYA && <DivisorArena color={GEOMETRIA[modoPortada].arena} fondo={ARENA_PLAYA} />}
+      <div
+        className="relative overflow-clip"
+        style={{ backgroundColor: ARENA_PLAYA }}
+      >
+        {/* Grano de arena muy tenue; aparece de a poco para no marcar dónde termina la portada */}
+        <div
+          className="pointer-events-none absolute inset-0"
+          aria-hidden="true"
+          style={{
+            backgroundImage: 'url(/fotos/recortes/grano-arena.webp)',
+            maskImage: 'linear-gradient(180deg, transparent, #000 160px)',
+            WebkitMaskImage: 'linear-gradient(180deg, transparent, #000 160px)',
+          }}
+        />
+        <SombrasPalmeras />
+        {/* El buscador va pegado a la pizarra: es su antesala, sin un vacío entre medio */}
+        <Seccion className="pb-6 md:pb-8">
+          <BuscadorRapido />
+        </Seccion>
 
-      {/* El buscador va pegado a la pizarra: es su antesala, sin un vacío entre medio */}
-      <Seccion className="pb-6 md:pb-8">
-        <BuscadorRapido />
-      </Seccion>
+        {/* Las condiciones del día y la tabla recomendada (en vez de los clásicos "tres pasos") */}
+        <PizarraDelDia />
+      </div>
 
-      {/* Las condiciones del día y la tabla recomendada (en vez de los clásicos "tres pasos") */}
-      <PizarraDelDia />
-
-      {/* Respiro visual: una ola a todo color entre la pizarra y la escuela. El borde de ola verde
-          de la escuela va montado sobre la foto, así la foto queda siempre bajo el agua. */}
-      <FranjaFoto nombre="franja">
+      {/* Respiro visual: una ola a todo color entre la pizarra y la escuela. Arriba la arena se
+          deshace en la espuma de la foto (la orilla). El borde de ola verde de la escuela va montado
+          sobre la foto, así la foto queda siempre bajo el agua. */}
+      <FranjaFoto nombre="franja" colorArriba={ARENA_PLAYA} orilla>
         <DivisorOla color="#1F4A3D" />
       </FranjaFoto>
 

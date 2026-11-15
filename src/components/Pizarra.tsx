@@ -437,6 +437,13 @@ export function PizarraDelDia() {
       {/* Marco de madera */}
       {/* La pizarra se abre más que el resto de la página: llega casi a los bordes */}
       <div className="mx-auto mt-6 max-w-[104rem] px-2 sm:px-4 lg:px-6">
+      {/* Patas de madera clavadas en la arena (detrás del marco), con su sombra */}
+      <div className="relative">
+      {[ '8%', '92%' ].map((x) => (
+        <span key={x} aria-hidden="true" className="pointer-events-none absolute -bottom-10 h-16 w-3.5 -translate-x-1/2 rounded-b-[3px] sm:-bottom-14 sm:h-20 sm:w-5" style={{ left: x, ...MADERA }}>
+          <span className="absolute -bottom-1 left-1/2 h-2.5 w-[260%] -translate-x-1/2 rounded-[50%] bg-[rgba(90,60,35,0.28)] blur-[3px]" />
+        </span>
+      ))}
       <div data-revelar className="rounded-[14px] p-2 shadow-[0_18px_40px_-20px_rgba(15,42,48,0.6)] sm:p-3.5" style={MADERA}>
         <div className="relative rounded-[6px] p-3 shadow-[inset_0_2px_10px_rgba(0,0,0,0.55)] sm:p-6 md:p-8" style={{ ...SUPERFICIE, color: TIZA }}>
           <RestosDeBorrador />
@@ -556,6 +563,7 @@ export function PizarraDelDia() {
           <span className="absolute -top-1.5 left-[18%] h-2 w-6 rotate-6 rounded-full bg-[#f6d97c]" />
           <span className="absolute -top-3 right-[14%] h-3.5 w-16 rounded-sm bg-[#3b3f46] shadow-[inset_0_-4px_0_#c9c4b8]" />
         </div>
+      </div>
       </div>
       </div>
     </section>

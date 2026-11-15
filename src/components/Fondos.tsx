@@ -137,13 +137,13 @@ const ESPUMA = (() => {
   return { burbujas, gotas, d: d + ' Z' };
 })();
 
-function BordeEspuma({ color }: { color: string }) {
+function BordeEspuma({ color, orilla = false }: { color: string; orilla?: boolean }) {
   const id = useId();
   return (
     <svg
-      viewBox={`0 0 ${ANCHO_ESPUMA} 160`}
+      viewBox={`0 0 ${ANCHO_ESPUMA} ${orilla ? 190 : 160}`}
       preserveAspectRatio="xMidYMin slice"
-      className="-ml-1 block h-28 w-[calc(100%+8px)] md:h-36"
+      className={`-ml-1 block w-[calc(100%+8px)] ${orilla ? 'h-32 md:h-44' : 'h-28 md:h-36'}`}
       aria-hidden="true"
       focusable="false"
     >
@@ -151,23 +151,46 @@ function BordeEspuma({ color }: { color: string }) {
         <filter id={`${id}-suave`} x="-5%" y="-20%" width="110%" height="160%">
           <feGaussianBlur stdDeviation="1.4" />
         </filter>
+        <filter id={`${id}-nitida`} x="-5%" y="-20%" width="110%" height="160%">
+          <feGaussianBlur stdDeviation="0.5" />
+        </filter>
         <filter id={`${id}-gota`} x="-50%" y="-50%" width="200%" height="200%">
           <feGaussianBlur stdDeviation="0.7" />
         </filter>
       </defs>
       {/* Gotas de spray sobre la foto */}
-      <g fill="#ffffff" filter={`url(#${id}-gota)`}>
+      {!orilla && <g fill="#ffffff" filter={`url(#${id}-gota)`}>
         {ESPUMA.gotas.map((g, i) => (
           <circle key={i} cx={g.x} cy={g.y} r={g.r} opacity={g.o} />
         ))}
-      </g>
-      {/* Cuerpo de espuma: el color de la página con borde de burbujas */}
-      <g fill={color} filter={`url(#${id}-suave)`}>
-        <path d={ESPUMA.d} />
-        {ESPUMA.burbujas.map((b, i) => (
-          <circle key={i} cx={b.x} cy={b.y} r={b.r} />
-        ))}
-      </g>
+      </g>}
+      {orilla ? (
+        // Orilla: igual que la espuma original (cuerpo blanco con burbujas de varios tamaños y gotas
+        // de spray sobre la foto), y por encima la arena con un borde nítido algo más arriba: entre
+        // las dos queda la banda de espuma que llega a la playa
+        <>
+          <g fill="#ffffff" filter={`url(#${id}-suave)`} transform="translate(0 24)">
+            <path d={ESPUMA.d} />
+            {ESPUMA.burbujas.map((b, i) => (
+              <circle key={i} cx={b.x} cy={b.y} r={b.r} />
+            ))}
+          </g>
+          <g fill="#ffffff" filter={`url(#${id}-gota)`} transform="translate(0 24)">
+            {ESPUMA.gotas.map((g, i) => (
+              <circle key={i} cx={g.x} cy={g.y} r={g.r} opacity={g.o} />
+            ))}
+          </g>
+          <path d={ESPUMA.d} fill={color} filter={`url(#${id}-nitida)`} />
+        </>
+      ) : (
+        /* Cuerpo de espuma: el color de la página con borde de burbujas */
+        <g fill={color} filter={`url(#${id}-suave)`}>
+          <path d={ESPUMA.d} />
+          {ESPUMA.burbujas.map((b, i) => (
+            <circle key={i} cx={b.x} cy={b.y} r={b.r} />
+          ))}
+        </g>
+      )}
     </svg>
   );
 }
@@ -177,7 +200,7 @@ function BordeEspuma({ color }: { color: string }) {
  * Arriba se funde con el fondo de la página; abajo recibe `children` (el borde de ola de la
  * sección siguiente), que se dibuja POR ENCIMA de la foto, así la foto queda bajo el agua.
  */
-export function FranjaFoto({ nombre, children }: { nombre: NombreFondo; children?: ReactNode }) {
+export function FranjaFoto({ nombre, children, colorArriba = '#E6ECE9', orilla = false }: { nombre: NombreFondo; children?: ReactNode; colorArriba?: string; orilla?: boolean }) {
   return (
     <div className="relative h-72 overflow-clip sm:h-80 md:h-[28rem]">
       {/* Parallax: la foto es más alta que la franja y se desplaza más lento que la página al bajar
@@ -188,7 +211,7 @@ export function FranjaFoto({ nombre, children }: { nombre: NombreFondo; children
       {/* Arriba, el color de la página se deshace en espuma y gotas sobre la foto, como el spray
           de la ola que rompe en la imagen */}
       <div className="absolute inset-x-0 -top-1" aria-hidden="true">
-        <BordeEspuma color="#E6ECE9" />
+        <BordeEspuma color={colorArriba} orilla={orilla} />
       </div>
       {children && <div className="absolute inset-x-0 bottom-0">{children}</div>}
     </div>

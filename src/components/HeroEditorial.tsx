@@ -8,6 +8,23 @@ import { SiluetaVertical } from './Silueta';
 import { FondoPortada, GEOMETRIA, SelectorPortada, useModoPortada } from './FondoPortada';
 
 const ORDENADAS = [...TABLAS].sort((a, b) => a.largoCm - b.largoCm);
+
+/** En Shrikhand el par "de" viene muy junto (la fuente lo acerca 0,04 em y el palo inclinado de la d
+ *  ya invade la e). Se le devuelve ese espacio solo a ese par; los demás quedan como los trae la fuente. */
+function conAire(texto: string) {
+  const partes = texto.split(/(?<=d)(?=e)/);
+  if (partes.length === 1) return texto;
+  return partes.map((p, i) =>
+    i < partes.length - 1 ? (
+      <span key={i}>
+        {p.slice(0, -1)}
+        <span style={{ marginRight: '0.045em' }}>d</span>
+      </span>
+    ) : (
+      p
+    ),
+  );
+}
 const ALTO_ETIQUETA = 44; // franja de arena bajo las tablas, en px
 
 function useEscala() {
@@ -33,8 +50,9 @@ export function HeroEditorial() {
   const u = useUnidades();
   const tabla = ORDENADAS.find((tb) => tb.slug === slug) ?? ORDENADAS[0];
   const altoRack = Math.ceil(ORDENADAS[ORDENADAS.length - 1].largoCm * escala) + 24;
-  // Cuánto por delante de la base de las tablas queda la orilla de la foto (un cuarto de la tabla más alta).
-  const orilla = Math.round(ORDENADAS[ORDENADAS.length - 1].largoCm * escala * 0.25);
+  // Cuánto por delante de la base de las tablas queda la orilla de la foto: casi la mitad de la tabla
+  // más alta, así las tablas quedan clavadas en la arena y el agua corre por detrás.
+  const orilla = Math.round(ORDENADAS[ORDENADAS.length - 1].largoCm * escala * 0.42);
 
   return (
     <section aria-labelledby="titulo-portada" className="relative isolate overflow-hidden" style={{ backgroundColor: GEOMETRIA[modo].arena }}>
@@ -46,7 +64,7 @@ export function HeroEditorial() {
           arena de la foto. Arriba, el cielo se continúa con el mismo azul profundo de la foto. ===== */}
       <div className="relative isolate bg-[linear-gradient(180deg,#002b5a_0%,#00376f_100%)]">
         {/* Titular y texto en crema sobre el azul profundo del cielo */}
-        <div className="mx-auto max-w-5xl px-4 pb-8 pt-14 text-center md:pb-12 md:pt-20">
+        <div className="mx-auto max-w-5xl px-4 pb-14 pt-14 text-center md:pb-24 md:pt-20">
           <p className="ancho-condensado text-[0.9375rem] font-bold uppercase tracking-[0.22em] text-[#fff4e0]">
             {NEGOCIO.nombre} · {t(NEGOCIO.ciudad)}
           </p>
@@ -54,7 +72,7 @@ export function HeroEditorial() {
             id="titulo-portada"
             className="font-retro mx-auto mt-4 max-w-4xl [text-wrap:balance] text-[2.75rem] leading-[1.02] text-[#fff4e0] [text-shadow:0_3px_0_rgba(15,42,48,0.18),0_10px_30px_rgba(15,42,48,0.25)] sm:text-[3.75rem] lg:text-[5rem]"
           >
-            {t('Mídete con el quiver antes de salir al agua.')}
+            {conAire(t('Mídete con el quiver antes de salir al agua.'))}
           </h1>
           <p className="mx-auto mt-6 max-w-xl text-[1.0625rem] font-medium leading-[1.6] text-[#fff4e0]/90">
             {t('Arrienda una tabla o toma una clase en la playa de ejemplo. Cada tabla se revisa antes de salir y las clases incluyen lycra con protección UV.')}

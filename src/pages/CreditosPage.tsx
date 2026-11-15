@@ -37,6 +37,52 @@ export default function CreditosPage() {
             </ul>
           </section>
         ))}
+        <section aria-labelledby="cr-rack">
+          <h2 id="cr-rack" className="font-display text-[1.25rem] font-extrabold">{t('Rack de la portada')}</h2>
+          <p className="mt-3 text-[0.875rem] text-roca">
+            {t('Las tablas del rack salen de las fotos de arriba, recortadas y ajustadas a su largo y ancho reales. Además:')}
+          </p>
+          <div className="mt-3 flex gap-3 rounded-xl bg-espuma p-3">
+            <img src="/fotos/tablas/rack/longboard-9-2.webp" alt="" loading="lazy" className="h-20 w-10 shrink-0 rounded-lg object-contain" />
+            <p className="text-[0.875rem] text-roca">
+              Longboard 279 cm: «Aw yeah! #new #surfboard», derekadk,{' '}
+              <a href="https://www.flickr.com/photos/85378100@N00/8285555433" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-tinta">Flickr</a>,{' '}
+              <a href="https://creativecommons.org/licenses/by-sa/2.0/" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-tinta">CC BY-SA 2.0</a>. {t('Recortada y ajustada a su forma.')}
+            </p>
+          </div>
+          <div className="mt-3 flex gap-3 rounded-xl bg-espuma p-3">
+            <img src="/fotos/tablas/rack/fish-5-7.webp" alt="" loading="lazy" className="h-20 w-10 shrink-0 rounded-lg object-contain" />
+            <p className="text-[0.875rem] text-roca">
+              Fish 170 cm:{' '}
+              <a href="https://unsplash.com/es/fotos/una-tabla-de-surf-blanca-descansa-sobre-hierba-verde-QOVQoqLfxyc" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-tinta">Unsplash</a>,{' '}
+              <a href="https://unsplash.com/license" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-tinta">{t('licencia de Unsplash')}</a>. {t('Recortada y ajustada a su forma.')}
+            </p>
+          </div>
+          <div className="mt-3 flex gap-3 rounded-xl bg-espuma p-3">
+            <img src="/fotos/tablas/rack/longboard-9-0.webp" alt="" loading="lazy" className="h-20 w-10 shrink-0 rounded-lg object-contain" />
+            <p className="text-[0.875rem] text-roca">
+              Longboard 274 cm:{' '}
+              <a href="https://unsplash.com/es/fotos/mujer-con-camisa-de-manga-larga-a-rayas-grises-y-blancas-sosteniendo-una-tabla-de-surf-marron-0yEgAmO5TGk" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-tinta">Unsplash</a>,{' '}
+              <a href="https://unsplash.com/license" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-tinta">{t('licencia de Unsplash')}</a>. {t('Recortada y ajustada a su forma.')}
+            </p>
+          </div>
+          <div className="mt-3 flex gap-3 rounded-xl bg-espuma p-3">
+            <img src="/fotos/tablas/rack/softboard-7-0.webp" alt="" loading="lazy" className="h-20 w-10 shrink-0 rounded-lg object-contain" />
+            <p className="text-[0.875rem] text-roca">
+              Softboard 213 cm:{' '}
+              <a href="https://unsplash.com/es/fotos/tabla-de-surf-roja-en-la-orilla-de-la-playa-durante-el-dia-yG9x3th3GYI" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-tinta">Unsplash</a>,{' '}
+              <a href="https://unsplash.com/license" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-tinta">{t('licencia de Unsplash')}</a>. {t('Recortada y ajustada a su forma.')}
+            </p>
+          </div>
+          <div className="mt-3 flex gap-3 rounded-xl bg-espuma p-3">
+            <img src="/fotos/tablas/rack/softboard-8-0.webp" alt="" loading="lazy" className="h-20 w-10 shrink-0 rounded-lg object-contain" />
+            <p className="text-[0.875rem] text-roca">
+              Softboard 244 cm:{' '}
+              <a href="https://unsplash.com/es/fotos/una-tabla-de-remo-verde-azulado-se-apoya-contra-un-edificio-gZ_xpytOWp8" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-tinta">Unsplash</a>,{' '}
+              <a href="https://unsplash.com/license" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-tinta">{t('licencia de Unsplash')}</a>. {t('Recortada y ajustada a su forma.')}
+            </p>
+          </div>
+        </section>
         <section aria-labelledby="cr-fondos">
           <h2 id="cr-fondos" className="font-display text-[1.25rem] font-extrabold">{t('Fotos de playa y surf')}</h2>
           <ul className="mt-3 grid gap-4 sm:grid-cols-2">
