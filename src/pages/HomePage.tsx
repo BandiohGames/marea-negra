@@ -123,9 +123,9 @@ export default function HomePage() {
             <svg viewBox="0 0 1200 40" preserveAspectRatio="none" className="pointer-events-none absolute left-0 top-[1.125rem] hidden h-10 -translate-y-1/2 lg:block" style={{ width: 'calc(75% + 1.5rem)' }} aria-hidden="true">
               <path d="M0 20 Q 75 2 150 20 T 300 20 T 450 20 T 600 20 T 750 20 T 900 20 T 1050 20 T 1200 20" fill="none" stroke="#F4B63F" strokeWidth="2.5" strokeDasharray="2 9" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
             </svg>
-            <ol className="relative ml-[1.1rem] grid gap-8 border-l-2 border-dashed border-sol/60 pl-7 md:ml-0 md:grid-cols-2 md:gap-x-6 md:border-0 md:pl-0 lg:grid-cols-4" data-revelar-grupo>
+            <ol className="relative ml-[1.1rem] grid gap-8 border-l-2 border-dashed border-sol/60 pl-7 md:ml-0 md:grid-cols-2 md:gap-x-6 md:border-0 md:pl-0 lg:grid-cols-4">
               {PROGRAMAS.map((p, i) => (
-                <li key={p.slug} data-revelar className="relative">
+                <li key={p.slug} className="relative">
                   <span className="absolute -left-[2.85rem] top-0 flex h-9 w-9 items-center justify-center rounded-full bg-sol font-display text-[1rem] font-black text-tinta ring-4 ring-cochayuyo md:static" aria-hidden="true">{i + 1}</span>
                   <Link to={`/reservar?tipo=clase&ref=${p.slug}`} className="group mt-0 block md:mt-5">
                     <span className="ancho-condensado block text-[0.9375rem] font-bold text-sol">{t(p.nivel)}</span>
@@ -166,13 +166,13 @@ export default function HomePage() {
       {/* Preguntas */}
       <Seccion className="border-t border-linea">
         <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">
-          <div data-revelar>
+          <div>
             <Titulo>{t('Lo que más nos preguntan')}</Titulo>
             <Link to="/preguntas-frecuentes" className="mt-6 inline-flex min-h-11 items-center gap-2 font-bold underline decoration-2 underline-offset-4 hover:decoration-copihue">
               {t('Todas las preguntas')}
             </Link>
           </div>
-          <div data-revelar style={{ '--i': 1 } as React.CSSProperties} className="divide-y divide-linea border-y border-linea">
+          <div className="divide-y divide-linea border-y border-linea">
             {FAQ.slice(0, 3).map((f) => (
               <Pregunta key={f.p} pregunta={t(f.p)} className="py-1">
                 <p>{t(f.r)}</p>

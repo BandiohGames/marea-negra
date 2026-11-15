@@ -38,13 +38,13 @@ export function CierreReserva() {
     <section className="overflow-hidden bg-[#cfe5e1] text-tinta" aria-labelledby="titulo-cierre">
       <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-20 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] md:py-24">
         <div>
-          <p data-revelar className="ancho-condensado text-[0.875rem] font-bold uppercase tracking-[0.18em] text-copihue-oscuro">{t('Así se ve tu reserva')}</p>
-          <h2 data-revelar id="titulo-cierre" className="ancho-max mt-3 text-[2.25rem] font-black leading-[0.98] tracking-[-0.03em] md:text-[3.25rem]">
+          <p className="ancho-condensado text-[0.875rem] font-bold uppercase tracking-[0.18em] text-copihue-oscuro">{t('Así se ve tu reserva')}</p>
+          <h2 id="titulo-cierre" className="ancho-max mt-3 text-[2.25rem] font-black leading-[0.98] tracking-[-0.03em] md:text-[3.25rem]">
             {t('Reservas en dos minutos. Retiras en uno.')}
           </h2>
           <ol className="mt-8 space-y-4">
             {pasos.map((p, i) => (
-              <li key={p} data-revelar className="flex items-center gap-4 text-[1.0625rem] font-semibold">
+              <li key={p} className="flex items-center gap-4 text-[1.0625rem] font-semibold">
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-tinta font-mono text-[0.9375rem] font-black text-sol" aria-hidden="true">{i + 1}</span>
                 {p}
               </li>
@@ -59,7 +59,7 @@ export function CierreReserva() {
         </div>
 
         {/* Comprobante: papel con talón troquelado. Es una ilustración, no una reserva real. */}
-        <figure data-revelar className="mx-auto w-full max-w-md" aria-label={t('Ejemplo de comprobante de reserva')}>
+        <figure data-revelar="ticket" className="mx-auto w-full max-w-md" aria-label={t('Ejemplo de comprobante de reserva')}>
           {/* La sombra va en un envoltorio con drop-shadow: sigue la silueta recortada del papel,
               así los hoyos del troquel son hoyos de verdad (se ve el fondo y la sombra los rodea). */}
           <div className="[filter:drop-shadow(0_2px_1px_rgba(15,42,48,0.12))_drop-shadow(0_20px_22px_rgba(15,42,48,0.28))]">
