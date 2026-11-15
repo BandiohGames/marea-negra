@@ -39,7 +39,7 @@ export function HeroEditorial() {
   return (
     <section aria-labelledby="titulo-portada" className="relative isolate overflow-hidden" style={{ backgroundColor: GEOMETRIA[modo].arena }}>
       {/* Elegir el fondo: tres circulitos a la derecha (en fila arriba en el celular) */}
-      <div className="absolute right-2 top-1 z-20 md:right-5 md:top-1/2 md:-translate-y-1/2 [&>div]:max-md:flex-row [&>div]:max-md:px-1">
+      <div className="absolute right-2 top-1 z-20 md:right-5 md:top-36 [&>div]:max-md:flex-row [&>div]:max-md:px-1">
         <SelectorPortada modo={modo} onCambio={setModo} />
       </div>
       {/* ===== Portada con una foto real de playa: cielo, mar y arena. El rack queda clavado en la
@@ -63,7 +63,7 @@ export function HeroEditorial() {
             <Link to="/tablas" className={`${btnPrimario} whitespace-nowrap`}>{t('Explorar quiver en arriendo')}</Link>
             <Link
               to="/escuela"
-              className="inline-flex min-h-12 items-center justify-center whitespace-nowrap rounded-full border-2 border-[#fff4e0] bg-[#002b5a]/60 px-6 text-[0.9375rem] font-bold text-[#fff4e0] transition-colors hover:bg-[#fff4e0] hover:text-tinta"
+              className="inline-flex min-h-12 items-center justify-center whitespace-nowrap rounded-md border-2 border-[#fff4e0] bg-[#002b5a]/60 px-6 text-[0.9375rem] font-bold text-[#fff4e0] transition-colors hover:bg-[#fff4e0] hover:text-tinta"
             >
               {t('Ver programas de escuela')}
             </Link>

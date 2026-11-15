@@ -28,7 +28,8 @@ function BuscadorRapido() {
   }
 
   const selectFrase =
-    'min-h-12 max-w-full rounded-full border-2 border-tinta bg-espuma py-1 pl-4 font-display text-[1.25rem] font-extrabold text-tinta md:text-[1.625rem] xl:text-[1.375rem]';
+    // Espacio para completar la frase (no una caja): línea gruesa abajo, como un formulario de papel
+    'min-h-12 max-w-full rounded-none border-0 border-b-[3px] border-copihue bg-transparent py-1 pl-1 font-display text-[1.25rem] font-extrabold text-copihue-oscuro transition-colors hover:border-tinta hover:bg-tinta/[0.04] md:text-[1.625rem] xl:text-[1.375rem]';
 
   // "de tipo [fish]" o "para nivel [principiante]". La copia fantasma solo mide: no se enfoca ni se lee.
   function selectorSegundo(modo: 'tabla' | 'clase', fantasma: boolean) {
@@ -75,7 +76,7 @@ function BuscadorRapido() {
           </label>
         </span>
       </p>
-      <button type="submit" className="inline-flex min-h-14 shrink-0 items-center justify-center gap-2 rounded-full bg-copihue px-8 xl:px-6 text-[1.0625rem] font-bold text-espuma hover:bg-copihue-oscuro">
+      <button type="submit" className="inline-flex min-h-14 shrink-0 items-center justify-center gap-2 rounded-md bg-copihue px-8 xl:px-6 text-[1.0625rem] font-bold text-espuma hover:bg-copihue-oscuro">
         <AnchoEstable variantes={[t('Ver tablas'), t('Ver clases')]} className="justify-items-center">
           {que === 'tabla' ? t('Ver tablas') : t('Ver clases')}
         </AnchoEstable>
@@ -145,7 +146,7 @@ export default function HomePage() {
               ))}
             </ul>
           </div>
-          <Link to="/escuela" className="mt-10 inline-flex min-h-12 items-center rounded-full border-2 border-arena px-6 font-bold hover:bg-arena hover:text-cochayuyo">
+          <Link to="/escuela" className="mt-10 inline-flex min-h-12 items-center rounded-md border-2 border-arena px-6 font-bold hover:bg-arena hover:text-cochayuyo">
             {t('Ver clases y horarios')}
           </Link>
         </div>

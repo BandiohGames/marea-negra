@@ -397,7 +397,7 @@ function Cabecera() {
           <Link to="/consultar" className="whitespace-nowrap rounded-full px-3 py-2.5 text-[0.875rem] font-bold text-tinta underline decoration-2 underline-offset-4 hover:decoration-copihue">
             {t('Consultar reserva')}
           </Link>
-          <Link to="/reservar" className="whitespace-nowrap rounded-full bg-copihue px-5 py-2.5 text-[0.875rem] font-bold text-espuma hover:bg-copihue-oscuro">
+          <Link to="/reservar" className="whitespace-nowrap rounded-md bg-copihue px-5 py-2.5 text-[0.875rem] font-bold text-espuma hover:bg-copihue-oscuro">
             {t('Reservar ahora')}
           </Link>
           <IconoCuenta />
@@ -431,7 +431,7 @@ function Cabecera() {
             <Link to="/consultar" className="flex min-h-14 items-center border-b border-linea font-display text-lg font-bold text-tinta">
               {t('Consultar reserva')}
             </Link>
-            <Link to="/reservar" className="my-4 flex min-h-12 items-center justify-center rounded-full bg-copihue text-base font-bold text-espuma">
+            <Link to="/reservar" className="my-4 flex min-h-12 items-center justify-center rounded-md bg-copihue text-base font-bold text-espuma">
               {t('Reservar ahora')}
             </Link>
             <div className="pb-4">
@@ -486,7 +486,7 @@ function PieDePagina() {
           <p>{t(NEGOCIO.direccion)}</p>
           <p className="mt-2">{t(NEGOCIO.telefono)}</p>
           <p className="mt-1 break-words">{t(NEGOCIO.email)}</p>
-          <a data-whatsapp href={enlaceWhatsApp(t('Hola, tengo una consulta.'))} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full bg-whatsapp px-4 font-bold text-white hover:brightness-110">
+          <a data-whatsapp href={enlaceWhatsApp(t('Hola, tengo una consulta.'))} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-md bg-whatsapp px-4 font-bold text-white hover:brightness-110">
             <IconoWhatsApp size={20} /> WhatsApp
           </a>
         </div>

@@ -105,7 +105,7 @@ export default function Reservas({ reservas, onCambio }: { reservas: ReservaPane
         </table>
       </div>
       {cuantas < lista.length && (
-        <button type="button" onClick={() => setCuantas(cuantas + POR_PAGINA)} className="min-h-11 rounded-full border border-tinta px-5 text-[0.875rem] font-bold hover:bg-tinta hover:text-arena">
+        <button type="button" onClick={() => setCuantas(cuantas + POR_PAGINA)} className="min-h-11 rounded-md border border-tinta px-5 text-[0.875rem] font-bold hover:bg-tinta hover:text-arena">
           {t('Ver más ({n} restantes)').replace('{n}', String(lista.length - cuantas))}
         </button>
       )}

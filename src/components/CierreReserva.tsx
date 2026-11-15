@@ -52,7 +52,7 @@ export function CierreReserva() {
           </ol>
           <div className="mt-10 flex flex-col gap-3 sm:flex-row">
             <Link to="/tablas" className={btnPrimario}>{t('Elegir mi tabla')}</Link>
-            <a data-whatsapp href={enlaceWhatsApp(t('Hola, tengo una consulta.'))} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border-2 border-tinta px-6 text-[0.9375rem] font-bold hover:bg-tinta hover:text-arena">
+            <a data-whatsapp href={enlaceWhatsApp(t('Hola, tengo una consulta.'))} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-md border-2 border-tinta px-6 text-[0.9375rem] font-bold hover:bg-tinta hover:text-arena">
               <IconoWhatsApp size={20} /> {t('Escribir por WhatsApp')}
             </a>
           </div>

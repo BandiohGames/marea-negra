@@ -88,7 +88,7 @@ export default function Arriendos({ hoy, reservas, unidades }: { hoy: string; re
             onChange={(e) => setBusqueda(e.target.value)}
             aria-label={t('Buscar tabla')}
             placeholder={t('Código (SB-244-A), modelo o cliente')}
-            className="min-h-10 w-72 max-w-full rounded-full border border-linea bg-espuma px-4 text-[0.875rem]"
+            className="min-h-10 w-72 max-w-full rounded-md border border-linea bg-espuma px-4 text-[0.875rem]"
           />
           <p className="text-[0.875rem] text-roca"><span className="font-bold text-tinta">{libresHoy}</span> de {filas.length} libres hoy</p>
           <select value={categoria} onChange={(e) => setCategoria(e.target.value)} aria-label={t('Tipo de tabla')} className="min-h-10 rounded-full border border-linea bg-espuma pl-3 pr-9 text-[0.875rem] font-semibold">

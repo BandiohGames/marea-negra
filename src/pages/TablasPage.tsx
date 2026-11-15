@@ -76,7 +76,7 @@ function AsistenteLitros({ onAplicar }: { onAplicar: (min: number, max: number) 
               <button
                 type="button"
                 onClick={() => onAplicar(rango.min, rango.max)}
-                className="inline-flex min-h-11 w-fit items-center rounded-full bg-tinta px-5 text-[0.9375rem] font-bold text-arena hover:bg-tinta/85"
+                className="inline-flex min-h-11 w-fit items-center rounded-md bg-tinta px-5 text-[0.9375rem] font-bold text-arena hover:bg-tinta/85"
               >
                 {t('Ver las que me sirven')}
               </button>

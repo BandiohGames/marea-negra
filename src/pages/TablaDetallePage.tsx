@@ -199,7 +199,7 @@ export default function TablaDetallePage() {
                   <Check size={18} aria-hidden="true" /> {resultado === 'ya-estaba' ? t('Ya estaba en tu carrito: lo actualizamos.') : t('Agregada al carrito')}
                 </p>
                 <div className="mt-3 flex flex-wrap gap-3">
-                  <Link to="/carrito" className="inline-flex min-h-11 items-center rounded-full bg-arena px-5 text-[0.9375rem] font-bold text-tinta hover:bg-espuma">{t('Ver carrito')}</Link>
+                  <Link to="/carrito" className="inline-flex min-h-11 items-center rounded-md bg-arena px-5 text-[0.9375rem] font-bold text-tinta hover:bg-espuma">{t('Ver carrito')}</Link>
                   <Link to="/tablas" className="inline-flex min-h-11 items-center px-2 text-[0.9375rem] font-bold text-arena underline underline-offset-4">{t('Seguir mirando tablas')}</Link>
                 </div>
               </div>

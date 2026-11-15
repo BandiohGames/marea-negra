@@ -36,7 +36,7 @@ export default function Etiquetas({ unidades }: { unidades: UnidadPanel[] }) {
             <option value="">{t('Todas las tablas')}</option>
             {CATEGORIAS.map((c) => <option key={c.id} value={c.id}>{t(c.id)}</option>)}
           </select>
-          <button type="button" onClick={() => window.print()} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-tinta px-5 text-[0.9375rem] font-bold text-arena hover:bg-tinta/85">
+          <button type="button" onClick={() => window.print()} className="inline-flex min-h-11 items-center gap-2 rounded-md bg-tinta px-5 text-[0.9375rem] font-bold text-arena hover:bg-tinta/85">
             <Printer size={18} aria-hidden="true" /> {t('Imprimir {n} etiquetas').replace('{n}', String(lista.length))}
           </button>
         </div>

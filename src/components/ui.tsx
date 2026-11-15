@@ -147,9 +147,9 @@ export function Comparacion({ tabla, className = '' }: { tabla: Tabla; className
 // Jerarquía de formas: las acciones son redondas como la nariz de una tabla (pill),
 // los campos tienen esquina suave y los paneles una esquina algo mayor.
 export const btnPrimario =
-  'inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-copihue px-6 text-[0.9375rem] font-bold text-espuma transition-colors hover:bg-copihue-oscuro disabled:cursor-not-allowed disabled:opacity-50';
+  'inline-flex min-h-12 items-center justify-center gap-2 rounded-md bg-copihue px-6 text-[0.9375rem] font-bold text-espuma transition-colors hover:bg-copihue-oscuro disabled:cursor-not-allowed disabled:opacity-50';
 export const btnSecundario =
-  'inline-flex min-h-12 items-center justify-center gap-2 rounded-full border-2 border-tinta px-6 text-[0.9375rem] font-bold text-tinta transition-colors hover:bg-tinta hover:text-arena disabled:cursor-not-allowed disabled:opacity-50';
+  'inline-flex min-h-12 items-center justify-center gap-2 rounded-md border-2 border-tinta px-6 text-[0.9375rem] font-bold text-tinta transition-colors hover:bg-tinta hover:text-arena disabled:cursor-not-allowed disabled:opacity-50';
 export const btnTexto =
   'inline-flex min-h-11 items-center gap-2 text-[0.9375rem] font-bold text-tinta underline decoration-2 underline-offset-[6px] hover:decoration-copihue';
 export const campo =
