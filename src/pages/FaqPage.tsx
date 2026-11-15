@@ -1,4 +1,5 @@
 import { FAQ } from '../data';
+import { Pregunta } from '../components/Pregunta';
 import { Migaja, Titulo } from '../components/ui';
 import { useIdioma } from '../i18n/idioma';
 
@@ -17,13 +18,9 @@ export default function FaqPage() {
             <h2 id={`cat-${cat}`} className="text-[1rem] font-bold text-cochayuyo">{t(cat)}</h2>
             <div className="mt-4 divide-y divide-linea border-y border-linea">
               {FAQ.filter((f) => f.cat === cat).map((f) => (
-                <details key={f.p} className="group py-5">
-                  <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 py-2 text-[1.0625rem] font-semibold">
-                    {t(f.p)}
-                    <span aria-hidden="true" className="text-cochayuyo transition-transform group-open:rotate-45">+</span>
-                  </summary>
-                  <p className="mt-3 text-roca">{t(f.r)}</p>
-                </details>
+                <Pregunta key={f.p} pregunta={t(f.p)} className="py-3">
+                  <p>{t(f.r)}</p>
+                </Pregunta>
               ))}
             </div>
           </section>

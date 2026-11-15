@@ -11,6 +11,7 @@ import { PizarraDelDia } from '../components/Pizarra';
 import { AntesDeIr } from '../components/AntesDeIr';
 import { FranjaFoto } from '../components/Fondos';
 import { CierreReserva } from '../components/CierreReserva';
+import { Pregunta } from '../components/Pregunta';
 
 // Buscador en forma de frase: "Quiero arrendar una tabla de tipo Fish".
 function BuscadorRapido() {
@@ -164,13 +165,9 @@ export default function HomePage() {
           </div>
           <div data-revelar style={{ '--i': 1 } as React.CSSProperties} className="divide-y divide-linea border-y border-linea">
             {FAQ.slice(0, 3).map((f) => (
-              <details key={f.p} className="group py-2">
-                <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 text-[1.0625rem] font-bold [&::-webkit-details-marker]:hidden">
-                  {t(f.p)}
-                  <span aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-tinta text-[1.25rem] leading-none transition-transform group-open:rotate-45">+</span>
-                </summary>
-                <p className="pb-4 pt-1 text-roca">{t(f.r)}</p>
-              </details>
+              <Pregunta key={f.p} pregunta={t(f.p)} className="py-1">
+                <p>{t(f.r)}</p>
+              </Pregunta>
             ))}
           </div>
         </div>
