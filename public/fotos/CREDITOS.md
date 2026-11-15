@@ -37,9 +37,13 @@ https://commons.wikimedia.org/wiki/File:Heavenly_Seychelles_(Unsplash).jpg. Sin 
 `capas/*.webp` (portada por capas): la misma foto separada con un script en cielo (sin nubes, con el azul
 real de cada fila), nubes (con transparencia; duplicadas en espejo para el bucle), mar, espuma y arena.
 
-`recortes/*.webp` (portada «recortes de revista»): la misma foto cortada en piezas de papel con un script
-(bordes rasgados o a tijera, borde blanco, trama de impresión y sombra incluidos en cada imagen), nubes como
-stickers recortados de la capa de nubes, dos trozos de cinta y fondo kraft generados.
+`recortes/*.webp` (portada «recortes de revista»): generadas con scripts desde dos fotos CC0.
+- Mar en capas (`cielo`, `mar1`…`mar4`, `arena`, `orilla`): la foto de Seychelles enderezada 1,2° (horizonte a nivel)
+  y cortada en franjas a tijera, con olas cada vez más grandes hacia la orilla, filo de papel fino, trama de
+  impresión y sombra sobre la capa de atrás. `cielo` = el cielo sin nubes, extendido hacia abajo. `kraft` = fondo generado.
+- Palmera (`palma`, atlas con tronco, 9 hojas y centro de la copa; `palma-mini` = miniatura de /creditos):
+  "Light blue sky (Unsplash)", CC0, https://commons.wikimedia.org/wiki/File:Light_blue_sky_(Unsplash).jpg.
+  Recortada del cielo hoja por hoja (sin el reflejo del cielo claro en los bordes), con sombra corta.
 
 `/videos/mar-*.mp4|webm` y `fondos/mar-poster.webp` (portada, fondo del rack): "Slow motion video of waves
 in a beach", Pexels, https://www.pexels.com/video/slow-motion-video-of-waves-in-a-beach-8402540/ (licencia de

@@ -74,6 +74,13 @@ export default function CreditosPage() {
               {t('licencia de Pexels (uso libre). Recortado a un bucle de 12 s y comprimido.')}
             </p>
           </div>
+          <div className="mt-3 flex gap-3 rounded-xl bg-espuma p-3">
+            <img src="/fotos/recortes/palma-mini.webp" alt="" loading="lazy" className="h-20 w-28 shrink-0 rounded-lg bg-[#002b5a] object-cover" />
+            <p className="text-[0.875rem] text-roca">
+              {t('Palmeras de los recortes de revista:')}{' '}
+              <a href="https://commons.wikimedia.org/wiki/File:Light_blue_sky_(Unsplash).jpg" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-tinta">«Light blue sky» (Unsplash)</a>, Wikimedia Commons, CC0. {t('Recortada del cielo hoja por hoja, para que cada una se meza por separado.')}
+            </p>
+          </div>
         </section>
         <section aria-labelledby="cr-playa">
           <h2 id="cr-playa" className="font-display text-[1.25rem] font-extrabold">{t('Foto de la playa (portada)')}</h2>

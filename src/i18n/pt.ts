@@ -961,6 +961,8 @@ export const PT: Record<string, string> = {
   "Video de la portada": "Vídeo da capa",
   "«Slow motion video of waves in a beach»,": "\"Slow motion video of waves in a beach\",",
   "licencia de Pexels (uso libre). Recortado a un bucle de 12 s y comprimido.": "licença da Pexels (uso livre). Cortado em um loop de 12 s e comprimido.",
+  "Palmeras de los recortes de revista:": "Palmeiras dos recortes de revista:",
+  "Recortada del cielo hoja por hoja, para que cada una se meza por separado.": "Recortada do céu folha por folha, para que cada uma balance sozinha.",
   "Buen swell: las series rompen con fuerza. Principiantes, solo con instructor.": "Bom swell: as séries quebram com força. Iniciantes, só com instrutor.",
   "Capas con profundidad": "Camadas com profundidade",
   "Video del mar": "Vídeo do mar",
