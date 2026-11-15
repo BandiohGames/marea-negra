@@ -31,8 +31,19 @@ Todas de Wikimedia Commons. Licencias CC BY / CC BY-SA: exigen atribución (tamb
 | `franja-*.webp` | Sunset Beach, Hawái | Ben Warren | CC0 | https://commons.wikimedia.org/wiki/File:A_surfer_surfing_on_the_ocean_(Unsplash).jpg | recorte, WebP |
 | `cierre-*.webp` | Rio de Janeiro | Ptérodactyl Ivo | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Carioca_Surfing_-11_(6047432295).jpg | reflejada en espejo; en la página se tiñe de rojo con CSS |
 
-`portada-*.webp` (portada, fondo del rack): "Heavenly Seychelles", Yannick Bakker, CC0 (dominio público),
-https://commons.wikimedia.org/wiki/File:Heavenly_Seychelles_(Unsplash).jpg. Sin recorte; en la página se
-le pone un velo azul en el cielo y se funde arriba y abajo.
+`portada-*.webp` (foto fija de la portada): "Heavenly Seychelles", Yannick Bakker, CC0 (dominio público),
+https://commons.wikimedia.org/wiki/File:Heavenly_Seychelles_(Unsplash).jpg. Sin recorte; velo azul en el cielo.
+
+`capas/*.webp` (portada por capas): la misma foto separada con un script en cielo (sin nubes, con el azul
+real de cada fila), nubes (con transparencia; duplicadas en espejo para el bucle), mar, espuma y arena.
+
+`recortes/*.webp` (portada «recortes de revista»): la misma foto cortada en piezas de papel con un script
+(bordes rasgados o a tijera, borde blanco, trama de impresión y sombra incluidos en cada imagen), nubes como
+stickers recortados de la capa de nubes, dos trozos de cinta y fondo kraft generados.
+
+`/videos/mar-*.mp4|webm` y `fondos/mar-poster.webp` (portada, fondo del rack): "Slow motion video of waves
+in a beach", Pexels, https://www.pexels.com/video/slow-motion-video-of-waves-in-a-beach-8402540/ (licencia de
+Pexels: uso libre, sin atribución obligatoria). Bucle de 12 s (desde el segundo 4) con fundido de 1,5 s en la
+costura, sin audio; 1280 (WebM y MP4) y 854 (MP4, celular). En la página se le pone un velo azul en el cielo.
 
 Pendiente: fotos de tablas específicas (softboard, fish, longboard) y de clases con niños.

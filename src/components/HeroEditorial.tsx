@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CONDICIONES, NEGOCIO, TABLAS } from '../data';
+import { NEGOCIO, TABLAS } from '../data';
 import { useIdioma } from '../i18n/idioma';
 import { btnPrimario, Comparacion, ControlEstatura } from './ui';
 import { formatoLargo, nombreTabla, useEstatura, useUnidades } from '../lib/estatura';
 import { SiluetaVertical } from './Silueta';
+import { FondoPortada, GEOMETRIA, SelectorPortada, useModoPortada } from './FondoPortada';
 
 const ORDENADAS = [...TABLAS].sort((a, b) => a.largoCm - b.largoCm);
 const ALTO_ETIQUETA = 44; // franja de arena bajo las tablas, en px
@@ -28,25 +29,24 @@ export function HeroEditorial() {
   const [slug, setSlug] = useState('softboard-8-0');
   // La estatura es la misma en todo el sitio: la que elijas aquí la usan el catálogo y las fichas.
   const estatura = useEstatura();
+  const [modo, setModo] = useModoPortada();
   const u = useUnidades();
   const tabla = ORDENADAS.find((tb) => tb.slug === slug) ?? ORDENADAS[0];
   const altoRack = Math.ceil(ORDENADAS[ORDENADAS.length - 1].largoCm * escala) + 24;
   // Cuánto por delante de la base de las tablas queda la orilla de la foto (un cuarto de la tabla más alta).
   const orilla = Math.round(ORDENADAS[ORDENADAS.length - 1].largoCm * escala * 0.25);
 
-  const datos = [
-    { etiqueta: t('Agua'), valor: CONDICIONES.agua },
-    { etiqueta: t('Lycra'), valor: t(CONDICIONES.traje) },
-    { etiqueta: t('Abierto'), valor: CONDICIONES.horario },
-  ];
-
   return (
-    <section aria-labelledby="titulo-portada" className="relative isolate overflow-hidden bg-[#e3d3c8]">
+    <section aria-labelledby="titulo-portada" className="relative isolate overflow-hidden" style={{ backgroundColor: GEOMETRIA[modo].arena }}>
+      {/* Elegir el fondo: tres circulitos a la derecha (en fila arriba en el celular) */}
+      <div className="absolute right-2 top-1 z-20 md:right-5 md:top-1/2 md:-translate-y-1/2 [&>div]:max-md:flex-row [&>div]:max-md:px-1">
+        <SelectorPortada modo={modo} onCambio={setModo} />
+      </div>
       {/* ===== Portada con una foto real de playa: cielo, mar y arena. El rack queda clavado en la
           arena de la foto. Arriba, el cielo se continúa con el mismo azul profundo de la foto. ===== */}
       <div className="relative isolate bg-[linear-gradient(180deg,#002b5a_0%,#00376f_100%)]">
         {/* Titular y texto en crema sobre el azul profundo del cielo */}
-        <div className="mx-auto max-w-5xl px-4 pb-8 pt-10 text-center md:pb-12 md:pt-20">
+        <div className="mx-auto max-w-5xl px-4 pb-8 pt-14 text-center md:pb-12 md:pt-20">
           <p className="ancho-condensado text-[0.9375rem] font-bold uppercase tracking-[0.22em] text-[#fff4e0]">
             {NEGOCIO.nombre} · {t(NEGOCIO.ciudad)}
           </p>
@@ -63,7 +63,7 @@ export function HeroEditorial() {
             <Link to="/tablas" className={`${btnPrimario} whitespace-nowrap`}>{t('Explorar quiver en arriendo')}</Link>
             <Link
               to="/escuela"
-              className="inline-flex min-h-12 items-center justify-center whitespace-nowrap rounded-full border-2 border-[#fff4e0] bg-[#002b5a]/45 px-6 text-[0.9375rem] font-bold text-[#fff4e0] backdrop-blur-sm transition-colors hover:bg-[#fff4e0] hover:text-tinta"
+              className="inline-flex min-h-12 items-center justify-center whitespace-nowrap rounded-full border-2 border-[#fff4e0] bg-[#002b5a]/60 px-6 text-[0.9375rem] font-bold text-[#fff4e0] transition-colors hover:bg-[#fff4e0] hover:text-tinta"
             >
               {t('Ver programas de escuela')}
             </Link>
@@ -72,41 +72,26 @@ export function HeroEditorial() {
 
         {/* Encabezado del rack */}
         <div className="relative z-10 mx-auto flex max-w-6xl flex-col gap-3 px-4 pb-4 sm:flex-row sm:items-end sm:justify-between">
-          <div className="rounded-2xl bg-espuma/75 px-4 py-3 backdrop-blur-sm">
+          <div className="rounded-2xl bg-espuma/90 px-4 py-3">
             <h2 className="font-display text-[1.25rem] font-extrabold tracking-[-0.01em]">{t('El rack completo, a escala')}</h2>
             <p className="mt-1 max-w-xl text-[0.9375rem] text-tinta/80">{t('Cada tabla está dibujada con su largo y ancho reales. Toca una para ver sus datos.')}</p>
             <p className="ancho-condensado mt-1 text-[0.875rem] font-bold text-cochayuyo md:hidden" aria-hidden="true">{t('Desliza para ver las 13 tablas')} →</p>
           </div>
-          <ControlEstatura className="rounded-2xl bg-espuma/70 px-3 py-1 backdrop-blur-sm sm:w-[27rem]" />
+          <ControlEstatura className="rounded-2xl bg-espuma/90 px-3 py-1 sm:w-[27rem]" />
         </div>
 
         {/* El rack: las tablas paradas en la arena, con el mar detrás */}
         <div className="relative">
-          {/* Foto real (Seychelles, CC0). En la foto el horizonte está al 47 % de su alto y la orilla
-              al 75 %. Se ubica de modo que la orilla quede `orilla` px por delante de la base de las
-              tablas: así se paran en la arena, con la espuma y el mar detrás. Alto: el que cubre el
-              ancho de la pantalla (proporción 3:2), con un mínimo para el celular (ahí recorta los lados). */}
+          {/* Fondo real (foto, video o capas). Cada fuente sabe dónde están su horizonte y su orilla
+              (GEOMETRIA); se ubica de modo que la orilla quede `orilla` px por delante de la base de las
+              tablas: así se paran en la arena, con el mar detrás. Alto: el que cubre el ancho de la
+              pantalla, con un mínimo para el celular (ahí recorta los lados). */}
           <div
             className="pointer-events-none absolute inset-x-0 -z-10"
-            style={{ '--alto-foto': 'max(66.67vw, 640px)', height: 'var(--alto-foto)', bottom: `calc(${ALTO_ETIQUETA + orilla}px - 0.25 * var(--alto-foto))` } as React.CSSProperties}
+            style={{ '--alto-foto': GEOMETRIA[modo].alto, height: 'var(--alto-foto)', bottom: `calc(${ALTO_ETIQUETA + orilla}px - ${(1 - GEOMETRIA[modo].orilla).toFixed(2)} * var(--alto-foto))` } as React.CSSProperties}
             aria-hidden="true"
           >
-            <img
-              src="/fotos/fondos/portada-1920.webp"
-              srcSet="/fotos/fondos/portada-1280.webp 1280w, /fotos/fondos/portada-1920.webp 1920w, /fotos/fondos/portada-2592.webp 2592w"
-              sizes="max(100vw, 720px)"
-              alt=""
-              fetchPriority="high"
-              decoding="async"
-              className="h-full w-full object-cover object-center"
-              style={{ maskImage: 'linear-gradient(180deg, transparent 0%, #000 16%, #000 90%, transparent 100%)', WebkitMaskImage: 'linear-gradient(180deg, transparent 0%, #000 16%, #000 90%, transparent 100%)' }}
-            />
-            {/* Velo del cielo: oscurece solo la parte alta de la foto (donde puede caer el texto en
-                pantallas anchas) y se desvanece antes del horizonte, al 47 %; el mar y la arena quedan intactos. */}
-            <div
-              className="absolute inset-0"
-              style={{ background: 'linear-gradient(180deg, rgba(0,43,90,0.92) 0%, rgba(0,43,90,0.78) 22%, rgba(0,43,90,0.45) 34%, rgba(0,43,90,0.12) 42%, rgba(0,43,90,0) 47%)' }}
-            />
+            <FondoPortada modo={modo} />
           </div>
           <div className="relative mx-auto max-w-6xl overflow-x-auto px-4 [scrollbar-width:thin]">
             <div className="relative flex min-w-max items-end gap-3 md:justify-between" style={{ height: altoRack + ALTO_ETIQUETA }}>
@@ -153,7 +138,7 @@ export function HeroEditorial() {
                   <span className="pointer-events-none absolute left-1/2 h-2 w-[120%] -translate-x-1/2 rounded-[50%] bg-tinta/25 blur-[3px]" style={{ bottom: ALTO_ETIQUETA - 4 }} aria-hidden="true" />
                   <span className="flex items-center" style={{ height: ALTO_ETIQUETA }} aria-hidden="true">
                     <span
-                      className={`ancho-condensado rounded-full px-2 py-0.5 text-[0.8125rem] tabular-nums transition-colors ${activa ? 'bg-tinta font-black text-arena' : 'font-semibold text-roca'}`}
+                      className={`ancho-condensado rounded-full px-2 py-0.5 text-[0.8125rem] tabular-nums transition-colors ${activa ? 'bg-tinta font-black text-arena' : 'bg-[#fff4e0]/80 font-bold text-tinta'}`}
                     >
                       {u === 'metrico' ? tb.largoCm : tb.largo}
                     </span>
@@ -168,7 +153,7 @@ export function HeroEditorial() {
 
       {/* Ficha breve de la tabla elegida, en un panel claro sobre la arena de la foto */}
       <div className="relative z-10 px-4 pb-8 pt-2">
-        <div className="mx-auto grid max-w-[70rem] gap-4 rounded-2xl bg-espuma/80 p-4 shadow-[0_8px_30px_rgba(15,42,48,0.12)] backdrop-blur-sm md:grid-cols-[1.3fr_1fr_auto] md:items-center md:p-5" aria-live="polite">
+        <div className="mx-auto grid max-w-[70rem] gap-4 rounded-2xl bg-espuma/95 p-4 shadow-[0_8px_30px_rgba(15,42,48,0.12)] md:grid-cols-[1.3fr_1fr_auto] md:items-center md:p-5" aria-live="polite">
           <div className="flex items-center gap-4">
             {tabla.unidades[0]?.fotoChica && (
               <img key={tabla.slug} src={tabla.unidades[0].fotoChica} alt="" className="aviso-entra h-20 w-20 shrink-0 rounded-xl bg-espuma object-contain p-1" />
@@ -188,17 +173,6 @@ export function HeroEditorial() {
           </p>
           <Link to={`/tablas/${tabla.slug}`} className={btnPrimario}>{t('Ver esta tabla')}</Link>
         </div>
-      </div>
-
-      <div className="bg-cochayuyo text-arena">
-        <dl className="mx-auto grid max-w-6xl grid-cols-3">
-          {datos.map((d, i) => (
-            <div key={d.etiqueta} className={`px-4 py-4 ${i > 0 ? 'border-l border-arena/25' : ''}`}>
-              <dt className="ancho-condensado text-[0.8125rem] font-semibold text-sol">{d.etiqueta}</dt>
-              <dd className="mt-0.5 text-[0.9375rem] font-semibold text-arena sm:text-[1.0625rem]">{d.valor}</dd>
-            </div>
-          ))}
-        </dl>
       </div>
     </section>
   );

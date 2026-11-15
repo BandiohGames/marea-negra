@@ -57,12 +57,21 @@ export default function CreditosPage() {
           </ul>
         </section>
         <section aria-labelledby="cr-portada">
-          <h2 id="cr-portada" className="font-display text-[1.25rem] font-extrabold">{t('Foto de la portada')}</h2>
+          <h2 id="cr-portada" className="font-display text-[1.25rem] font-extrabold">{t('Fondos de la portada')}</h2>
           <div className="mt-3 flex gap-3 rounded-xl bg-espuma p-3">
             <img src="/fotos/fondos/portada-1280.webp" alt="" loading="lazy" className="h-20 w-28 shrink-0 rounded-lg object-cover" />
             <p className="text-[0.875rem] text-roca">
               Seychelles. Yannick Bakker,{' '}
-              <a href="https://commons.wikimedia.org/wiki/File:Heavenly_Seychelles_(Unsplash).jpg" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-tinta">Wikimedia Commons</a>, CC0.
+              <a href="https://commons.wikimedia.org/wiki/File:Heavenly_Seychelles_(Unsplash).jpg" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-tinta">Wikimedia Commons</a>, CC0.{' '}
+              {t('Se usa como foto fija y, separada en cielo, nubes, mar, espuma y arena, en la versión por capas.')}
+            </p>
+          </div>
+          <div className="mt-3 flex gap-3 rounded-xl bg-espuma p-3">
+            <img src="/fotos/fondos/mar-poster.webp" alt="" loading="lazy" className="h-20 w-28 shrink-0 rounded-lg object-cover" />
+            <p className="text-[0.875rem] text-roca">
+              {t('«Slow motion video of waves in a beach»,')}{' '}
+              <a href="https://www.pexels.com/video/slow-motion-video-of-waves-in-a-beach-8402540/" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-tinta">Pexels</a>,{' '}
+              {t('licencia de Pexels (uso libre). Recortado a un bucle de 12 s y comprimido.')}
             </p>
           </div>
         </section>

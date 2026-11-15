@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Shrikhand&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Shrikhand&family=Cabin+Sketch:wght@700&family=Patrick+Hand&display=swap');
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -312,4 +312,28 @@ select {
   font-family: 'Shrikhand', 'Archivo', system-ui, sans-serif;
   font-weight: 400;
   letter-spacing: 0.005em;
+}
+
+
+/* Comprobante: dos hoyos reales en los extremos de la línea troquelada. Cada mitad de la máscara
+   lleva un círculo transparente; el papel queda perforado y la sombra (drop-shadow) los rodea.
+   Celular: troquel horizontal a 9rem del borde de abajo. Desde sm: vertical a 10rem del borde derecho. */
+.ticket-troquelado {
+  --r: 12px;
+  -webkit-mask:
+    radial-gradient(circle var(--r) at 0 calc(100% - 9rem), #0000 98%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--r) at 100% calc(100% - 9rem), #0000 98%, #000) right / 51% 100% no-repeat;
+  mask:
+    radial-gradient(circle var(--r) at 0 calc(100% - 9rem), #0000 98%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--r) at 100% calc(100% - 9rem), #0000 98%, #000) right / 51% 100% no-repeat;
+}
+@media (min-width: 640px) {
+  .ticket-troquelado {
+    -webkit-mask:
+      radial-gradient(circle var(--r) at calc(100% - 10rem) 0, #0000 98%, #000) top / 100% 51% no-repeat,
+      radial-gradient(circle var(--r) at calc(100% - 10rem) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
+    mask:
+      radial-gradient(circle var(--r) at calc(100% - 10rem) 0, #0000 98%, #000) top / 100% 51% no-repeat,
+      radial-gradient(circle var(--r) at calc(100% - 10rem) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
+  }
 }

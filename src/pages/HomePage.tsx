@@ -4,13 +4,13 @@ import { ArrowRight } from 'lucide-react';
 import { CATEGORIAS, FAQ, INSTRUCTORES, PROGRAMAS } from '../data';
 import { AnchoEstable, Seccion, Titulo } from '../components/ui';
 import { useIdioma } from '../i18n/idioma';
-import { DivisorOla } from '../components/Olas';
+import { DivisorArena, DivisorOla } from '../components/Olas';
+import { GEOMETRIA, useModoPortada } from '../components/FondoPortada';
 import { HeroEditorial } from '../components/HeroEditorial';
 import { PizarraDelDia } from '../components/Pizarra';
 import { AntesDeIr } from '../components/AntesDeIr';
-import { enlaceWhatsApp } from '../lib/whatsapp';
-import { IconoWhatsApp } from '../components/IconoWhatsApp';
-import { FotoFondo, FranjaFoto } from '../components/Fondos';
+import { FranjaFoto } from '../components/Fondos';
+import { CierreReserva } from '../components/CierreReserva';
 
 // Buscador en forma de frase: "Quiero arrendar una tabla de tipo Fish".
 function BuscadorRapido() {
@@ -86,12 +86,16 @@ function BuscadorRapido() {
 
 export default function HomePage() {
   const { t } = useIdioma();
+  const [modoPortada] = useModoPortada();
 
   return (
     <>
       <HeroEditorial />
+      {/* La arena de la portada termina en dunas (mismo color que la arena del fondo elegido) */}
+      <DivisorArena color={GEOMETRIA[modoPortada].arena} />
 
-      <Seccion>
+      {/* El buscador va pegado a la pizarra: es su antesala, sin un vacío entre medio */}
+      <Seccion className="pb-6 md:pb-8">
         <BuscadorRapido />
       </Seccion>
 
@@ -172,27 +176,8 @@ export default function HomePage() {
         </div>
       </Seccion>
 
-      {/* Cierre */}
-      <section className="relative isolate overflow-hidden bg-copihue text-espuma" aria-labelledby="titulo-cierre">
-        {/* Foto teñida en rojo (duotono): en blanco y negro y multiplicada sobre el copihue, así
-            sigue siendo de la paleta; un degradado deja el lado del texto en rojo pleno. */}
-        <div className="absolute inset-0 -z-10" aria-hidden="true">
-          <FotoFondo nombre="cierre" decorativa className="opacity-55 mix-blend-multiply [filter:grayscale(1)_contrast(1.15)]" />
-          <div className="absolute inset-0 bg-gradient-to-r from-copihue via-copihue/70 to-copihue/10" />
-        </div>
-        <div className="mx-auto max-w-6xl px-4 py-20 md:py-28">
-          <h2 data-revelar id="titulo-cierre" className="ancho-max text-[2.25rem] font-black leading-[0.95] tracking-[-0.03em] md:text-[3.5rem]">{t('¿Listo para el agua?')}</h2>
-          <div className="mt-6 flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
-            <p className="max-w-xl text-[1.0625rem] text-espuma/90">{t('Reserva tu tabla o tu clase en un par de minutos. Te respondemos con tu código de seguimiento.')}</p>
-            <div className="flex flex-col gap-3 sm:flex-row">
-              <Link to="/tablas" className="inline-flex min-h-12 items-center justify-center rounded-full bg-espuma px-6 text-[0.9375rem] font-bold text-copihue-oscuro hover:bg-arena">{t('Elegir mi tabla')}</Link>
-              <a data-whatsapp href={enlaceWhatsApp(t('Hola, tengo una consulta.'))} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border-2 border-espuma px-6 text-[0.9375rem] font-bold text-espuma hover:bg-espuma hover:text-copihue-oscuro">
-                <IconoWhatsApp size={20} /> {t('Escribir por WhatsApp')}
-              </a>
-            </div>
-          </div>
-        </div>
-      </section>
+      {/* Cierre: cómo se ve una reserva de verdad */}
+      <CierreReserva />
     </>
   );
 }

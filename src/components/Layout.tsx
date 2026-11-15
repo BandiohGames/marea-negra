@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
+import { cardinal, usePronostico } from '../lib/pronostico';
 import { Link, NavLink, UNSAFE_LocationContext, useLocation, useNavigationType, useOutlet } from 'react-router-dom';
 import { CircleUserRound, Menu, ShoppingBag, X } from 'lucide-react';
 import { enlaceWhatsApp } from '../lib/whatsapp';
@@ -14,9 +15,9 @@ const NAV = [
   { to: '/escuela', label: 'Escuela de surf' },
   { to: '/club', label: 'Membresía' },
   { to: '/nosotros', label: 'El club' },
-  { to: '/preguntas-frecuentes', label: 'Preguntas' },
-  { to: '/contacto', label: 'Contacto' },
 ];
+// En escritorio el menú queda corto; Preguntas y Contacto siguen en el menú del celular y en el pie.
+const NAV_MOVIL = [...NAV, { to: '/preguntas-frecuentes', label: 'Preguntas' }, { to: '/contacto', label: 'Contacto' }];
 
 const subirArriba = () => window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
 const sinMovimiento = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -293,15 +294,18 @@ export function SelectoresUtiles({ claro = false }: { claro?: boolean }) {
 }
 
 function BarraCondiciones() {
-  const { t } = useIdioma();
+  const { t, idioma, locale } = useIdioma();
+  // Mismo pronóstico que la pizarra (Open-Meteo, guardado una hora); sin conexión, datos de ejemplo
+  const hoy = usePronostico().dias[0];
+  const m = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(hoy.olasM);
   return (
     <div className="hidden bg-tinta text-arena md:block">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-1 px-4 py-1 text-[0.8125rem] font-semibold">
         <div className="flex flex-wrap gap-x-5 gap-y-1">
           <span>{t(NEGOCIO.ciudad)}</span>
-          <span>{t('Agua')} {CONDICIONES.agua}</span>
+          <span>{t('Agua')} {hoy.aguaC} °C</span>
           <span className="hidden lg:inline">{t('Lycra')} {t(CONDICIONES.traje)}</span>
-          <span className="hidden lg:inline">Swell {CONDICIONES.swell}</span>
+          <span className="hidden lg:inline">Swell {cardinal(hoy.olasDir, idioma)} {m} m · {hoy.periodoS} s</span>
           <span>{t('Abierto')} {CONDICIONES.horario}</span>
           <span className="sr-only">{t('Datos de ejemplo')}</span>
         </div>
@@ -419,7 +423,7 @@ function Cabecera() {
       {abierto && (
         <div id="menu-movil" className="max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-t border-linea bg-arena xl:hidden">
           <nav aria-label={t('Móvil')} className="mx-auto flex max-w-6xl flex-col px-4 py-2">
-            {NAV.map((n) => (
+            {NAV_MOVIL.map((n) => (
               <Link key={n.to} to={n.to} className="flex min-h-14 items-center border-b border-linea font-display text-lg font-bold text-tinta">
                 {t(n.label)}
               </Link>
@@ -540,10 +544,11 @@ function WhatsAppFlotante() {
       aria-label={t('Escribir por WhatsApp')}
       aria-hidden={otroVisible}
       tabIndex={otroVisible ? -1 : 0}
-      className={`no-imprimir fixed bottom-4 right-4 z-30 inline-flex h-14 items-center gap-2 rounded-full bg-whatsapp px-4 font-bold text-white shadow-[0_6px_20px_rgba(15,42,48,0.35)] transition duration-200 hover:brightness-110 md:bottom-6 md:right-6 ${otroVisible ? 'pointer-events-none translate-y-4 opacity-0' : 'opacity-100'}`}
+      className={`no-imprimir fixed bottom-4 right-4 z-30 inline-flex h-14 items-center gap-2 rounded-full bg-whatsapp px-4 font-bold lg:w-14 lg:justify-center lg:px-0 text-white shadow-[0_6px_20px_rgba(15,42,48,0.35)] transition duration-200 hover:brightness-110 md:bottom-6 md:right-6 ${otroVisible ? 'pointer-events-none translate-y-4 opacity-0' : 'opacity-100'}`}
     >
       <IconoWhatsApp size={26} />
-      <span className="hidden sm:inline">WhatsApp</span>
+      {/* En escritorio solo el ícono: con el texto tapaba contenido del borde derecho */}
+      <span className="hidden sm:inline lg:hidden">WhatsApp</span>
     </a>
   );
 }

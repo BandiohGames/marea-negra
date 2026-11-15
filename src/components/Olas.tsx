@@ -57,3 +57,42 @@ export function OlaTarjeta() {
     </div>
   );
 }
+
+// ---------- Arena: la portada termina en dunas que el viento va corriendo ----------
+// Perfil de duna (asimétrico: subida larga y caída corta, como la arena movida por el viento),
+// colgando desde arriba. 3 periodos de 400 px; el SVG se repite y se corre la mitad (ola-animada).
+function rutaDuna(alto: number, hondo: number) {
+  let d = `M0 0 L0 ${alto}`;
+  for (let x0 = 0; x0 < 1200; x0 += 400) {
+    d += ` C ${x0 + 110} ${alto + hondo * 0.25} ${x0 + 230} ${alto + hondo} ${x0 + 300} ${alto + hondo * 0.9}`;
+    d += ` C ${x0 + 340} ${alto + hondo * 0.84} ${x0 + 372} ${alto + hondo * 0.15} ${x0 + 400} ${alto}`;
+  }
+  return `${d} L1200 0 Z`;
+}
+
+const oscurecer = (hex: string, f: number) => {
+  const n = parseInt(hex.slice(1), 16);
+  // Sombra cálida: el azul baja más que el rojo, así la arena se oscurece sin ponerse gris
+  const c = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v, i) => Math.round(v * (f - i * (1 - f) * 0.35)));
+  return `rgb(${c.join(',')})`;
+};
+
+/** Borde inferior de la portada: la arena se termina en dunas que se mueven despacio. */
+export function DivisorArena({ color }: { color: string }) {
+  const capas = [
+    { fill: oscurecer(color, 0.84), op: 0.55, dur: 46, ruta: rutaDuna(52, 60), inv: false },
+    { fill: oscurecer(color, 0.93), op: 1, dur: 33, ruta: rutaDuna(40, 52), inv: true },
+    { fill: color, op: 1, dur: 24, ruta: rutaDuna(26, 44), inv: false },
+  ];
+  return (
+    <div className="pointer-events-none relative -mt-px h-16 overflow-hidden md:h-24" aria-hidden="true">
+      {capas.map((c, i) => (
+        <div key={i} className="absolute inset-x-0 top-0 h-full w-[200%]">
+          <svg viewBox="0 0 1200 120" preserveAspectRatio="none" className="ola-animada block h-full w-full" style={{ '--dur': `${c.dur}s`, animationDirection: c.inv ? 'reverse' : 'normal', opacity: c.op } as React.CSSProperties} focusable="false">
+            <path d={c.ruta} fill={c.fill} />
+          </svg>
+        </div>
+      ))}
+    </div>
+  );
+}
