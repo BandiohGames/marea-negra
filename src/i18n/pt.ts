@@ -1016,4 +1016,7 @@ export const PT: Record<string, string> = {
   "Mar chico": "Mar pequeno",
   "Buen swell": "Bom swell",
   "Mar grande": "Mar grande",
+  "Barras: la ola más alta de cada día, con el color de «¿Me conviene ir?» para nivel {nivel}.": "Barras: a maior onda de cada dia, com a cor de «Vale a pena ir?» para o nível {nivel}.",
+  "La estrella marca el mejor día.": "A estrela marca o melhor dia.",
+  "Mejor día de la semana": "Melhor dia da semana",
 };

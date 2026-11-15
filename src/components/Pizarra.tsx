@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { PIZARRA, TABLAS, type NivelSurf } from '../data';
 import { useIdioma } from '../i18n/idioma';
 import { nombreTabla, useEstatura, useUnidades } from '../lib/estatura';
-import { cardinal, DESDE_H, HASTA_H, mejorVentana, notaDelDia, PLAYA, usePronostico, veredicto, type Cielo, type Confianza, type DiaPronostico, type NivelVeredicto, type Veredicto } from '../lib/pronostico';
+import { cardinal, DESDE_H, HASTA_H, mejorVentana, notaDelDia, PLAYA, puntajeHora, usePronostico, veredicto, type Cielo, type Confianza, type DiaPronostico, type NivelVeredicto, type Veredicto } from '../lib/pronostico';
 import { TuYLaTabla } from './Silueta';
 import { btnPrimario, Comparacion, Segmentos } from './ui';
 
@@ -364,6 +364,20 @@ function FlechaMano() {
   );
 }
 
+const RANGO: Record<Veredicto, number> = { ideal: 3, cuidado: 2, poca: 1, otro: 0 };
+
+/** Mejor día de la semana para un nivel: el mejor veredicto; a igualdad, la mejor hora del día y la confianza. */
+function mejorDia(dias: DiaPronostico[], nivel: NivelVeredicto): number | null {
+  const puntos = dias.map((d, i) => {
+    const v = RANGO[veredicto(d, nivel)];
+    if (v < 2) return -1;
+    const horas = Array.from({ length: HASTA_H - DESDE_H }, (_, k) => puntajeHora(d, DESDE_H + k));
+    return v * 10 + Math.max(...horas) - (d.confianza === 'baja' ? 1.5 : d.confianza === 'media' ? 0.5 : 0) - i * 0.01;
+  });
+  const max = Math.max(...puntos);
+  return max < 0 ? null : puntos.indexOf(max);
+}
+
 export function PizarraDelDia() {
   const { t, locale, idioma } = useIdioma();
   const u = useUnidades();
@@ -374,6 +388,7 @@ export function PizarraDelDia() {
   const decimal = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
   const imperial = u === 'imperial';
   const d = dias[Math.min(indice, dias.length - 1)];
+  const estrella = mejorDia(dias, nivel as NivelVeredicto);
   const tabla = TABLAS.find((tb) => tb.slug === PIZARRA.recomendadas[nivel]) ?? TABLAS[0];
 
   const olas = imperial ? `${decimal.format(d.olasM * 3.281)} ft` : `${decimal.format(d.olasM)} m`;
@@ -433,22 +448,40 @@ export function PizarraDelDia() {
                 type="button"
                 role="tab"
                 aria-selected={i === indice}
-                aria-label={`${nombreDia(i, x.fecha)}. ${t(nombresCielo[x.cielo])}. ${t(nombresConfianza[x.confianza])}`}
+                aria-label={`${nombreDia(i, x.fecha)}. ${t(nombresCielo[x.cielo])}. ${t('Olas')} ${decimal.format(x.olasM)} m: ${t(MARCAS[veredicto(x, nivel as NivelVeredicto)].texto)}. ${estrella === i ? t('Mejor día de la semana') + '. ' : ''}${t(nombresConfianza[x.confianza])}`}
                 onClick={() => setIndice(i)}
-                className={`relative flex min-h-[4.75rem] min-w-[5.5rem] shrink-0 flex-col lg:min-w-0 items-center justify-center gap-0.5 rounded-xl px-2 text-[1.125rem] leading-none hover:bg-white/5 ${MANO}`}
+                className={`relative flex min-h-[4.75rem] min-w-[5.5rem] shrink-0 flex-col lg:min-w-0 items-center justify-center gap-1 rounded-xl px-2 py-2 text-[1.125rem] leading-none hover:bg-white/5 ${MANO}`}
               >
                 {i === indice && (
-                  <svg viewBox="0 0 100 60" preserveAspectRatio="none" className="pointer-events-none absolute inset-y-0 left-1/2 h-full w-[6.25rem] -translate-x-1/2" aria-hidden="true">
+                  <svg viewBox="0 0 100 60" preserveAspectRatio="none" className="pointer-events-none absolute left-1/2 top-0.5 h-[3.75rem] w-[6.25rem] -translate-x-1/2" aria-hidden="true">
                     <path filter="url(#tiza)" d="M50 4 C82 3 97 15 96 31 C95 48 74 57 48 56 C20 55 4 46 4 29 C5 13 24 4 54 6" fill="none" stroke={TIZA_AMARILLA} strokeWidth="2.2" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
                   </svg>
                 )}
                 <span className={`first-letter:uppercase ${i === indice ? 'text-[#f6d97c]' : ''}`}>{nombreDia(i, x.fecha)}</span>
                 <IconoCielo cielo={x.cielo} className="h-6 w-8" />
+                {/* C: la semana de un vistazo. Ola máxima del día (escala fija 0–2,5 m) con el color
+                    del veredicto para el nivel elegido; la estrella marca el mejor día. */}
+                <span className="relative mt-1 flex h-12 w-full items-end justify-center" aria-hidden="true">
+                  <span className="absolute inset-x-3 bottom-0 border-b border-dashed border-[#f2efe6]/25" />
+                  <svg viewBox="0 0 20 48" preserveAspectRatio="none" className="h-full w-5">
+                    <rect filter="url(#tiza)" x="2" y={48 - Math.max(4, Math.min(1, x.olasM / 2.5) * 46)} width="16" height={Math.max(4, Math.min(1, x.olasM / 2.5) * 46)} rx="2.5" fill={MARCAS[veredicto(x, nivel as NivelVeredicto)].color} fillOpacity="0.85" />
+                  </svg>
+                  {estrella === i && (
+                    <svg viewBox="0 0 24 24" className="absolute bottom-6 left-1/2 ml-3 h-5 w-5">
+                      <path filter="url(#tiza)" d="M12 2 L14.8 8.6 L22 9.3 L16.5 14 L18.2 21 L12 17.3 L5.8 21 L7.5 14 L2 9.3 L9.2 8.6 Z" fill="none" stroke={TIZA_AMARILLA} strokeWidth="1.8" strokeLinejoin="round" />
+                    </svg>
+                  )}
+                </span>
+                <span className="text-[0.9375rem] leading-none">{imperial ? `${decimal.format(x.olasM * 3.281)} ft` : `${decimal.format(x.olasM)} m`}</span>
                 <Puntos confianza={x.confianza} />
               </button>
             ))}
           </div>
-          <p className={`mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[1.0625rem] text-[#f2efe6]/85 ${MANO}`}>
+          <p className={`text-[0.9375rem] text-[#f2efe6]/65 ${MANO}`}>
+            {t('Barras: la ola más alta de cada día, con el color de «¿Me conviene ir?» para nivel {nivel}.').replace('{nivel}', t(nivel).toLowerCase())}
+            {estrella !== null && <> {t('La estrella marca el mejor día.')}</>}
+          </p>
+          <p className={`mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[1.0625rem] text-[#f2efe6]/85 ${MANO}`}>
             <span className="first-letter:uppercase">{fechaLarga}</span>
             <span aria-hidden="true">·</span>
             <span>{t(nombresCielo[d.cielo])}, {imperial ? `${Math.round(d.tempC * 1.8 + 32)} °F` : `${d.tempC} °C`}</span>
