@@ -115,7 +115,7 @@ function VentanaDelDia({ dia, esHoy }: { dia: DiaPronostico; esHoy: boolean }) {
         <span className={`text-[1.25rem] ${SKETCH}`} style={{ color: TIZA_AMARILLA }}>{t('Ventana del día')}</span>
         <span className="text-[1.25rem]">
           {ventana ? (
-            <>{t('Mejor hora')}: <span className={`${SKETCH} text-[1.375rem]`}>{hh(ventana.desde)}–{hh(ventana.hasta)}</span></>
+            <>{t('Mejor hora')}: <span className={`${SKETCH} text-[1.375rem]`}>{hh(ventana.desde)}–{hh(ventana.hasta)}</span> <FlechaMano /></>
           ) : (
             t(esHoy ? 'Hoy no hay una buena ventana: mucho viento del mar o poca ola.' : 'Ese día no hay una buena ventana: mucho viento del mar o poca ola.')
           )}
@@ -258,6 +258,112 @@ function Termometro() {
 const MANO = "font-['Patrick_Hand',cursive]";
 const SKETCH = "font-['Cabin_Sketch',cursive] font-bold";
 
+// ---------- Personalidad de pizarra: el monito, el tachón, la flecha y el borrador ----------
+type Animo = 'espera' | 'surfea' | 'mira';
+
+/** Qué hace el monito según el mar del día. */
+function animoDelDia(d: DiaPronostico): Animo {
+  if (d.cielo === 'tormenta') return 'mira';
+  if (d.olasM < 0.6) return 'espera';
+  if (d.olasM > 1.9 || veredicto(d, 'Intermedio') === 'otro') return 'mira';
+  return 'surfea';
+}
+const FRASE: Record<Animo, string> = {
+  espera: 'Hoy toca esperar la ola sentado en la tabla.',
+  surfea: '¡A remar!',
+  mira: 'Hoy el mar se mira desde la arena.',
+};
+
+/** Monito surfista dibujado a mano. Cambia con el mar; si llueve, le caen gotitas. */
+function Monito({ animo, llueve }: { animo: Animo; llueve: boolean }) {
+  const l = { fill: 'none', stroke: TIZA, strokeWidth: 2.6, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
+  return (
+    <svg viewBox="0 0 140 112" className="h-auto w-full" aria-hidden="true" focusable="false">
+      <g filter="url(#tiza)">
+        {animo === 'surfea' && (
+          <>
+            {/* Ola con su rulo, tabla sobre la cara de la ola y el monito parado, brazos abiertos */}
+            <path {...l} stroke={TIZA_CELESTE} d="M4 96 C28 96 36 46 74 38 C102 33 112 58 97 66 C88 70 82 61 89 57" />
+            <path {...l} stroke={TIZA_CELESTE} d="M0 102 Q35 92 70 102 T140 102" />
+            <path {...l} stroke={TIZA_AMARILLA} strokeWidth={3.4} d="M36 76 L76 62" />
+            <circle {...l} cx="56" cy="36" r="5.5" />
+            <path {...l} d="M56 42 L58 57 M43 47 L57 48 L71 43 M58 57 L49 68 M58 57 L66 65" />
+            <path {...l} strokeWidth={1.8} d="M50 32 C52 29 58 28 61 31" />
+          </>
+        )}
+        {animo === 'espera' && (
+          <>
+            {/* Mar planchado, monito sentado en la tabla esperando, sol y "z z" */}
+            {/* Sentado en la tabla, con las piernas en el agua, como se espera la ola */}
+            <path {...l} stroke={TIZA_AMARILLA} strokeWidth={3.4} d="M34 80 L106 80" />
+            <circle {...l} cx="70" cy="50" r="5.5" />
+            <path {...l} d="M70 56 L70 77 M70 62 L61 72 L64 79 M70 62 L79 72 L76 79" />
+            <path {...l} d="M70 78 L60 92 M70 78 L82 92" />
+            <path {...l} stroke={TIZA_CELESTE} d="M0 88 Q20 84 40 88 T80 88 T120 88 T160 88" />
+            <circle {...l} stroke={TIZA_AMARILLA} cx="118" cy="20" r="8" />
+            <path {...l} stroke={TIZA_AMARILLA} strokeWidth={1.8} d="M118 6 V2 M118 38 V34 M104 20 H100 M136 20 H132" />
+            <text x="84" y="42" fill={TIZA} fontSize="14" fontFamily="'Patrick Hand', cursive">z</text>
+            <text x="93" y="32" fill={TIZA} fontSize="11" fontFamily="'Patrick Hand', cursive">z</text>
+          </>
+        )}
+        {animo === 'mira' && (
+          <>
+            {/* Ola grande al fondo; en la arena, el monito con la tabla en la mano, mirando */}
+            <path {...l} stroke={TIZA_CELESTE} d="M58 92 C74 90 80 20 112 14 C134 10 140 40 126 46 C118 50 112 40 120 36" />
+            <path {...l} stroke={TIZA_CELESTE} d="M50 98 Q90 90 140 98" />
+            <path {...l} stroke="#e8c79a" d="M0 104 Q40 98 80 104" />
+            <path {...l} stroke={TIZA_AMARILLA} strokeWidth={3.2} d="M20 46 C14 60 14 86 20 100 C26 86 26 60 20 46 Z" />
+            <circle {...l} cx="38" cy="54" r="5.5" />
+            <path {...l} d="M38 60 L38 80 M38 66 L24 70 M38 66 L46 72 M38 80 L32 100 M38 80 L44 100" />
+            <text x="48" y="44" fill={TIZA_AMARILLA} fontSize="16" fontFamily="'Cabin Sketch', cursive" fontWeight="700">!!</text>
+          </>
+        )}
+        {llueve && <path {...l} strokeWidth={1.8} stroke={TIZA_CELESTE} d="M14 8 l-3 6 M34 4 l-3 6 M54 10 l-3 6 M90 6 l-3 6 M108 34 l-3 6 M130 50 l-3 6" />}
+      </g>
+    </svg>
+  );
+}
+
+/** Palabra tachada a mano (como quien corrige la pizarra en la mañana). */
+function Tachado({ children }: { children: React.ReactNode }) {
+  return (
+    <span aria-hidden="true" className="relative mr-1.5 inline-block text-[#f2efe6]/60">
+      {children}
+      <svg viewBox="0 0 100 20" preserveAspectRatio="none" className="pointer-events-none absolute inset-x-[-4%] top-1/2 h-4 w-[108%] -translate-y-1/2" aria-hidden="true">
+        <path filter="url(#tiza)" d="M2 12 C20 6 34 15 52 9 S82 6 98 10 M4 7 C30 14 60 4 96 13" fill="none" stroke={TIZA} strokeWidth="2.8" strokeLinecap="round" />
+      </svg>
+    </span>
+  );
+}
+
+/** Lo que el instructor había escrito antes de corregirlo (siempre lo contrario de lo que hay). */
+function palabraCorregida(d: DiaPronostico) {
+  if (d.olasM >= 1.3) return 'Mar chico';
+  if (d.olasM < 0.7) return 'Buen swell';
+  return 'Mar grande';
+}
+
+/** Restos de borrador: un dibujo viejo medio borrado, muy tenue, en un rincón. */
+function RestosDeBorrador() {
+  return (
+    <svg viewBox="0 0 260 120" className="pointer-events-none absolute bottom-6 left-6 hidden w-64 opacity-[0.07] md:block" aria-hidden="true" style={{ maskImage: 'linear-gradient(100deg, #000 10%, transparent 45%, #000 70%, transparent 95%)', WebkitMaskImage: 'linear-gradient(100deg, #000 10%, transparent 45%, #000 70%, transparent 95%)' }}>
+      <g filter="url(#tiza)" fill="none" stroke="#fff" strokeWidth="5" strokeLinecap="round">
+        <path d="M6 90 C40 90 52 30 96 26 C128 24 136 56 118 62" />
+        <path d="M150 40 h90 M150 64 h70 M150 88 h84" />
+      </g>
+    </svg>
+  );
+}
+
+/** Flechita a mano que apunta hacia abajo, a la franja (junto a "Mejor hora"). */
+function FlechaMano() {
+  return (
+    <svg viewBox="0 0 40 34" className="inline-block h-7 w-8 translate-y-2" aria-hidden="true">
+      <path filter="url(#tiza)" d="M4 4 C20 2 32 10 26 26 M18 21 L26 28 L33 19" fill="none" stroke={TIZA_AMARILLA} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 export function PizarraDelDia() {
   const { t, locale, idioma } = useIdioma();
   const u = useUnidades();
@@ -318,6 +424,7 @@ export function PizarraDelDia() {
       <div className="mx-auto mt-6 max-w-[104rem] px-2 sm:px-4 lg:px-6">
       <div data-revelar className="rounded-[14px] p-2 shadow-[0_18px_40px_-20px_rgba(15,42,48,0.6)] sm:p-3.5" style={MADERA}>
         <div className="relative rounded-[6px] p-3 shadow-[inset_0_2px_10px_rgba(0,0,0,0.55)] sm:p-6 md:p-8" style={{ ...SUPERFICIE, color: TIZA }}>
+          <RestosDeBorrador />
           {/* Días: escritos con tiza; el elegido, encerrado en un óvalo */}
           <div role="tablist" aria-label={t('Día del pronóstico')} className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-2 [scrollbar-width:none] lg:grid lg:grid-cols-7 lg:overflow-visible">
             {dias.map((x, i) => (
@@ -372,10 +479,16 @@ export function PizarraDelDia() {
               <Veredictos dia={d} nivel={nivel} onNivel={setNivel} />
               <figure className="mt-7">
                 <figcaption className={`text-[1.25rem] ${SKETCH}`} style={{ color: TIZA_AMARILLA }}>{t('Nota del instructor')}</figcaption>
+                {/* El monito dibujado al lado de la nota, y su frase escrita a mano */}
+                <div className="float-right ml-3 mt-1 w-32 text-center sm:w-44">
+                  <Monito animo={animoDelDia(d)} llueve={d.cielo === 'lluvia' || d.cielo === 'tormenta'} />
+                  <p className={`-mt-1 text-[0.9375rem] leading-tight text-[#f2efe6]/80 ${MANO}`}>{t(FRASE[animoDelDia(d)])}</p>
+                </div>
                 <blockquote className={`mt-1 text-[1.25rem] leading-relaxed ${MANO}`}>
+                  <Tachado>{t(palabraCorregida(d))}</Tachado>
                   {notaDelDia(d).map((k) => t(k).replace('{hora}', d.terralHasta ?? '')).join(' ')}
                 </blockquote>
-                <svg viewBox="0 0 300 10" preserveAspectRatio="none" className="mt-1 h-2.5 w-48" aria-hidden="true">
+                <svg viewBox="0 0 300 10" preserveAspectRatio="none" className="clear-both mt-1 h-2.5 w-48" aria-hidden="true">
                   <path filter="url(#tiza)" d="M2 6 C60 2 120 8 180 4 S260 7 298 3" fill="none" stroke={TIZA_AMARILLA} strokeWidth="2" strokeLinecap="round" />
                 </svg>
               </figure>

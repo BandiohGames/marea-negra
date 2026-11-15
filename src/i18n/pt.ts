@@ -1010,4 +1010,10 @@ export const PT: Record<string, string> = {
   "Poca ola": "Pouca onda",
   "ahora": "agora",
   "Ese día no hay una buena ventana: mucho viento del mar o poca ola.": "Nesse dia não há uma boa janela: muito vento do mar ou pouca onda.",
+  "Hoy toca esperar la ola sentado en la tabla.": "Hoje é dia de esperar a onda sentado na prancha.",
+  "¡A remar!": "Bora remar!",
+  "Hoy el mar se mira desde la arena.": "Hoje o mar é para olhar da areia.",
+  "Mar chico": "Mar pequeno",
+  "Buen swell": "Bom swell",
+  "Mar grande": "Mar grande",
 };
