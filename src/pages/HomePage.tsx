@@ -117,18 +117,26 @@ export default function HomePage() {
             <h2 id="titulo-escuela" className="font-display text-[1.875rem] font-extrabold leading-[1.05] tracking-[-0.025em] md:text-[2.5rem]">{t('Aprende con quien conoce la costa')}</h2>
             <p className="text-arena/85">{t('Todos los programas incluyen lycra y tabla. Tú solo llegas con ganas de remar.')}</p>
           </div>
-          <ul className="mt-10 grid gap-3 md:grid-cols-2 lg:grid-cols-4" data-revelar-grupo>
-            {PROGRAMAS.map((p) => (
-              <li key={p.slug} data-revelar>
-                <Link to={`/reservar?tipo=clase&ref=${p.slug}`} className="flex h-full flex-col rounded-2xl border border-arena/25 p-5 transition-colors hover:border-sol hover:bg-arena/5">
-                  <span className="ancho-condensado text-[0.9375rem] font-bold text-sol">{t(p.nivel)}</span>
-                  <span className="mt-1 font-display text-[1.125rem] font-extrabold">{t(p.nombre)}</span>
-                  <span className="mt-1 text-[0.9375rem] text-arena/80">{p.duracionMin} min, {t(p.modalidad).toLowerCase()}</span>
-                  <span className="mt-auto pt-4 text-[0.875rem] font-bold underline decoration-sol decoration-2 underline-offset-4">{t('Reservar clase')}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+          {/* Los programas como un camino (de la espuma a la pared), no como cuatro tarjetas iguales.
+              Escritorio: paradas sobre una línea de ola. Celular: el camino baja en vertical. */}
+          <div className="relative mt-12">
+            <svg viewBox="0 0 1200 40" preserveAspectRatio="none" className="pointer-events-none absolute left-0 top-[1.125rem] hidden h-10 -translate-y-1/2 lg:block" style={{ width: 'calc(75% + 1.5rem)' }} aria-hidden="true">
+              <path d="M0 20 Q 75 2 150 20 T 300 20 T 450 20 T 600 20 T 750 20 T 900 20 T 1050 20 T 1200 20" fill="none" stroke="#F4B63F" strokeWidth="2.5" strokeDasharray="2 9" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+            </svg>
+            <ol className="relative ml-[1.1rem] grid gap-8 border-l-2 border-dashed border-sol/60 pl-7 md:ml-0 md:grid-cols-2 md:gap-x-6 md:border-0 md:pl-0 lg:grid-cols-4" data-revelar-grupo>
+              {PROGRAMAS.map((p, i) => (
+                <li key={p.slug} data-revelar className="relative">
+                  <span className="absolute -left-[2.85rem] top-0 flex h-9 w-9 items-center justify-center rounded-full bg-sol font-display text-[1rem] font-black text-tinta ring-4 ring-cochayuyo md:static" aria-hidden="true">{i + 1}</span>
+                  <Link to={`/reservar?tipo=clase&ref=${p.slug}`} className="group mt-0 block md:mt-5">
+                    <span className="ancho-condensado block text-[0.9375rem] font-bold text-sol">{t(p.nivel)}</span>
+                    <span className="mt-1 block font-display text-[1.25rem] font-extrabold leading-tight group-hover:text-sol">{t(p.nombre).replace(/(\d)-(\w)-(\d)/g, '$1‑$2‑$3')}</span>
+                    <span className="mt-1 block text-[0.9375rem] text-arena/80">{p.duracionMin} min, {t(p.modalidad).toLowerCase()}</span>
+                    <span className="mt-3 inline-block text-[0.875rem] font-bold underline decoration-sol decoration-2 underline-offset-4">{t('Reservar clase')}</span>
+                  </Link>
+                </li>
+              ))}
+            </ol>
+          </div>
           {/* Quiénes enseñan, dentro de la escuela (antes era una sección aparte) */}
           <div className="mt-10 border-t border-arena/20 pt-8">
             <h3 className="ancho-condensado text-[0.9375rem] font-bold text-sol">{t('Quiénes te enseñan')}</h3>

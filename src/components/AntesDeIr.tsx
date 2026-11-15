@@ -14,6 +14,8 @@ const PUNTOS = [
   { n: 5, x: 14, y: 37, titulo: 'Salvavidas', texto: 'Puesto de salvavidas de 08:00 a 18:00.' },
 ];
 
+const COLUMNA = 'ancho-condensado text-[0.9375rem] font-bold uppercase tracking-[0.14em] text-copihue-oscuro';
+
 const INCLUYE = ['Leash revisado', 'Quillas puestas', 'Parafina', 'Lugar seguro para dejar tus cosas'];
 const TRAER = ['Protector solar resistente al agua', 'Agua para tomar', 'Toalla', 'Documento de identidad (queda como garantía)'];
 
@@ -22,7 +24,7 @@ const TRAER = ['Protector solar resistente al agua', 'Agua para tomar', 'Toalla'
  * (la foto no se modifica) y en %, así quedan en su sitio en cualquier ancho.
  * Foto: "Praia da Ferrugem -Garopaba-SC" de António João, CC BY-SA 3.0 (Wikimedia Commons).
  */
-function FotoPlaya() {
+function FotoPlaya({ leyenda }: { leyenda: React.ReactNode }) {
   const { t } = useIdioma();
   return (
     <figure className="m-0">
@@ -46,6 +48,9 @@ function FotoPlaya() {
             {p.n}
           </span>
         ))}
+        {/* En pantallas grandes, el título va dentro de la foto, como la leyenda de un mapa
+            (abajo a la izquierda, sobre las palmeras: ahí no hay marcadores) */}
+        <div className="hidden lg:absolute lg:bottom-4 lg:left-4 lg:block lg:max-w-[16rem] lg:rounded-md lg:bg-espuma/95 lg:p-4 lg:shadow-[0_6px_20px_rgba(15,42,48,0.25)]">{leyenda}</div>
       </div>
       <figcaption className="mt-2 text-[0.8125rem] text-roca">
         {t('Playa de referencia: Praia da Ferrugem, Garopaba (SC). Foto de António João,')}{' '}
@@ -60,11 +65,23 @@ export function AntesDeIr() {
   return (
     <section className="border-t border-linea" aria-labelledby="titulo-antes">
       <div className="mx-auto max-w-6xl px-4 py-14 md:py-20">
-        <h2 id="titulo-antes" className="font-display text-[1.875rem] font-extrabold leading-[1.05] tracking-[-0.025em] md:text-[2.5rem]">{t('Antes de ir')}</h2>
-        <p className="mt-3 max-w-2xl text-roca">{t('La playa en un vistazo: dónde retirar la tabla, dónde aprender y por dónde no entrar.')}</p>
+        {/* Celular y tablet: el título arriba, como siempre */}
+        <div className="lg:[&>*]:sr-only">
+          <h2 id="titulo-antes" className="font-display text-[1.875rem] font-extrabold leading-[1.05] tracking-[-0.025em] md:text-[2.5rem]">{t('Antes de ir')}</h2>
+          <p className="mt-3 max-w-2xl text-roca">{t('La playa en un vistazo: dónde retirar la tabla, dónde aprender y por dónde no entrar.')}</p>
+        </div>
 
-        <div className="mt-8 grid gap-8 lg:grid-cols-[1.35fr_1fr] lg:items-start">
-          <div data-revelar><FotoPlaya /></div>
+        <div className="mt-8 grid gap-8 lg:mt-0 lg:grid-cols-[1.35fr_1fr] lg:items-start">
+          <div data-revelar>
+            <FotoPlaya
+              leyenda={
+                <>
+                  <p className="font-display text-[1.75rem] font-extrabold leading-none tracking-[-0.025em]" aria-hidden="true">{t('Antes de ir')}</p>
+                  <p className="mt-2 text-[0.875rem] leading-snug text-roca">{t('La playa en un vistazo: dónde retirar la tabla, dónde aprender y por dónde no entrar.')}</p>
+                </>
+              }
+            />
+          </div>
           <ol data-revelar style={{ '--i': 1 } as React.CSSProperties} className="space-y-4">
             {PUNTOS.map((p) => (
               <li key={p.n} className="grid grid-cols-[auto_1fr] gap-x-3">
@@ -78,25 +95,25 @@ export function AntesDeIr() {
           </ol>
         </div>
 
-        <div className="mt-10 grid gap-6 md:grid-cols-3" data-revelar-grupo>
-          <div data-revelar className="rounded-2xl bg-espuma p-5">
-            <h3 className="font-display text-[1.125rem] font-extrabold">{t('Qué incluye el arriendo')}</h3>
+        <div className="mt-12 grid border-t-2 border-tinta md:grid-cols-3" data-revelar-grupo>
+          <div data-revelar className="py-6 md:pr-8">
+            <h3 className={COLUMNA}>{t('Qué incluye el arriendo')}</h3>
             <ul className="mt-3 space-y-2">
               {INCLUYE.map((x) => (
                 <li key={x} className="flex gap-2 text-[0.9375rem]"><Check size={18} className="mt-0.5 shrink-0 text-ok" aria-hidden="true" />{t(x)}</li>
               ))}
             </ul>
           </div>
-          <div data-revelar className="rounded-2xl bg-espuma p-5">
-            <h3 className="font-display text-[1.125rem] font-extrabold">{t('Qué traer')}</h3>
+          <div data-revelar className="border-t border-linea py-6 md:border-l md:border-t-0 md:px-8">
+            <h3 className={COLUMNA}>{t('Qué traer')}</h3>
             <ul className="mt-3 space-y-2">
               {TRAER.map((x) => (
                 <li key={x} className="flex gap-2 text-[0.9375rem]"><Check size={18} className="mt-0.5 shrink-0 text-ok" aria-hidden="true" />{t(x)}</li>
               ))}
             </ul>
           </div>
-          <div data-revelar className="rounded-2xl bg-espuma p-5">
-            <h3 className="font-display text-[1.125rem] font-extrabold">{t('Dónde y cuándo')}</h3>
+          <div data-revelar className="border-t border-linea py-6 md:border-l md:border-t-0 md:pl-8">
+            <h3 className={COLUMNA}>{t('Dónde y cuándo')}</h3>
             <p className="mt-3 text-[0.9375rem]">{t(NEGOCIO.direccion)}</p>
             <p className="mt-2 text-[0.9375rem]"><span className="font-semibold">{t('Abierto')}:</span> {CONDICIONES.horario}</p>
             <p className="mt-2 text-[0.875rem] text-roca">{t('Llega 15 minutos antes de tu clase para elegir la talla de la lycra.')}</p>
