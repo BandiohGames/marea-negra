@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { TABLAS } from '../data';
 import { Credito } from '../components/Galeria';
-import { Migaja, Titulo } from '../components/ui';
+import { Titulo } from '../components/ui';
 import { useIdioma } from '../i18n/idioma';
 import { useNombreTabla } from '../lib/estatura';
 import { FONDOS, type NombreFondo } from '../components/Fondos';
@@ -13,8 +13,7 @@ export default function CreditosPage() {
   const conFotos = TABLAS.filter((tb) => tb.unidades.some((u) => u.foto));
   return (
     <div className="mx-auto max-w-4xl px-4 py-10 md:py-16">
-      <Migaja items={[{ to: '/', label: 'Inicio' }, { label: 'Créditos de fotos' }]} />
-      <Titulo as="h1" className="mt-6">{t('Créditos de fotos')}</Titulo>
+      <Titulo as="h1" className="">{t('Créditos de fotos')}</Titulo>
       <p className="mt-3 max-w-2xl text-roca">
         {t('Las fotos de las tablas son de referencia y tienen licencia libre. Cada una muestra un diseño similar al de la unidad que se arrienda.')}
       </p>

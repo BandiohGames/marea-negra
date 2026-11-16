@@ -3,7 +3,7 @@ import { Clock, Mail, Phone } from 'lucide-react';
 import { CONDICIONES, NEGOCIO } from '../data';
 import { FotoPlaya } from '../components/AntesDeIr';
 import { Isotipo } from '../components/Logo';
-import { btnPrimario, Migaja, Titulo } from '../components/ui';
+import { btnPrimario, Titulo } from '../components/ui';
 import { useIdioma } from '../i18n/idioma';
 import { useAbiertoAhora } from '../lib/horario';
 
@@ -36,8 +36,7 @@ export default function ContactoPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 md:py-16">
-      <Migaja items={[{ to: '/', label: 'Inicio' }, { label: 'Contacto' }]} />
-      <Titulo as="h1" className="mt-6">{t('Escríbenos o pasa por el local')}</Titulo>
+      <Titulo as="h1" className="">{t('Escríbenos o pasa por el local')}</Titulo>
 
       <div className="mt-10 grid gap-12 lg:grid-cols-2 lg:items-start">
         {/* Dónde estamos: la misma foto de la playa de la portada, con el local marcado */}

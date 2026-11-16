@@ -3,7 +3,7 @@ import { KG_POR_LIBRA, useUnidades } from '../lib/estatura';
 import { useSearchParams } from 'react-router-dom';
 import { CATEGORIAS, TABLAS, type Nivel } from '../data';
 import { rangoLitros } from '../lib/precios';
-import { campo, ControlEstatura, SelectorUnidades, EstadoVacio, Migaja, TarjetaTabla, Titulo } from '../components/ui';
+import { campo, ControlEstatura, SelectorUnidades, EstadoVacio, TarjetaTabla, Titulo } from '../components/ui';
 import { useIdioma } from '../i18n/idioma';
 import { QuiverDePie } from '../components/Encabezados';
 
@@ -146,8 +146,7 @@ export default function TablasPage() {
     <>
       {/* Encabezado: todo el quiver de pie, a escala (en vez de una foto difuminada) */}
       <div className="relative mx-auto max-w-6xl px-4 pb-10 pt-8 md:pb-16">
-      <Migaja items={[{ to: '/', label: 'Inicio' }, { label: 'Arriendo de tablas' }]} />
-      <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:items-end">
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:items-end">
         <div>
           <Titulo as="h1">{t('Elige tu tabla')}</Titulo>
           <p className="mt-3 max-w-2xl text-roca">{t('Medidas en centímetros, con su equivalente en pies y pulgadas. Precios ilustrativos para esta demostración.')}</p>

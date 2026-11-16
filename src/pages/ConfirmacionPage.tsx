@@ -1,6 +1,6 @@
 import { Link, useParams } from 'react-router-dom';
 import { buscarReserva, type Estado } from '../lib/reservas';
-import { btnPrimario, btnSecundario, EstadoVacio, Etiqueta, Migaja, Titulo } from '../components/ui';
+import { btnPrimario, btnSecundario, EstadoVacio, Etiqueta, Titulo } from '../components/ui';
 import { NEGOCIO } from '../data';
 import { useIdioma } from '../i18n/idioma';
 
@@ -25,8 +25,7 @@ export default function ConfirmacionPage() {
   if (!reserva) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-16">
-        <Migaja items={[{ to: '/', label: 'Inicio' }, { label: 'Reserva' }]} />
-        <div className="mt-8">
+        <div className="">
           <EstadoVacio as="h1" titulo="No encontramos esa reserva" texto="Revisa el código (por ejemplo QS-ARR-1234) o vuelve a buscarlo." />
           <div className="mt-6 flex justify-center">
             <Link to="/consultar" className={btnSecundario}>{t('Consultar otro código')}</Link>
@@ -41,9 +40,8 @@ export default function ConfirmacionPage() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 md:py-16">
-      <Migaja items={[{ to: '/', label: 'Inicio' }, { label: 'Confirmación' }]} />
 
-      <div className="mt-8 rounded-2xl border-l-8 border-ok bg-espuma p-6">
+      <div className="rounded-2xl border-l-8 border-ok bg-espuma p-6">
         <p role="status" className="text-[0.875rem] font-semibold text-ok">{t('Solicitud enviada')}</p>
         <Titulo as="h1" className="mt-2">{t('¡Listo, recibimos tu solicitud!')}</Titulo>
         <p className="mt-3 text-roca">

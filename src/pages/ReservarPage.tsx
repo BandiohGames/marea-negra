@@ -3,7 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { HORARIOS, NEGOCIO, PROGRAMAS, TABLAS } from '../data';
 import { calcularArriendo } from '../lib/precios';
 import { cupoUsado, fechaFinDe, guardarReserva, hoyISO } from '../lib/reservas';
-import { AlertaError, AnchoEstable, btnPrimario, btnTexto, campo, Contador, Migaja, Segmentos, Titulo } from '../components/ui';
+import { AlertaError, AnchoEstable, btnPrimario, btnTexto, campo, Contador, Segmentos, Titulo } from '../components/ui';
 
 import { enlaceWhatsApp } from '../lib/whatsapp';
 import { useIdioma } from '../i18n/idioma';
@@ -180,8 +180,7 @@ export default function ReservarPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 md:py-16">
-      <Migaja items={[{ to: '/', label: 'Inicio' }, { label: 'Reservar' }]} />
-      <Titulo as="h1" className="mt-6">{t(titulo)}</Titulo>
+      <Titulo as="h1" className="">{t(titulo)}</Titulo>
       <p className="mt-3 max-w-2xl text-roca">
         {t('Esta solicitud bloquea tu cupo mientras la revisamos. El pago se hace en el local antes de retirar la tabla o entrar a clase.')}
       </p>

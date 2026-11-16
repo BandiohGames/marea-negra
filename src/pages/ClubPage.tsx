@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Check, Minus } from 'lucide-react';
 import { TABLAS, type Categoria } from '../data';
-import { btnPrimario, Migaja } from '../components/ui';
+import { btnPrimario } from '../components/ui';
 import { SiluetaPlana } from '../components/Silueta';
 import { Isotipo } from '../components/Logo';
 import { useIdioma } from '../i18n/idioma';
@@ -58,11 +58,7 @@ export default function ClubPage() {
       {/* Cabecera */}
       <section className="relative isolate overflow-hidden bg-[linear-gradient(180deg,#002b5a_0%,#00376f_100%)] text-[#fff4e0]">
         <div className="mx-auto max-w-6xl px-4 pb-14 pt-8 md:pb-20">
-          {/* Ruta de navegación en crema: sobre el azul oscuro el gris no se leía */}
-          <div className="[&_*]:!text-[#fff4e0]/85">
-            <Migaja items={[{ to: '/', label: 'Inicio' }, { label: 'Membresía' }]} />
-          </div>
-          <p className="ancho-condensado mt-8 text-[0.9375rem] font-bold uppercase tracking-[0.22em]">{t('Membresía Quila')}</p>
+          <p className="ancho-condensado text-[0.9375rem] font-bold uppercase tracking-[0.22em]">{t('Membresía Quila')}</p>
           <h1 className="font-retro mt-3 max-w-3xl text-[2.75rem] leading-[1.02] [text-shadow:0_3px_0_rgba(15,42,48,0.18)] sm:text-[3.75rem]">
             {t('Tu quiver, sin cargar tablas.')}
           </h1>

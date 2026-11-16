@@ -6,7 +6,7 @@ import { NEGOCIO, TABLAS } from '../data';
 import { calcularArriendo } from '../lib/precios';
 import { fechaFinDe, hoyISO, unidadesLibres } from '../lib/reservas';
 import { enlaceWhatsApp } from '../lib/whatsapp';
-import { btnPrimario, btnTexto, campo, Comparacion, Contador, ControlEstatura, Etiqueta, etiquetaCampo, Migaja, panel, Segmentos, TarjetaTabla } from '../components/ui';
+import { btnPrimario, btnTexto, campo, Comparacion, Contador, ControlEstatura, Etiqueta, etiquetaCampo, panel, Segmentos, TarjetaTabla } from '../components/ui';
 import { SiluetaHorizontal, TuYLaTabla } from '../components/Silueta';
 import { useEstatura } from '../lib/estatura';
 import { Galeria } from '../components/Galeria';
@@ -96,9 +96,8 @@ export default function TablaDetallePage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 pb-32 pt-8 md:pt-12 lg:pb-20">
-      <Migaja items={[{ to: '/', label: 'Inicio' }, { to: '/tablas', label: 'Arriendo de tablas' }, { label: nombreDe(tabla) }]} />
 
-      <div className="mt-6 grid gap-x-12 gap-y-8 lg:grid-cols-[1.2fr_0.8fr]">
+      <div className="grid gap-x-12 gap-y-8 lg:grid-cols-[1.2fr_0.8fr]">
         {/* Encabezado */}
         <div className="min-w-0 lg:col-start-1">
           <Etiqueta>{t(tabla.categoria)}, {t('nivel')} {t(tabla.nivel).toLowerCase()}</Etiqueta>

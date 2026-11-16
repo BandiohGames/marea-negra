@@ -15,7 +15,7 @@ import {
 } from '../lib/carrito';
 import { buscarReserva, guardarReserva, hoyISO } from '../lib/reservas';
 import { enlaceWhatsApp } from '../lib/whatsapp';
-import { AlertaError, btnPrimario, btnSecundario, campo, Contador, etiquetaCampo, Migaja, panel, Segmentos, Titulo } from '../components/ui';
+import { AlertaError, btnPrimario, btnSecundario, campo, Contador, etiquetaCampo, panel, Segmentos, Titulo } from '../components/ui';
 import { SiluetaHorizontal } from '../components/Silueta';
 import { useIdioma } from '../i18n/idioma';
 import { useNombreTabla } from '../lib/estatura';
@@ -49,8 +49,7 @@ function Confirmados({ codigos }: { codigos: string[] }) {
   ].join('\n');
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 md:py-16">
-      <Migaja items={[{ to: '/', label: 'Inicio' }, { label: 'Carrito' }]} />
-      <div className="mt-8 rounded-2xl bg-cochayuyo p-6 text-arena md:p-8">
+      <div className="rounded-2xl bg-cochayuyo p-6 text-arena md:p-8">
         <p role="status" className="ancho-condensado text-[0.9375rem] font-bold text-sol">{t('Solicitud enviada')}</p>
         <h1 className="mt-2 font-display text-[1.875rem] font-extrabold leading-[1.1] md:text-[2.25rem]">{t('Recibimos tus solicitudes')}</h1>
         <p className="mt-3 text-arena/90">{t('Cada tabla tiene su propio código. Guárdalos: sirven para consultar cada reserva.')}</p>
@@ -276,8 +275,7 @@ export default function CarritoPage() {
   if (items.length === 0) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-16">
-        <Migaja items={[{ to: '/', label: 'Inicio' }, { label: 'Carrito' }]} />
-        <Titulo as="h1" className="mt-8">{t('Tu carrito está vacío')}</Titulo>
+        <Titulo as="h1" className="">{t('Tu carrito está vacío')}</Titulo>
         <p className="mt-3 text-roca">{t('Agrega tablas desde el catálogo para reservarlas juntas.')}</p>
         <Link to="/tablas" className={`${btnPrimario} mt-8`}>{t('Ver tablas')}</Link>
       </div>
@@ -286,8 +284,7 @@ export default function CarritoPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 md:py-16">
-      <Migaja items={[{ to: '/', label: 'Inicio' }, { label: 'Carrito' }]} />
-      <div className="mt-8 flex flex-wrap items-baseline justify-between gap-3">
+      <div className="flex flex-wrap items-baseline justify-between gap-3">
         <Titulo as="h1">{t('Tu carrito')}</Titulo>
         <Link to="/tablas" className="text-[0.9375rem] font-bold underline decoration-2 underline-offset-4">{t('Agregar otra tabla')}</Link>
       </div>

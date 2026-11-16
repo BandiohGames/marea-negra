@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { Copy, Gift, LogOut, Sparkles, Users } from 'lucide-react';
-import { btnPrimario, btnSecundario, Migaja, panel, Titulo } from '../components/ui';
+import { btnPrimario, btnSecundario, panel, Titulo } from '../components/ui';
 import { useIdioma } from '../i18n/idioma';
 import { cambiarPreferencias, cancelarPlan, CUPON_BIENVENIDA, PLANES, salir, useCuenta, type Cuenta } from '../lib/cuentas';
 import { hoyISO, todasLasReservas, type Estado } from '../lib/reservas';
@@ -95,8 +95,7 @@ export default function CuentaPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 md:py-16">
-      <Migaja items={[{ to: '/', label: 'Inicio' }, { label: 'Mi cuenta' }]} />
-      <div className="mt-6 flex flex-wrap items-end justify-between gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <Titulo as="h1">{t('Hola, {nombre}').replace('{nombre}', cuenta.nombre.split(' ')[0])}</Titulo>
           <p className="mt-2 text-roca">{cuenta.email}</p>
