@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
-import { btnPrimario, campo, Migaja, Titulo } from '../components/ui';
+import { btnPrimario, campo, Titulo } from '../components/ui';
 import { useIdioma } from '../i18n/idioma';
 import { CUPON_BIENVENIDA, ingresar, OLAS_BIENVENIDA, OLAS_POR_DESCUENTO, registrar, useCuenta } from '../lib/cuentas';
 import { Isotipo } from '../components/Logo';
@@ -42,8 +42,8 @@ export default function IngresarPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 md:py-16">
-      <Migaja items={[{ to: '/', label: 'Inicio' }, { label: modo === 'crear' ? 'Crear cuenta' : 'Ingresar' }]} />
-      <div className="mt-8 grid gap-10 lg:grid-cols-2 lg:items-start">
+      {/* Sin ruta de navegación (Inicio / Crear cuenta): repetía lo que ya dice el título */}
+      <div className="grid gap-10 lg:grid-cols-2 lg:items-start">
         <div>
           <Titulo as="h1">{modo === 'crear' ? t('Crea tu cuenta') : t('Ingresa a tu cuenta')}</Titulo>
           <p className="mt-3 max-w-md text-roca">{t('Es opcional: puedes arrendar y tomar clases sin cuenta.')}</p>
@@ -84,9 +84,10 @@ export default function IngresarPage() {
               <label htmlFor="c-clave" className="block text-[0.875rem] font-semibold">{t('Contraseña')}</label>
               <input id="c-clave" type="password" autoComplete={modo === 'crear' ? 'new-password' : 'current-password'} className={campo} value={clave} onChange={(e) => setClave(e.target.value)} />
             </div>
+            {/* El título va DENTRO de la caja (como legend se montaba sobre el borde y se salía) */}
             {modo === 'crear' && (
-              <fieldset className="rounded-2xl bg-espuma p-4">
-                <legend className="px-1 text-[0.875rem] font-semibold">{t('¿Qué correos quieres recibir?')}</legend>
+              <div role="group" aria-labelledby="t-correos" className="rounded-2xl bg-espuma p-4">
+                <p id="t-correos" className="text-[0.875rem] font-semibold">{t('¿Qué correos quieres recibir?')}</p>
                 {/* Desmarcadas por defecto: el consentimiento debe ser expreso (LGPD) */}
                 {([
                   ['ofertas', 'Ofertas y descuentos'],
@@ -99,7 +100,7 @@ export default function IngresarPage() {
                   </label>
                 ))}
                 <p className="mt-2 text-[0.8125rem] text-roca">{t('Puedes cambiarlo cuando quieras desde tu cuenta.')}</p>
-              </fieldset>
+              </div>
             )}
             {error && <p className="text-[0.9375rem] font-semibold text-peligro" role="alert">{t(error)}</p>}
             <button type="submit" disabled={enviando} className={`${btnPrimario} w-full`}>
@@ -112,7 +113,7 @@ export default function IngresarPage() {
         {/* Lo que trae la cuenta, como el carné que vas a tener: el mismo formato y tamaño que los
             carnés de la membresía (cabecera, nombre del plan, cifra grande y titular abajo), con tu
             nombre mientras lo escribes, las Olas de bienvenida y el cupón de la primera reserva. */}
-        <aside aria-label={t('Con tu cuenta')}>
+        <aside className="lg:sticky lg:top-36" aria-label={t('Con tu cuenta')}>
           <p className="ancho-condensado text-[0.8125rem] font-bold uppercase tracking-[0.18em] text-roca">{t('Lo que te llevas al crearla')}</p>
           <div className="mt-3 [filter:drop-shadow(0_2px_1px_rgba(15,42,48,0.18))_drop-shadow(0_20px_26px_rgba(15,42,48,0.28))]">
             <div
