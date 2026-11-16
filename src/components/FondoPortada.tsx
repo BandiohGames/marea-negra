@@ -1,116 +1,34 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { useIdioma } from '../i18n/idioma';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useAnimaciones } from '../lib/animaciones';
 
-// Fondo de la portada en tres versiones, todas con material real:
-//  - foto:  la foto fija de la playa (Seychelles, CC0).
-//  - video: un bucle del mar (Pexels, cámara fija).
-//  - capas: la misma foto separada en cielo, nubes, mar, espuma y arena, cada capa con su propio
-//           movimiento y su propia profundidad (parallax con el mouse y con el scroll).
-export type ModoPortada = 'foto' | 'video' | 'capas' | 'recortes';
-const CLAVE = 'quila-portada-v1';
-const MODOS: ModoPortada[] = ['capas', 'recortes', 'video', 'foto'];
+// Fondo de la portada: «recortes de revista». La foto de la playa (Seychelles, CC0) cortada en
+// piezas de papel (cielo, franjas de mar, arena, orilla) y dos palmeras reales, todo dibujado en un
+// solo <canvas> con oleaje y hojas que se mecen.
 
-let modoActual: ModoPortada = (() => {
-  try {
-    const v = window.localStorage.getItem(CLAVE);
-    return MODOS.includes(v as ModoPortada) ? (v as ModoPortada) : 'capas';
-  } catch {
-    return 'capas';
-  }
-})();
-const oyentes = new Set<() => void>();
-export function useModoPortada() {
-  const modo = useSyncExternalStore((f) => (oyentes.add(f), () => oyentes.delete(f)), () => modoActual);
-  const cambiar = (m: ModoPortada) => {
-    modoActual = m;
-    try {
-      window.localStorage.setItem(CLAVE, m);
-    } catch {
-      // sin almacenamiento: vale solo para esta visita
-    }
-    oyentes.forEach((f) => f());
-  };
-  return [modo, cambiar] as const;
-}
+/** Geometría del escenario: alto, dónde está la orilla y el horizonte (en % del alto) y la arena. */
+export const GEOMETRIA = { alto: 'max(66.67vw, 640px)', orilla: 0.75, horizonte: 47, arena: '#e3d3c8' };
 
-/** Geometría de cada fuente: dónde está el horizonte y dónde la orilla (en % de su alto). */
-export const GEOMETRIA: Record<ModoPortada, { alto: string; orilla: number; horizonte: number; arena: string }> = {
-  foto: { alto: 'max(66.67vw, 640px)', orilla: 0.75, horizonte: 47, arena: '#e3d3c8' },
-  capas: { alto: 'max(66.67vw, 640px)', orilla: 0.75, horizonte: 47, arena: '#e3d3c8' },
-  recortes: { alto: 'max(66.67vw, 640px)', orilla: 0.75, horizonte: 47, arena: '#e3d3c8' },
-  video: { alto: 'max(56.25vw, 600px)', orilla: 0.69, horizonte: 35, arena: '#a37b55' },
-};
-
+/** Quieto si el sistema pide menos movimiento, hay ahorro de datos o las animaciones están apagadas. */
 function useQuieto() {
-  const [quieto, setQuieto] = useState(true);
+  const [activas] = useAnimaciones();
+  const [reducir, setReducir] = useState(true);
   useEffect(() => {
     const menos = window.matchMedia('(prefers-reduced-motion: reduce)');
     const ahorro = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
-    const decidir = () => setQuieto(menos.matches || ahorro);
+    const decidir = () => setReducir(menos.matches || ahorro);
     decidir();
     menos.addEventListener('change', decidir);
     return () => menos.removeEventListener('change', decidir);
   }, []);
-  return quieto;
+  return reducir || !activas;
 }
 
-const mascara = (corteArriba: number) => {
-  const m = `linear-gradient(180deg, transparent 0%, #000 ${corteArriba}%, #000 90%, transparent 100%)`;
-  return { maskImage: m, WebkitMaskImage: m };
-};
-
-export function FondoPortada({ modo }: { modo: ModoPortada }) {
+export function FondoPortada() {
   const quieto = useQuieto();
-  const g = GEOMETRIA[modo];
-  return (
-    <>
-      {modo === 'foto' && <FotoFija />}
-      {modo === 'video' && <Video quieto={quieto} />}
-      {modo === 'capas' && <Capas quieto={quieto} />}
-      {modo === 'recortes' && <Parallax capas={RECORTES} quieto={quieto} arena={GEOMETRIA.recortes.arena} fondo="#cdb692 url(/fotos/recortes/kraft.webp)" horizonte={GEOMETRIA.recortes.horizonte} palmeras={PALMERAS} />}
-      {/* Velo del cielo: oscurece solo la parte alta (donde puede caer el texto en pantallas anchas)
-          y se desvanece antes del horizonte. En los modos de lienzo lo dibuja el lienzo (así las
-          palmeras pueden ir por encima). */}
-      {(modo === 'foto' || modo === 'video') && <div
-        className="absolute inset-0"
-        style={{
-          background: veloCss(g.horizonte),
-        }}
-      />}
-    </>
-  );
+  return <Parallax capas={RECORTES} quieto={quieto} arena={GEOMETRIA.arena} fondo="#cdb692 url(/fotos/recortes/kraft.webp)" horizonte={GEOMETRIA.horizonte} palmeras={PALMERAS} />;
 }
 
-const veloCss = (h: number) =>
-  `linear-gradient(180deg, rgba(0,43,90,0.95) 0%, rgba(0,43,90,0.8) ${h * 0.42}%, rgba(0,43,90,0.45) ${h * 0.7}%, rgba(0,43,90,0.12) ${h * 0.89}%, rgba(0,43,90,0) ${h}%)`;
-
-function FotoFija() {
-  return (
-    <img
-      src="/fotos/fondos/portada-1920.webp"
-      srcSet="/fotos/fondos/portada-1280.webp 1280w, /fotos/fondos/portada-1920.webp 1920w, /fotos/fondos/portada-2592.webp 2592w"
-      sizes="max(100vw, 960px)"
-      alt=""
-      fetchPriority="high"
-      decoding="async"
-      className="h-full w-full object-cover object-center"
-      style={mascara(16)}
-    />
-  );
-}
-
-function Video({ quieto }: { quieto: boolean }) {
-  if (quieto) return <img src="/fotos/fondos/mar-poster.webp" alt="" decoding="async" className="h-full w-full object-cover object-center" style={mascara(14)} />;
-  return (
-    <video className="h-full w-full object-cover object-center" style={mascara(14)} poster="/fotos/fondos/mar-poster.webp" autoPlay muted loop playsInline preload="auto" disablePictureInPicture>
-      <source src="/videos/mar-854.mp4" type="video/mp4" media="(max-width: 767px)" />
-      <source src="/videos/mar-1280.webm" type="video/webm" />
-      <source src="/videos/mar-1280.mp4" type="video/mp4" />
-    </video>
-  );
-}
-
-// ---------- Parallax por capas (usado por "capas" y "recortes") ----------
+// ---------- Parallax por capas ----------
 // Cada capa es una imagen real en su posición (en % del alto del escenario 3:2). En reposo, juntas,
 // reconstruyen la escena. x/y = cuánto se corre con el mouse (px); s = cuánto se queda atrás con el scroll.
 // RENDIMIENTO: nada corre si no hace falta. El mouse y el scroll solo piden un cuadro cuando cambian,
@@ -147,13 +65,6 @@ export interface Capa {
   rot?: number;
 }
 
-const CAPAS: Capa[] = [
-  { src: 'capas/cielo', top: 0, alto: 46.99, x: 4, y: 3, s: 0.2 },
-  { src: 'capas/nubes', top: 0, alto: 46.99, x: 9, y: 5, s: 0.16, deriva: 150, ancho: 108, izq: -4 },
-  { src: 'capas/mar', top: 46.47, alto: 15.51, x: 14, y: 6, s: 0.09, marejada: { t: 9, ay: 1.1 } },
-  { src: 'capas/arena', top: 59.95, alto: 40.05, x: 26, y: 8, s: 0 },
-  { src: 'capas/espuma', top: 48.96, alto: 32.98, x: 20, y: 7, s: 0.035, oleaje: { t: 9, avance: 9, estela: true } },
-];
 
 /** Las olas no son todas iguales: cada una dura y llega distinto (d = duración relativa, f = fuerza).
  *  Siete olas que se repiten; con períodos desparejos no se nota el ciclo. */
@@ -228,6 +139,9 @@ const RITMO_HOJAS = [
   { a: 3.1, t: 3.0, f: 4.4 },
 ];
 
+/** Último cuadro dibujado (se reutiliza al volver a la portada). */
+let instantanea: HTMLCanvasElement | null = null;
+
 export function Parallax({ capas, quieto, arena, fondo, horizonte, palmeras }: { capas: Capa[]; quieto: boolean; arena: string; fondo?: string; horizonte: number; palmeras?: Palmera[] }) {
   // RENDIMIENTO: todas las capas se dibujan en UN solo <canvas>. Antes cada capa era un elemento
   // HTML que se movía con transform: en cada cuadro el navegador recalculaba estilos y rearmaba
@@ -236,7 +150,14 @@ export function Parallax({ capas, quieto, arena, fondo, horizonte, palmeras }: {
   // Animación en bucle (nubes que derivan, mar y espuma que van y vienen), sin seguir al mouse ni
   // al scroll; se pausa si la portada no se ve, la ventana no tiene el foco o la pestaña está oculta.
   const lienzo = useRef<HTMLCanvasElement>(null);
-  const [listo, setListo] = useState(false);
+  // Al volver a la portada se pinta al instante el último cuadro (sin fundido desde el papel kraft)
+  const [listo, setListo] = useState(() => !!instantanea);
+  useLayoutEffect(() => {
+    const cv = lienzo.current;
+    if (!cv || !instantanea) return;
+    cv.width = instantanea.width; cv.height = instantanea.height;
+    cv.getContext('2d')?.drawImage(instantanea, 0, 0);
+  }, []);
 
   useEffect(() => {
     const cv = lienzo.current;
@@ -514,6 +435,13 @@ export function Parallax({ capas, quieto, arena, fondo, horizonte, palmeras }: {
     document.addEventListener('visibilitychange', foco);
     return () => {
       vivo = false;
+      // Copia del último cuadro para la próxima vez que se monte la portada
+      if (cv.width > 1 && listoRef) {
+        const c = document.createElement('canvas');
+        c.width = cv.width; c.height = cv.height;
+        c.getContext('2d')?.drawImage(cv, 0, 0);
+        instantanea = c;
+      }
       if (raf) cancelAnimationFrame(raf);
       obs.disconnect();
       ro.disconnect();
@@ -524,10 +452,10 @@ export function Parallax({ capas, quieto, arena, fondo, horizonte, palmeras }: {
   }, [quieto, capas, fondo, horizonte, palmeras]);
 
   return (
-    <div className="absolute inset-0 overflow-hidden" style={{ background: fondo ?? '#002b5a' }}>
+    <div className="absolute inset-0 overflow-hidden" style={{ background: '#002b5a' }}>
       {/* Mientras cargan las capas se ve la foto fija; el lienzo aparece cuando ya tiene la escena */}
-      {!listo && <><FotoFija /><div className="absolute inset-0" style={{ background: veloCss(horizonte) }} /></>}
-      <canvas ref={lienzo} className={`absolute inset-0 h-full w-full transition-opacity duration-500 ${listo ? 'opacity-100' : 'opacity-0'}`} aria-hidden="true" />
+      {!listo && <div className="absolute inset-0" style={{ background: `linear-gradient(180deg, #002b5a 0%, #0b4d7a ${horizonte}%, #6fb4bf ${horizonte + 6}%, ${arena} ${horizonte + 22}%)` }} />}
+      <canvas ref={lienzo} className={`absolute inset-0 h-full w-full transition-opacity ${instantanea ? 'duration-0' : 'duration-500'} ${listo ? 'opacity-100' : 'opacity-0'}`} aria-hidden="true" />
       {/* Fundido fijo abajo (a la arena); el de arriba lo dibuja el lienzo */}
       {!listo && <div className="absolute inset-x-0 top-0 h-[16%] bg-gradient-to-b from-[#002b5a] to-transparent" />}
       <div className="absolute inset-x-0 bottom-0 h-[10%]" style={{ background: `linear-gradient(to top, ${arena}, transparent)` }} />
@@ -559,31 +487,3 @@ const PALMERAS: Palmera[] = [
   { x: 7, y: 21, copa: 12, inclin: 0, espejo: true, f: 0, fuerza: 1 },
   { x: 94.5, y: 35, copa: 9.5, inclin: -4, f: 2.2, fuerza: 0.85 },
 ];
-
-function Capas({ quieto }: { quieto: boolean }) {
-  return <Parallax capas={CAPAS} quieto={quieto} arena={GEOMETRIA.capas.arena} horizonte={GEOMETRIA.capas.horizonte} />;
-}
-
-/** Tres circulitos para elegir el fondo de la portada. */
-export function SelectorPortada({ modo, onCambio }: { modo: ModoPortada; onCambio: (m: ModoPortada) => void }) {
-  const { t } = useIdioma();
-  const nombres: Record<ModoPortada, string> = { capas: 'Capas con profundidad', recortes: 'Recortes de revista', video: 'Video del mar', foto: 'Foto fija' };
-  return (
-    <div role="radiogroup" aria-label={t('Fondo de la portada')} className="flex flex-col items-center rounded-full bg-[#002b5a]/55 py-1">
-      {MODOS.map((m) => (
-        <button
-          key={m}
-          type="button"
-          role="radio"
-          aria-checked={modo === m}
-          aria-label={t(nombres[m])}
-          title={t(nombres[m])}
-          onClick={() => onCambio(m)}
-          className="group flex h-9 w-9 items-center justify-center"
-        >
-          <span className={`block h-3.5 w-3.5 rounded-full border-2 border-[#fff4e0] transition-colors ${modo === m ? 'bg-[#fff4e0]' : 'bg-transparent group-hover:bg-[#fff4e0]/40'}`} />
-        </button>
-      ))}
-    </div>
-  );
-}

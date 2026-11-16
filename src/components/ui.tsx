@@ -378,8 +378,34 @@ export function AlertaError({ children }: { children: ReactNode }) {
   );
 }
 
-export function Migaja({ items }: { items: { to?: string; label: string }[] }) {
+export function Migaja({ items, sobreFoto = false }: { items: { to?: string; label: string }[]; sobreFoto?: boolean }) {
   const { t } = useIdioma();
+  if (sobreFoto) {
+    // Sobre una foto: una etiqueta clara y compacta (se lee sobre cualquier parte de la imagen)
+    return (
+      <nav aria-label={t('Ruta de navegación')} className="inline-flex">
+        <ol className="flex flex-wrap items-center rounded-full border border-tinta/10 bg-[#fff4e0] px-1.5 text-[0.8125rem] font-semibold text-roca shadow-[0_4px_14px_-6px_rgba(15,42,48,0.5)]">
+          {items.map((it, i) => (
+            <li key={it.label} className="flex items-center">
+              {it.to && i < items.length - 1 ? (
+                <Link to={it.to} className="inline-flex min-h-9 items-center gap-1.5 rounded-full px-2.5 hover:bg-tinta/5 hover:text-tinta">
+                  {i === 0 && (
+                    <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" aria-hidden="true"><path d="M2 7.5 8 2.5l6 5M4 6.5V13h3V9.5h2V13h3V6.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                  )}
+                  {t(it.label)}
+                </Link>
+              ) : (
+                <span aria-current="page" className="inline-flex min-h-9 items-center px-2.5 font-bold text-tinta">{t(it.label)}</span>
+              )}
+              {i < items.length - 1 && (
+                <svg viewBox="0 0 8 12" className="h-2.5 w-2 text-roca/60" aria-hidden="true"><path d="M2 1.5 6 6l-4 4.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+              )}
+            </li>
+          ))}
+        </ol>
+      </nav>
+    );
+  }
   return (
     <nav aria-label={t('Ruta de navegación')} className="text-[0.875rem] text-roca">
       <ol className="flex flex-wrap gap-2">

@@ -51,3 +51,24 @@ Pexels: uso libre, sin atribución obligatoria). Bucle de 12 s (desde el segundo
 costura, sin audio; 1280 (WebM y MP4) y 854 (MP4, celular). En la página se le pone un velo azul en el cielo.
 
 Pendiente: fotos de tablas específicas (softboard, fish, longboard) y de clases con niños.
+
+## Maderas y espuma (portada, pizarra y comprobante)
+
+- `fondos/madera-marco.webp` (marco de la pizarra): "Texture - P7220242", Wikimedia Commons, CC0,
+  https://commons.wikimedia.org/wiki/File:Texture_-_P7220242.JPG. Entonada a café cálido.
+- `fondos/madera-mostrador.webp` (mostrador detrás del comprobante): "Texture - P7220288", Wikimedia Commons, CC0,
+  https://commons.wikimedia.org/wiki/File:Texture_-_P7220288.JPG.
+- `fondos/espuma-orilla.webp` (orilla sobre la foto de la ola): la espuma sale de la propia `franja-*.webp`
+  (Ben Warren, CC0), deformada para seguir el borde de la arena, con burbujas y gotas generadas.
+- `recortes/sombra-palmera*.webp`: silueta de la palmera de "Light blue sky (Unsplash)", CC0, desenfocada.
+
+## Ola del surfista (portada, bajo la pizarra)
+
+Foto de byronetmedia en Unsplash (licencia de Unsplash, https://unsplash.com/license), tubo en Teahupo'o:
+https://unsplash.com/es/fotos/un-hombre-montando-una-ola-encima-de-una-tabla-de-surf-vUg96ujmmVc
+Separada en tres capas: `fondos/tubo-fondo-1920.webp` (pared y tubo, surfista borrado con relleno),
+`fondos/tubo-surfista.webp` (surfista y tabla) y `fondos/tubo-frente-1920.webp` (cortina de espuma y agua de adelante).
+
+## Sombras de palmera (arena de la pizarra)
+
+`recortes/sombra-palmera*.webp`: silueta de la palmera de https://unsplash.com/es/fotos/palmera-verde-bajo-el-cielo-azul-0T6iNkEqrW8 (licencia de Unsplash), girada y desenfocada.

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Migaja, Titulo } from '../components/ui';
+import { Titulo } from '../components/ui';
 import { useIdioma } from '../i18n/idioma';
 import { BandaFoto } from '../components/Fondos';
 import { SelloPlaya } from '../components/Encabezados';
@@ -22,7 +22,6 @@ export default function NosotrosPage() {
       <BandaFoto nombre="club" />
       <div className="relative mx-auto -mt-24 max-w-6xl px-4 pb-10 sm:-mt-28 md:-mt-36 md:pb-16">
       <div className="flex items-start justify-between gap-4">
-        <Migaja items={[{ to: '/', label: 'Inicio' }, { label: 'El club' }]} />
         {/* Sello de correo sobre la foto: dónde queda la playa y qué hora es allá */}
         <div className="-mt-16 shrink-0 sm:-mt-24"><SelloPlaya /></div>
       </div>

@@ -35,7 +35,6 @@ export interface Tabla {
   descripcion: string;
   sensacion: string;
   acento: string; // color de fondo del panel visual
-  foto: string; // foto genérica antigua; se usa solo si el modelo no tiene unidades con foto
   /** Unidades físicas del modelo: cada una con su diseño y su foto. El stock es la cantidad de unidades. */
   unidades: Unidad[];
 }
@@ -80,7 +79,6 @@ const TABLAS_BASE: Omit<Tabla, 'unidades'>[] = [
     descripcion: 'Tabla de espuma pensada para niños que se están iniciando. Liviana, blanda y sin filos.',
     sensacion: 'Flota mucho: el niño rema solo y, si se cae, la espuma no le hace daño.',
     acento: '#F3E3C6',
-    foto: '/fotos/tabla-playa.jpg',
   },
   {
     slug: 'softboard-infantil-170',
@@ -102,7 +100,6 @@ const TABLAS_BASE: Omit<Tabla, 'unidades'>[] = [
     descripcion: 'El paso siguiente para niños más altos o más seguros. Mantiene la espuma y gana estabilidad.',
     sensacion: 'Se parece a la tabla grande, pero perdona más y se maneja con una mano.',
     acento: '#EBD5B2',
-    foto: '/fotos/tabla-playa.jpg',
   },
   {
     slug: 'softboard-8-0',
@@ -124,7 +121,6 @@ const TABLAS_BASE: Omit<Tabla, 'unidades'>[] = [
     descripcion: 'La tabla más estable del quiver. Flota de sobra, pesa poco y perdona las caídas: ideal para tomar la primera ola de verdad.',
     sensacion: 'Se siente como sentarse en un sillón: remas rápido y te paras sin pelear con la tabla.',
     acento: '#EBD5B2',
-    foto: '/fotos/tabla-colores.jpg',
   },
   {
     slug: 'softboard-6-6',
@@ -146,7 +142,6 @@ const TABLAS_BASE: Omit<Tabla, 'unidades'>[] = [
     descripcion: 'El paso siguiente al softboard grande. Más ágil para girar, todavía muy amable en olas chicas.',
     sensacion: 'Gira más rápido que la de 244 cm sin perder la sensación de flotar.',
     acento: '#F3E3C6',
-    foto: '/fotos/tabla-colores.jpg',
   },
   {
     slug: 'softboard-7-0',
@@ -168,7 +163,6 @@ const TABLAS_BASE: Omit<Tabla, 'unidades'>[] = [
     descripcion: 'Un equilibrio entre estabilidad y maniobra. Buena para quien ya se para con confianza.',
     sensacion: 'Remas con soltura y te sientes seguro en el primer giro.',
     acento: '#EBD5B2',
-    foto: '/fotos/tabla-colores.jpg',
   },
   {
     slug: 'mid-7-2',
@@ -190,7 +184,6 @@ const TABLAS_BASE: Omit<Tabla, 'unidades'>[] = [
     descripcion: 'Un híbrido entre longboard y shortboard. Mucha velocidad en el traslado y control suficiente para olas con más pared.',
     sensacion: 'Remas con facilidad, bajas la pared con confianza y no te cuesta girar.',
     acento: '#EBD5B2',
-    foto: '/fotos/tabla-rack.jpg',
   },
   {
     slug: 'mid-7-6',
@@ -212,7 +205,6 @@ const TABLAS_BASE: Omit<Tabla, 'unidades'>[] = [
     descripcion: 'Más largo y con más volumen que el 218. Para olas de forma larga y recorridos más tendidos.',
     sensacion: 'Cubre bien la ola y se siente firme en la remada.',
     acento: '#F3E3C6',
-    foto: '/fotos/tabla-pared.jpg',
   },
   {
     slug: 'fish-5-10',
@@ -234,7 +226,6 @@ const TABLAS_BASE: Omit<Tabla, 'unidades'>[] = [
     descripcion: 'Corta, ancha y con dos quillas. Acelera en olas lentas y se siente suelta en cada curva.',
     sensacion: 'Con olas blandas es la tabla más rápida y la que más se disfruta.',
     acento: '#F3E3C6',
-    foto: '/fotos/tabla-rack.jpg',
   },
   {
     slug: 'fish-5-7',
@@ -256,7 +247,6 @@ const TABLAS_BASE: Omit<Tabla, 'unidades'>[] = [
     descripcion: 'Versión con contorno clásico y cola de horquilla. Para surfear con estilo en olas lentas.',
     sensacion: 'Se desliza y gira con una curva redonda, casi sin esfuerzo.',
     acento: '#EBD5B2',
-    foto: '/fotos/tabla-playa.jpg',
   },
   {
     slug: 'longboard-9-0',
@@ -278,7 +268,6 @@ const TABLAS_BASE: Omit<Tabla, 'unidades'>[] = [
     descripcion: 'Longboard de viaje con punta redonda. Estable para aprender y con buen recorrido.',
     sensacion: 'Avanzas por la ola sin apuro y con control.',
     acento: '#F3E3C6',
-    foto: '/fotos/tabla-colores.jpg',
   },
   {
     slug: 'longboard-9-2',
@@ -300,7 +289,6 @@ const TABLAS_BASE: Omit<Tabla, 'unidades'>[] = [
     descripcion: 'Para tomar olas largas con calma. Recorridos lentos, caminar por la tabla y disfrutar del paisaje.',
     sensacion: 'La tabla avanza sola y tú decides cuándo cambiar de dirección.',
     acento: '#EBD5B2',
-    foto: '/fotos/tabla-pared.jpg',
   },
   {
     slug: 'shortboard-6-0',
@@ -322,7 +310,6 @@ const TABLAS_BASE: Omit<Tabla, 'unidades'>[] = [
     descripcion: 'Para quien ya controla la pared. Responde rápido y pide técnica: no es para aprender, es para afinar.',
     sensacion: 'Responde a cada giro y acelera sola si entras bien a la ola.',
     acento: '#F3E3C6',
-    foto: '/fotos/tabla-playa.jpg',
   },
   {
     slug: 'shortboard-5-11',
@@ -344,7 +331,6 @@ const TABLAS_BASE: Omit<Tabla, 'unidades'>[] = [
     descripcion: 'El modelo más corto y rápido del quiver. Pide un surfista con buena condición física.',
     sensacion: 'Entra directo a la pared y responde al mínimo movimiento de pies.',
     acento: '#EBD5B2',
-    foto: '/fotos/tabla-pared.jpg',
   },
 ];
 

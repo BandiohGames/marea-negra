@@ -1,4 +1,5 @@
-import { useId, type CSSProperties, type ReactNode } from 'react';
+import { useId, useRef, type CSSProperties, type ReactNode } from 'react';
+import { OlaViva } from './OlaViva';
 import { useIdioma } from '../i18n/idioma';
 
 // Fotos de fondo: pocas y a todo el ancho, donde la foto ES el contenido (nunca detrás de
@@ -165,23 +166,9 @@ function BordeEspuma({ color, orilla = false }: { color: string; orilla?: boolea
         ))}
       </g>}
       {orilla ? (
-        // Orilla: igual que la espuma original (cuerpo blanco con burbujas de varios tamaños y gotas
-        // de spray sobre la foto), y por encima la arena con un borde nítido algo más arriba: entre
-        // las dos queda la banda de espuma que llega a la playa
-        <>
-          <g fill="#ffffff" filter={`url(#${id}-suave)`} transform="translate(0 24)">
-            <path d={ESPUMA.d} />
-            {ESPUMA.burbujas.map((b, i) => (
-              <circle key={i} cx={b.x} cy={b.y} r={b.r} />
-            ))}
-          </g>
-          <g fill="#ffffff" filter={`url(#${id}-gota)`} transform="translate(0 24)">
-            {ESPUMA.gotas.map((g, i) => (
-              <circle key={i} cx={g.x} cy={g.y} r={g.r} opacity={g.o} />
-            ))}
-          </g>
-          <path d={ESPUMA.d} fill={color} filter={`url(#${id}-nitida)`} />
-        </>
+        // Orilla: una sola imagen con la arena (borde nítido) y, pegada a su borde, espuma REAL sacada
+        // de la misma foto de la ola, que se rompe en burbujas y gotas sobre la ola (ver CREDITOS.md)
+        <image href="/fotos/fondos/espuma-orilla.webp" x="0" y="0" width={ANCHO_ESPUMA} height="190" preserveAspectRatio="none" />
       ) : (
         /* Cuerpo de espuma: el color de la página con borde de burbujas */
         <g fill={color} filter={`url(#${id}-suave)`}>
@@ -195,25 +182,21 @@ function BordeEspuma({ color, orilla = false }: { color: string; orilla?: boolea
   );
 }
 
+
 /**
- * Franja de foto a todo color, sin texto: un respiro visual entre secciones.
- * Arriba se funde con el fondo de la página; abajo recibe `children` (el borde de ola de la
- * sección siguiente), que se dibuja POR ENCIMA de la foto, así la foto queda bajo el agua.
+ * La ola con el surfista: diorama de tres recortes (ver OlaViva). Arriba, la arena llega a la orilla;
+ * abajo, `children` (el borde de ola de la sección siguiente).
  */
-export function FranjaFoto({ nombre, children, colorArriba = '#E6ECE9', orilla = false }: { nombre: NombreFondo; children?: ReactNode; colorArriba?: string; orilla?: boolean }) {
+export function OlaSurfista({ colorArriba, children }: { colorArriba: string; children?: ReactNode }) {
+  const orilla = useRef<HTMLDivElement>(null);
   return (
-    <div className="relative h-72 overflow-clip sm:h-80 md:h-[28rem]">
-      {/* Parallax: la foto es más alta que la franja y se desplaza más lento que la página al bajar
-          (animación ligada al scroll, solo CSS; donde no se soporta, queda quieta) */}
-      <div className="franja-parallax absolute inset-x-0 -bottom-[14%] -top-[14%]">
-        <FotoFondo nombre={nombre} />
+    <div className="relative h-80 overflow-clip sm:h-96 md:h-[36rem]" aria-hidden="true">
+      <OlaViva orilla={orilla} />
+      {/* Al subir, la orilla se recorta contra el borde de la sección: arriba sigue la arena de la página */}
+      <div ref={orilla} className="absolute inset-x-0 -top-1 z-10 will-change-transform">
+        <BordeEspuma color={colorArriba} orilla />
       </div>
-      {/* Arriba, el color de la página se deshace en espuma y gotas sobre la foto, como el spray
-          de la ola que rompe en la imagen */}
-      <div className="absolute inset-x-0 -top-1" aria-hidden="true">
-        <BordeEspuma color={colorArriba} orilla={orilla} />
-      </div>
-      {children && <div className="absolute inset-x-0 bottom-0">{children}</div>}
+      {children && <div className="absolute inset-x-0 bottom-0 z-30">{children}</div>}
     </div>
   );
 }

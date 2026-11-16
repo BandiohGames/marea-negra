@@ -38,7 +38,7 @@ export function colorDe(tabla: Tabla): string {
 }
 
 /** Contorno vertical: nariz arriba en (W/2, 0), cola abajo en y = L. Unidades en cm. */
-export function contorno(tabla: Tabla): string {
+export function contorno(tabla: Tabla, colaSuave = false): string {
   const f = FORMAS[tabla.categoria];
   const L = tabla.largoCm;
   const hw = tabla.anchoCm / 2;
@@ -55,7 +55,7 @@ export function contorno(tabla: Tabla): string {
   let r: number;
   if (f.tipoCola === 'golondrina') r = 1.5;
   else if (f.tipoCola === 'redonda') r = tw * 0.7;
-  else r = Math.min(3, tw * 0.3);
+  else r = colaSuave ? tw * 0.55 : Math.min(3, tw * 0.3);
 
   // Punto más ancho a la esquina de la cola.
   der.push(`C ${n(cx + hw)} ${n(wp + (L - wp) * 0.5)} ${n(cx + tw * 1.08)} ${n(L - (L - wp) * 0.14)} ${n(cx + tw)} ${n(L - r)}`);
@@ -154,6 +154,15 @@ function Cuerpo({ tabla, color, clipId, realista = false }: { tabla: Tabla; colo
       </g>
       <path d={d} fill="none" stroke={realista ? 'rgba(15,42,48,0.7)' : '#0F2A30'} strokeWidth={realista ? 1.2 : 1.5} vectorEffect="non-scaling-stroke" />
     </>
+  );
+}
+
+/** Silueta plana de un solo color (nariz arriba), a `escala` px por cm: para los carnés del club. */
+export function SiluetaPlana({ tabla, escala, color, opacidad = 1 }: { tabla: Tabla; escala: number; color: string; opacidad?: number }) {
+  return (
+    <svg viewBox={`0 0 ${tabla.anchoCm} ${tabla.largoCm}`} width={tabla.anchoCm * escala} height={tabla.largoCm * escala} className="block" aria-hidden="true" focusable="false">
+      <path d={contorno(tabla, true)} fill={color} fillOpacity={opacidad} />
+    </svg>
   );
 }
 

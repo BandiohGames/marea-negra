@@ -4,12 +4,12 @@ import { ArrowRight } from 'lucide-react';
 import { CATEGORIAS, FAQ, INSTRUCTORES, PROGRAMAS } from '../data';
 import { AnchoEstable, Seccion, Titulo } from '../components/ui';
 import { useIdioma } from '../i18n/idioma';
-import { DivisorArena, DivisorOla } from '../components/Olas';
-import { GEOMETRIA, useModoPortada } from '../components/FondoPortada';
+import { DivisorOla } from '../components/Olas';
+import { GEOMETRIA } from '../components/FondoPortada';
 import { HeroEditorial } from '../components/HeroEditorial';
 import { PizarraDelDia } from '../components/Pizarra';
 import { AntesDeIr } from '../components/AntesDeIr';
-import { FranjaFoto } from '../components/Fondos';
+import { OlaSurfista } from '../components/Fondos';
 import { CierreReserva } from '../components/CierreReserva';
 import { Pregunta } from '../components/Pregunta';
 
@@ -87,7 +87,7 @@ function BuscadorRapido() {
 }
 
 /** Arena clara de la playa (la misma de la portada con foto, capas y recortes). */
-const ARENA_PLAYA = GEOMETRIA.recortes.arena;
+const ARENA_PLAYA = GEOMETRIA.arena;
 
 /** Sombras de dos palmeras que están fuera de la pantalla (una grande a la derecha y otra más chica
  *  a la izquierda, en espejo): se mecen despacio sobre la arena y la pizarra. Cada una es una sola
@@ -98,23 +98,20 @@ function SombrasPalmeras() {
   return (
     <>
       <img src="/fotos/recortes/sombra-palmera.webp" alt="" aria-hidden="true" decoding="async"
-        className={`sombra-palmera ${base} -right-[22%] top-[1%] w-[120vw] max-w-[1250px] opacity-[0.3] sm:-right-[10%] sm:w-[78vw]`} />
+        className={`sombra-palmera ${base} -right-[20%] top-[8%] w-[110vw] opacity-[0.3] sm:-right-[8%] sm:w-[64vw] sm:max-w-[1150px]`} />
       <img src="/fotos/recortes/sombra-palmera-2.webp" alt="" aria-hidden="true" decoding="async"
-        className={`sombra-palmera sombra-palmera-2 ${base} -left-[34%] top-[2%] w-[85vw] max-w-[780px] opacity-[0.25] sm:-left-[16%] sm:w-[50vw]`} />
+        className={`sombra-palmera sombra-palmera-2 ${base} -left-[24%] top-[40%] w-[95vw] opacity-[0.25] sm:-left-[6%] sm:top-[12%] sm:w-[54vw] sm:max-w-[960px]`} />
     </>
   );
 }
 
 export default function HomePage() {
   const { t } = useIdioma();
-  const [modoPortada] = useModoPortada();
 
   return (
     <>
       <HeroEditorial />
-      {/* La playa sigue: el buscador y la pizarra están en la misma arena que el rack (sin corte a
-          la página). Solo con el video, cuya arena es más oscura, unas dunas pasan a la arena clara. */}
-      {GEOMETRIA[modoPortada].arena !== ARENA_PLAYA && <DivisorArena color={GEOMETRIA[modoPortada].arena} fondo={ARENA_PLAYA} />}
+      {/* La playa sigue: el buscador y la pizarra están en la misma arena que el rack (sin corte). */}
       <div
         className="relative overflow-clip"
         style={{ backgroundColor: ARENA_PLAYA }}
@@ -142,9 +139,9 @@ export default function HomePage() {
       {/* Respiro visual: una ola a todo color entre la pizarra y la escuela. Arriba la arena se
           deshace en la espuma de la foto (la orilla). El borde de ola verde de la escuela va montado
           sobre la foto, así la foto queda siempre bajo el agua. */}
-      <FranjaFoto nombre="franja" colorArriba={ARENA_PLAYA} orilla>
+      <OlaSurfista colorArriba={ARENA_PLAYA}>
         <DivisorOla color="#1F4A3D" />
-      </FranjaFoto>
+      </OlaSurfista>
 
       {/* Escuela */}
       <section className="bg-cochayuyo text-arena" aria-labelledby="titulo-escuela">

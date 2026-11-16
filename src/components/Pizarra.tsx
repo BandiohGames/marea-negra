@@ -26,9 +26,15 @@ const SUPERFICIE = {
 };
 // Marco de madera
 const MADERA = {
-  backgroundColor: '#7a5132',
-  backgroundImage:
-    'repeating-linear-gradient(90deg, rgba(0,0,0,0.08) 0 2px, transparent 2px 9px, rgba(255,255,255,0.05) 9px 11px, transparent 11px 23px), linear-gradient(180deg, #8d6140, #6b4529)',
+  // Madera real gastada por el sol (foto CC0, ver CREDITOS.md), con canto iluminado arriba y sombra abajo
+  backgroundColor: '#6e4a30',
+  backgroundImage: 'url(/fotos/fondos/madera-marco.webp)',
+  // una sola imagen sin repetir (no hay costuras) y a tamaño real: la veta se ve como en una tabla
+  // de verdad y la pizarra no parece gigante
+  backgroundSize: 'cover',
+  backgroundPosition: 'center',
+  backgroundRepeat: 'no-repeat',
+  boxShadow: 'inset 0 1px 0 rgba(255,235,205,0.35), inset 0 -2px 0 rgba(0,0,0,0.3), 0 18px 40px -20px rgba(15,42,48,0.6)',
 };
 const trazo = { fill: 'none', stroke: 'currentColor', strokeWidth: 2.4, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
 
@@ -344,16 +350,6 @@ function palabraCorregida(d: DiaPronostico) {
 }
 
 /** Restos de borrador: un dibujo viejo medio borrado, muy tenue, en un rincón. */
-function RestosDeBorrador() {
-  return (
-    <svg viewBox="0 0 260 120" className="pointer-events-none absolute bottom-6 left-6 hidden w-64 opacity-[0.07] md:block" aria-hidden="true" style={{ maskImage: 'linear-gradient(100deg, #000 10%, transparent 45%, #000 70%, transparent 95%)', WebkitMaskImage: 'linear-gradient(100deg, #000 10%, transparent 45%, #000 70%, transparent 95%)' }}>
-      <g filter="url(#tiza)" fill="none" stroke="#fff" strokeWidth="5" strokeLinecap="round">
-        <path d="M6 90 C40 90 52 30 96 26 C128 24 136 56 118 62" />
-        <path d="M150 40 h90 M150 64 h70 M150 88 h84" />
-      </g>
-    </svg>
-  );
-}
 
 /** Flechita a mano que apunta hacia abajo, a la franja (junto a "Mejor hora"). */
 function FlechaMano() {
@@ -437,16 +433,8 @@ export function PizarraDelDia() {
       {/* Marco de madera */}
       {/* La pizarra se abre más que el resto de la página: llega casi a los bordes */}
       <div className="mx-auto mt-6 max-w-[104rem] px-2 sm:px-4 lg:px-6">
-      {/* Patas de madera clavadas en la arena (detrás del marco), con su sombra */}
-      <div className="relative">
-      {[ '8%', '92%' ].map((x) => (
-        <span key={x} aria-hidden="true" className="pointer-events-none absolute -bottom-10 h-16 w-3.5 -translate-x-1/2 rounded-b-[3px] sm:-bottom-14 sm:h-20 sm:w-5" style={{ left: x, ...MADERA }}>
-          <span className="absolute -bottom-1 left-1/2 h-2.5 w-[260%] -translate-x-1/2 rounded-[50%] bg-[rgba(90,60,35,0.28)] blur-[3px]" />
-        </span>
-      ))}
-      <div data-revelar className="rounded-[14px] p-2 shadow-[0_18px_40px_-20px_rgba(15,42,48,0.6)] sm:p-3.5" style={MADERA}>
-        <div className="relative rounded-[6px] p-3 shadow-[inset_0_2px_10px_rgba(0,0,0,0.55)] sm:p-6 md:p-8" style={{ ...SUPERFICIE, color: TIZA }}>
-          <RestosDeBorrador />
+      <div className="rounded-[10px] p-2.5 sm:p-4" style={MADERA}>
+        <div className="relative rounded-[6px] p-3 shadow-[0_0_0_2px_rgba(28,16,8,0.55),0_1px_0_3px_rgba(255,230,200,0.12),inset_0_4px_16px_rgba(0,0,0,0.7),inset_0_-1px_6px_rgba(0,0,0,0.35)] sm:p-6 md:p-8" style={{ ...SUPERFICIE, color: TIZA }}>
           {/* Días: escritos con tiza; el elegido, encerrado en un óvalo */}
           <div role="tablist" aria-label={t('Día del pronóstico')} className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-2 [scrollbar-width:none] lg:grid lg:grid-cols-7 lg:overflow-visible">
             {dias.map((x, i) => (
@@ -557,13 +545,6 @@ export function PizarraDelDia() {
             </div>
           </div>
         </div>
-        {/* Repisa con tiza y borrador */}
-        <div className="relative mx-3 mt-1.5 h-3 rounded-b-md bg-[#5e3d24]" aria-hidden="true">
-          <span className="absolute -top-1.5 left-[12%] h-2 w-10 rounded-full bg-[#f2efe6]" />
-          <span className="absolute -top-1.5 left-[18%] h-2 w-6 rotate-6 rounded-full bg-[#f6d97c]" />
-          <span className="absolute -top-3 right-[14%] h-3.5 w-16 rounded-sm bg-[#3b3f46] shadow-[inset_0_-4px_0_#c9c4b8]" />
-        </div>
-      </div>
       </div>
       </div>
     </section>

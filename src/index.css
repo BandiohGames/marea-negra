@@ -60,21 +60,15 @@ select {
 
 /* Parallax de la franja de foto: animación ligada al scroll (scroll-driven animations).
    Solo donde el navegador la soporta; si no, la foto queda quieta. */
+/* La ola con el surfista: la foto viva se desplaza un poco al bajar (ligado al scroll) */
 @supports (animation-timeline: view()) {
-  .franja-parallax {
-    animation: franja-parallax linear both;
+  .ola-capa {
+    animation: ola-fondo linear both;
     animation-timeline: view();
     animation-range: cover;
   }
 }
-@keyframes franja-parallax {
-  from {
-    transform: translate3d(0, -9%, 0);
-  }
-  to {
-    transform: translate3d(0, 9%, 0);
-  }
-}
+@keyframes ola-fondo { from { transform: translate3d(0, -6%, 0); } to { transform: translate3d(0, 6%, 0); } }
 
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -97,13 +91,13 @@ select {
 
 .sombra-palmera {
   /* La palmera está a la derecha, fuera de la pantalla: la sombra se mece desde el tronco */
-  transform-origin: 85% 95%;
+  transform-origin: 95% 98%;
   animation: sombra-mece 9s ease-in-out infinite alternate;
   will-change: transform;
 }
 .sombra-palmera-2 {
   /* La otra palmera (imagen en espejo: su tronco sale por la izquierda), a otro ritmo */
-  transform-origin: 15% 95%;
+  transform-origin: 5% 98%;
   animation: sombra-mece-2 11.5s ease-in-out infinite alternate;
 }
 @keyframes sombra-mece-2 {
@@ -265,18 +259,24 @@ select {
   opacity: 1;
   transform: none;
 }
-/* El comprobante sale "impreso": se descubre de arriba hacia abajo, como un ticket */
+/* El comprobante baja desde arriba: aparece por debajo del borde del mostrador (la sección recorta
+   lo que queda encima) y se asienta con un leve balanceo, como un papel que cae sobre la mesa. */
 .revelar-on [data-revelar='ticket'] {
   opacity: 1;
-  transform: translate3d(0, -14px, 0);
-  clip-path: inset(0 0 100% 0);
-  transition:
-    clip-path 1100ms cubic-bezier(0.45, 0, 0.2, 1),
-    transform 1100ms cubic-bezier(0.45, 0, 0.2, 1);
-}
-.revelar-on [data-revelar='ticket'].visto {
   transform: none;
-  clip-path: inset(0 0 -40px 0);
+  transition: none;
+}
+.revelar-on [data-revelar='ticket'] .ticket {
+  transform: translate3d(0, calc(-100% - 16rem), 0) rotate(-2deg);
+}
+.revelar-on [data-revelar='ticket'].visto .ticket {
+  animation: caer-ticket 1.6s cubic-bezier(0.33, 0.6, 0.3, 1) forwards;
+}
+@keyframes caer-ticket {
+  0% { transform: translate3d(0, calc(-100% - 16rem), 0) rotate(-2deg); }
+  70% { transform: translate3d(0, 6px, 0) rotate(0.6deg); }
+  86% { transform: translate3d(0, -2px, 0) rotate(-0.25deg); }
+  100% { transform: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -290,7 +290,7 @@ select {
   .paso-ola {
     display: none;
   }
-  .franja-parallax {
+  .ola-capa {
     animation: none;
   }
   .revelar-on [data-revelar] {
@@ -344,24 +344,109 @@ select {
 /* Comprobante: dos hoyos reales en los extremos de la línea troquelada. Cada mitad de la máscara
    lleva un círculo transparente; el papel queda perforado y la sombra (drop-shadow) los rodea.
    Celular: troquel horizontal a 9rem del borde de abajo. Desde sm: vertical a 10rem del borde derecho. */
-.ticket-troquelado {
+/* Comprobante en dos piezas. Cada una lleva su mitad de los hoyos grandes del troquel en las
+   esquinas de la línea de corte y una fila de perforaciones chicas a lo largo de esa línea.
+   Las capas de máscara se intersecan: cada una deja ver todo menos su hoyo. */
+.ticket {
   --r: 12px;
+  --p: 2.5px;
+}
+.ticket-cuerpo {
   -webkit-mask:
-    radial-gradient(circle var(--r) at 0 calc(100% - 9rem), #0000 98%, #000) left / 51% 100% no-repeat,
-    radial-gradient(circle var(--r) at 100% calc(100% - 9rem), #0000 98%, #000) right / 51% 100% no-repeat;
+    radial-gradient(circle var(--r) at 0 100%, #0000 98%, #000),
+    radial-gradient(circle var(--r) at 100% 100%, #0000 98%, #000),
+    radial-gradient(circle var(--p) at 50% 100%, #0000 95%, #000) 0 0 / 10px 100% repeat-x;
+  -webkit-mask-composite: source-in;
   mask:
-    radial-gradient(circle var(--r) at 0 calc(100% - 9rem), #0000 98%, #000) left / 51% 100% no-repeat,
-    radial-gradient(circle var(--r) at 100% calc(100% - 9rem), #0000 98%, #000) right / 51% 100% no-repeat;
+    radial-gradient(circle var(--r) at 0 100%, #0000 98%, #000),
+    radial-gradient(circle var(--r) at 100% 100%, #0000 98%, #000),
+    radial-gradient(circle var(--p) at 50% 100%, #0000 95%, #000) 0 0 / 10px 100% repeat-x;
+  mask-composite: intersect;
+}
+.ticket-talon {
+  -webkit-mask:
+    radial-gradient(circle var(--r) at 0 0, #0000 98%, #000),
+    radial-gradient(circle var(--r) at 100% 0, #0000 98%, #000),
+    radial-gradient(circle var(--p) at 50% 0, #0000 95%, #000) 0 0 / 10px 100% repeat-x;
+  -webkit-mask-composite: source-in;
+  mask:
+    radial-gradient(circle var(--r) at 0 0, #0000 98%, #000),
+    radial-gradient(circle var(--r) at 100% 0, #0000 98%, #000),
+    radial-gradient(circle var(--p) at 50% 0, #0000 95%, #000) 0 0 / 10px 100% repeat-x;
+  mask-composite: intersect;
+  transform-origin: 0 0;
 }
 @media (min-width: 640px) {
-  .ticket-troquelado {
+  .ticket-cuerpo {
     -webkit-mask:
-      radial-gradient(circle var(--r) at calc(100% - 10rem) 0, #0000 98%, #000) top / 100% 51% no-repeat,
-      radial-gradient(circle var(--r) at calc(100% - 10rem) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
+      radial-gradient(circle var(--r) at 100% 0, #0000 98%, #000),
+      radial-gradient(circle var(--r) at 100% 100%, #0000 98%, #000),
+      radial-gradient(circle var(--p) at 100% 50%, #0000 95%, #000) 0 0 / 100% 10px repeat-y;
+    -webkit-mask-composite: source-in;
     mask:
-      radial-gradient(circle var(--r) at calc(100% - 10rem) 0, #0000 98%, #000) top / 100% 51% no-repeat,
-      radial-gradient(circle var(--r) at calc(100% - 10rem) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
+      radial-gradient(circle var(--r) at 100% 0, #0000 98%, #000),
+      radial-gradient(circle var(--r) at 100% 100%, #0000 98%, #000),
+      radial-gradient(circle var(--p) at 100% 50%, #0000 95%, #000) 0 0 / 100% 10px repeat-y;
+    mask-composite: intersect;
   }
+  .ticket-talon {
+    -webkit-mask:
+      radial-gradient(circle var(--r) at 0 0, #0000 98%, #000),
+      radial-gradient(circle var(--r) at 0 100%, #0000 98%, #000),
+      radial-gradient(circle var(--p) at 0 50%, #0000 95%, #000) 0 0 / 100% 10px repeat-y;
+    -webkit-mask-composite: source-in;
+    mask:
+      radial-gradient(circle var(--r) at 0 0, #0000 98%, #000),
+      radial-gradient(circle var(--r) at 0 100%, #0000 98%, #000),
+      radial-gradient(circle var(--p) at 0 50%, #0000 95%, #000) 0 0 / 100% 10px repeat-y;
+    mask-composite: intersect;
+  }
+}
+/* El escáner del mostrador pasa por el QR */
+.ticket-escaner {
+  animation: escaneo 0.9s ease-in-out;
+}
+@keyframes escaneo {
+  0% { top: 0; }
+  50% { top: calc(100% - 2px); }
+  100% { top: 0; }
+}
+/* Arrancar el talón: un tirón y luego se separa girando, como al cortarlo con la mano */
+.ticket-talon {
+  will-change: transform;
+}
+.ticket-cortado .ticket-talon {
+  animation: arrancar 1.05s cubic-bezier(0.33, 0.1, 0.2, 1) forwards;
+}
+@keyframes arrancar {
+  0% { transform: none; }
+  14% { transform: translate3d(-1px, -1px, 0) rotate(-0.4deg); }
+  45% { transform: translate3d(4px, 8px, 0) rotate(-3.5deg); }
+  100% { transform: translate3d(22px, 70px, 0) rotate(-11deg); }
+}
+@keyframes arrancar-lado {
+  0% { transform: none; }
+  14% { transform: translate3d(-1px, 0, 0) rotate(-0.5deg); }
+  45% { transform: translate3d(6px, 3px, 0) rotate(5.5deg); }
+  100% { transform: translate3d(64px, 40px, 0) rotate(15deg); }
+}
+@media (min-width: 640px) {
+  .ticket-talon {
+    transform-origin: 0 100%;
+  }
+  .ticket-cortado .ticket-talon {
+    animation-name: arrancar-lado;
+  }
+}
+.ticket-sello {
+  opacity: 0;
+  transform: rotate(-9deg) scale(2.2);
+}
+.ticket-cortado .ticket-sello {
+  animation: sellar 0.4s 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.35) forwards;
+}
+@keyframes sellar {
+  to { opacity: 0.85; transform: rotate(-9deg) scale(1); }
 }
 
 /* Carné de socio: perforación para el cordón, arriba al centro (hoyo real con máscara) */
@@ -370,3 +455,50 @@ select {
   mask: radial-gradient(circle 9px at 50% 16px, #0000 98%, #000);
 }
 
+
+/* Fuera de pantalla (más 200 px de margen) las animaciones CSS quedan en pausa */
+.en-pausa {
+  animation-play-state: paused !important;
+}
+
+/* Animaciones pausadas (botón de la barra o equipo modesto): nada se mueve en todo el sitio.
+   Lo que estaba a mitad de camino queda en su posición final. */
+.sin-animaciones *,
+.sin-animaciones *::before,
+.sin-animaciones *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* Letrero de la escuela: el clavo no se mueve. La tabla, recién colgada, baja un poco por su peso:
+   la cuerda se estira hasta tensarse y el conjunto gira apenas alrededor del clavo hasta quedar
+   quieto. Una sola vez, siempre igual, sin oscilaciones. */
+.letrero-cuelga {
+  transform: rotate(-1.2deg);
+  animation: letrero-gira 1.4s cubic-bezier(0.22, 0.75, 0.3, 1) both;
+}
+@keyframes letrero-gira {
+  0% { transform: rotate(-9deg); }
+  62% { transform: rotate(0.4deg); }
+  82% { transform: rotate(-1.6deg); }
+  100% { transform: rotate(-1.2deg); }
+}
+.letrero-cuerda {
+  transform-origin: 50% 0;
+  animation: letrero-cuerda 1.4s cubic-bezier(0.22, 0.75, 0.3, 1) both;
+}
+@keyframes letrero-cuerda {
+  0% { transform: scaleY(0.72); }
+  62% { transform: scaleY(1.04); }
+  82% { transform: scaleY(0.99); }
+  100% { transform: scaleY(1); }
+}
+.letrero-tabla {
+  animation: letrero-tabla 1.4s cubic-bezier(0.22, 0.75, 0.3, 1) both;
+}
+@keyframes letrero-tabla {
+  0% { transform: translate3d(0, -26px, 0); }
+  62% { transform: translate3d(0, 3px, 0); }
+  82% { transform: translate3d(0, -1px, 0); }
+  100% { transform: none; }
+}

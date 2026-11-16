@@ -83,6 +83,18 @@ export default function CreditosPage() {
             </p>
           </div>
         </section>
+        <section aria-labelledby="cr-ola">
+          <h2 id="cr-ola" className="font-display text-[1.25rem] font-extrabold">{t('La ola del surfista')}</h2>
+          <p className="mt-3 text-[0.875rem] text-roca">
+            {t('Foto')}: byronetmedia, Teahupo'o,{' '}<a href="https://unsplash.com/es/fotos/un-hombre-montando-una-ola-encima-de-una-tabla-de-surf-vUg96ujmmVc" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-tinta">Unsplash</a>,{' '}
+            <a href="https://unsplash.com/license" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-tinta">{t('licencia de Unsplash')}</a>. {t('Separada en piezas que se mueven por separado.')}
+          </p>
+          <p className="mt-2 text-[0.875rem] text-roca">
+            {t('Sombras de palmera')}:{' '}
+            <a href="https://unsplash.com/es/fotos/palmera-verde-bajo-el-cielo-azul-0T6iNkEqrW8" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-tinta">Unsplash</a>,{' '}
+            <a href="https://unsplash.com/license" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-tinta">{t('licencia de Unsplash')}</a>.
+          </p>
+        </section>
         <section aria-labelledby="cr-fondos">
           <h2 id="cr-fondos" className="font-display text-[1.25rem] font-extrabold">{t('Fotos de playa y surf')}</h2>
           <ul className="mt-3 grid gap-4 sm:grid-cols-2">
@@ -109,15 +121,7 @@ export default function CreditosPage() {
             <p className="text-[0.875rem] text-roca">
               Seychelles. Yannick Bakker,{' '}
               <a href="https://commons.wikimedia.org/wiki/File:Heavenly_Seychelles_(Unsplash).jpg" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-tinta">Wikimedia Commons</a>, CC0.{' '}
-              {t('Se usa como foto fija y, separada en cielo, nubes, mar, espuma y arena, en la versión por capas.')}
-            </p>
-          </div>
-          <div className="mt-3 flex gap-3 rounded-xl bg-espuma p-3">
-            <img src="/fotos/fondos/mar-poster.webp" alt="" loading="lazy" className="h-20 w-28 shrink-0 rounded-lg object-cover" />
-            <p className="text-[0.875rem] text-roca">
-              {t('«Slow motion video of waves in a beach»,')}{' '}
-              <a href="https://www.pexels.com/video/slow-motion-video-of-waves-in-a-beach-8402540/" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-tinta">Pexels</a>,{' '}
-              {t('licencia de Pexels (uso libre). Recortado a un bucle de 12 s y comprimido.')}
+              {t('Cortada en piezas de papel (cielo, franjas de mar, arena y orilla) para la portada.')}
             </p>
           </div>
           <div className="mt-3 flex gap-3 rounded-xl bg-espuma p-3">

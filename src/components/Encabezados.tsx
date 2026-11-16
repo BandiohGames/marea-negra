@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { TABLAS } from '../data';
 import { useIdioma } from '../i18n/idioma';
@@ -33,25 +33,56 @@ export function QuiverDePie() {
   );
 }
 
-const MADERA = {
-  backgroundColor: '#7a5132',
-  backgroundImage:
-    'repeating-linear-gradient(90deg, rgba(0,0,0,0.08) 0 2px, transparent 2px 9px, rgba(255,255,255,0.05) 9px 11px, transparent 11px 23px), linear-gradient(180deg, #8d6140, #6b4529)',
-};
-
-/** Escuela: el título en un letrero de madera colgado de dos cuerdas. */
+/** Escuela: el título en un letrero hecho con una tabla de surf vieja de madera (nariz en punta a la
+ *  derecha, cola redondeada), con dos franjas pintadas y las letras pintadas a mano en crema.
+ *  Cuelga de un clavo fijo con una cuerda amarrada por detrás. Al aparecer, la tabla cae un poco,
+ *  la cuerda se tensa y queda quieta (una sola vez, sin oscilar). */
 export function LetreroMadera({ children }: { children: React.ReactNode }) {
+  const id = useId().replace(/:/g, '');
+  const tabla = 'M10 62 C10 30 60 12 170 9 L470 7 C560 8 618 30 652 62 C618 94 560 116 470 117 L170 115 C60 112 10 94 10 62 Z';
   return (
-    <div className="relative inline-block -rotate-[1.2deg] pt-10">
-      {/* Cuerdas */}
-      <svg viewBox="0 0 100 40" preserveAspectRatio="none" className="pointer-events-none absolute inset-x-[12%] top-0 h-10 w-[76%]" aria-hidden="true">
-        <path d="M0 40 L50 2 L100 40" fill="none" stroke="#3b2a1c" strokeWidth="1.4" vectorEffect="non-scaling-stroke" />
-      </svg>
-      <div className="relative rounded-md px-6 py-4 shadow-[0_10px_24px_-10px_rgba(15,42,48,0.7)] sm:px-9 sm:py-5" style={MADERA}>
-        {[['left-3', 'top-3'], ['right-3', 'top-3']].map(([x, y]) => (
-          <span key={x} aria-hidden="true" className={`absolute ${x} ${y} h-2.5 w-2.5 rounded-full bg-[#3b2a1c] shadow-[inset_0_1px_0_rgba(255,255,255,0.3)]`} />
-        ))}
-        <div className="font-retro text-[2.25rem] leading-[1.05] text-[#fff4e0] [text-shadow:0_2px_0_rgba(0,0,0,0.25)] sm:text-[3rem]">{children}</div>
+    <div className="relative inline-block pt-14">
+      {/* Clavo: fijo en la pared, no se mueve */}
+      <span aria-hidden="true" className="absolute left-1/2 top-0 z-10 h-4 w-4 -translate-x-1/2 rounded-full bg-[radial-gradient(circle_at_35%_30%,#f4f1ea,#9a958b_45%,#4f4a43_80%)] shadow-[1px_3px_4px_rgba(0,0,0,0.45)] ring-1 ring-black/25" />
+      {/* Lo que cuelga: gira alrededor del clavo */}
+      <div className="letrero-cuelga" style={{ transformOrigin: '50% 0.5rem', marginTop: '-3.5rem', paddingTop: '3.5rem' }}>
+        <svg viewBox="0 0 100 60" preserveAspectRatio="none" className="letrero-cuerda pointer-events-none absolute inset-x-[20%] top-[0.5rem] h-[5.5rem] w-[60%]" aria-hidden="true">
+          <path d="M2 60 L50 1 L98 60" fill="none" stroke="#5b3d22" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+          <path d="M2 60 L50 1 L98 60" fill="none" stroke="#d6b27a" strokeWidth="1.2" strokeDasharray="1.5 3.5" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+        </svg>
+        <div className="letrero-tabla relative py-5 pl-9 pr-11 sm:py-10 sm:pl-28 sm:pr-32">
+          <svg viewBox="0 0 660 124" preserveAspectRatio="none" className="absolute inset-0 h-full w-full overflow-visible drop-shadow-[0_16px_16px_rgba(15,42,48,0.45)]" aria-hidden="true">
+            <defs>
+              <clipPath id={`${id}-t`}><path d={tabla} /></clipPath>
+              <linearGradient id={`${id}-canto`} x1="0" x2="0" y1="0" y2="1">
+                <stop offset="0" stopColor="#fff" stopOpacity="0.32" />
+                <stop offset="0.15" stopColor="#fff" stopOpacity="0" />
+                <stop offset="0.78" stopColor="#000" stopOpacity="0" />
+                <stop offset="1" stopColor="#000" stopOpacity="0.45" />
+              </linearGradient>
+              <linearGradient id={`${id}-luz`} x1="0" x2="1" y1="0" y2="0">
+                <stop offset="0" stopColor="#fff" stopOpacity="0" />
+                <stop offset="0.35" stopColor="#fff" stopOpacity="0.16" />
+                <stop offset="0.55" stopColor="#fff" stopOpacity="0" />
+              </linearGradient>
+            </defs>
+            <g clipPath={`url(#${id}-t)`}>
+              {/* Madera real (la del marco de la pizarra), algo más oscura y cálida */}
+              <image href="/fotos/fondos/madera-marco.webp" x="-40" y="-260" width="740" height="640" preserveAspectRatio="xMidYMid slice" />
+              <rect width="660" height="124" fill="#5a3216" opacity="0.28" style={{ mixBlendMode: 'multiply' }} />
+              {/* Franjas pintadas cerca de la cola (como las tablas retro) */}
+              <rect x="40" y="0" width="8" height="124" fill="#C93A2F" opacity="0.88" />
+              <rect x="52" y="0" width="5" height="124" fill="#F4B63F" opacity="0.9" />
+              {/* Alma de la tabla */}
+              <path d="M12 62 H650" stroke="#2b1708" strokeWidth="1.2" opacity="0.45" vectorEffect="non-scaling-stroke" />
+              <rect width="660" height="124" fill={`url(#${id}-luz)`} />
+              <rect width="660" height="124" fill={`url(#${id}-canto)`} />
+            </g>
+            <path d={tabla} fill="none" stroke="#2b1708" strokeOpacity="0.55" strokeWidth="1.3" vectorEffect="non-scaling-stroke" />
+          </svg>
+          {/* Letras pintadas a mano: crema con una sombra fina oscura (la pintura sobre la madera) */}
+          <div className="relative font-retro leading-[1.05] whitespace-nowrap text-[1.375rem] text-[#fff1d6] [text-shadow:0_2px_0_rgba(40,20,6,0.55),0_0_1px_rgba(40,20,6,0.6)] min-[420px]:text-[2rem] sm:text-[3rem]">{children}</div>
+        </div>
       </div>
     </div>
   );

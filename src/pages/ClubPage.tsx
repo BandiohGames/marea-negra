@@ -3,7 +3,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Check, Minus } from 'lucide-react';
 import { TABLAS, type Categoria } from '../data';
 import { btnPrimario, Migaja } from '../components/ui';
-import { SiluetaVertical } from '../components/Silueta';
+import { SiluetaPlana } from '../components/Silueta';
+import { Isotipo } from '../components/Logo';
 import { useIdioma } from '../i18n/idioma';
 import { PLANES, suscribir, useCuenta, type IdPlan } from '../lib/cuentas';
 
@@ -95,30 +96,60 @@ export default function ClubPage() {
             const tablas = CATEGORIAS_CARNE.filter((c) => p.categorias.includes(c)).map((c) => TABLAS.find((tb) => tb.categoria === c)).filter((x): x is (typeof TABLAS)[number] => !!x);
             return (
               <article key={id} className="flex flex-col">
-                {/* El carné: papel grueso con la perforación del cordón (hoyo real: máscara + drop-shadow) */}
-                <div className="[filter:drop-shadow(0_2px_1px_rgba(15,42,48,0.15))_drop-shadow(0_18px_24px_rgba(15,42,48,0.25))]">
-                  <div className={`carne-perforado relative overflow-hidden rounded-xl ${id === 'pro' ? 'bg-[#0f2a30] text-[#fff4e0]' : 'bg-[#fffaf2] text-tinta'}`}>
-                    <div className={`flex items-center justify-between px-5 pb-3 pt-8 ${id === 'pro' ? 'bg-copihue text-espuma' : 'bg-cochayuyo text-arena'}`}>
-                      <span className="ancho-condensado text-[0.8125rem] font-bold uppercase tracking-[0.16em]"><span className="hidden sm:inline">Quila Surf Club · </span>{t('Carné de socio')}</span>
-                      <span className="font-mono text-[0.8125rem] font-bold">{id === 'pro' ? 'PRO' : 'CLUB'}</span>
+                {/* El carné: tarjeta de socio de PVC con la ranura del cordón (hoyo real: máscara +
+                    drop-shadow). Quiver Club es clara; Quiver Pro, negra con canto y letras doradas (VIP). */}
+                <div className="[filter:drop-shadow(0_2px_1px_rgba(15,42,48,0.18))_drop-shadow(0_20px_26px_rgba(15,42,48,0.28))]">
+                  <div
+                    className={`carne-perforado relative overflow-hidden rounded-2xl ${id === 'pro' ? 'text-[#f3e3b5]' : 'text-tinta'}`}
+                    style={
+                      id === 'pro'
+                        ? {
+                            background:
+                              'linear-gradient(115deg, transparent 38%, rgba(255,240,200,0.10) 46%, transparent 54%), radial-gradient(120% 90% at 85% 0%, #2a2e2f 0%, #121516 55%, #0a0c0d 100%)',
+                            boxShadow: 'inset 0 0 0 1.5px #b89654, inset 0 0 0 3px rgba(0,0,0,0.6), inset 0 0 0 4px rgba(243,223,162,0.35)',
+                          }
+                        : {
+                            background:
+                              'linear-gradient(115deg, transparent 38%, rgba(255,255,255,0.55) 46%, transparent 54%), linear-gradient(160deg, #fffdf7 0%, #f6efe2 60%, #efe4d1 100%)',
+                            boxShadow: 'inset 0 0 0 1px rgba(15,42,48,0.12)',
+                          }
+                    }
+                  >
+                    {/* Marca de agua: el sol de Quila grande, cortado por el borde derecho (como un holograma) */}
+                    <div className={`pointer-events-none absolute -right-14 -top-10 ${id === 'pro' ? 'opacity-[0.045] [filter:sepia(1)_saturate(1.8)_brightness(1.15)]' : 'opacity-[0.045]'}`} aria-hidden="true">
+                      <Isotipo size={230} />
                     </div>
-                    <div className="grid items-end gap-4 px-5 pb-5 pt-4 sm:grid-cols-[minmax(0,1fr)_auto]">
+                    <div className="relative flex items-center justify-between px-5 pb-2 pt-8">
+                      <span className={`flex items-center gap-2.5 ${id === 'pro' ? 'text-[#d8b56a]' : 'text-cochayuyo'}`}>
+                        <span className={id === 'pro' ? '[filter:sepia(1)_saturate(1.4)_brightness(1.05)]' : ''}><Isotipo size={26} /></span>
+                        <span className="leading-tight">
+                          <span className="block font-display text-[0.9375rem] font-extrabold normal-case tracking-normal">Quila Surf Club</span>
+                          <span className="ancho-condensado block text-[0.6875rem] font-bold uppercase tracking-[0.18em] opacity-80">{t('Carné de socio')}</span>
+                        </span>
+                      </span>
+                      {id === 'pro' ? (
+                        <span className="rounded-full bg-[linear-gradient(135deg,#9c7a3f,#f3dfa2_45%,#b89654_70%,#f7e9bf)] px-2.5 py-0.5 font-mono text-[0.75rem] font-black tracking-[0.18em] text-[#2a2110] shadow-[0_1px_0_rgba(255,255,255,0.4)_inset]">VIP</span>
+                      ) : (
+                        <span className="rounded-full border border-cochayuyo/40 px-2.5 py-0.5 font-mono text-[0.75rem] font-bold tracking-[0.18em] text-cochayuyo">CLUB</span>
+                      )}
+                    </div>
+                    <div className="relative grid items-end gap-4 px-5 pb-5 pt-2 sm:grid-cols-[minmax(0,1fr)_auto]">
                       <div className="min-w-0">
-                        <h2 className="font-display text-[1.75rem] font-extrabold leading-none">{p.nombre}</h2>
-                        <p className={`mt-1 text-[0.9375rem] ${id === 'pro' ? 'text-[#fff4e0]/75' : 'text-roca'}`}>{id === 'quiver' ? t('Para aprender y progresar todo el mes.') : t('Para quien surfea casi todos los días.')}</p>
+                        <h2 className={`font-display text-[1.75rem] font-extrabold leading-none ${id === 'pro' ? 'bg-[linear-gradient(180deg,#f7e9bf,#c9a35c)] bg-clip-text text-transparent' : ''}`}>{p.nombre}</h2>
+                        <p className={`mt-1 text-[0.9375rem] ${id === 'pro' ? 'text-[#f3e3b5]/70' : 'text-roca'}`}>{id === 'quiver' ? t('Para aprender y progresar todo el mes.') : t('Para quien surfea casi todos los días.')}</p>
                         <p className="mt-4 flex items-baseline gap-2">
                           <span className="whitespace-nowrap font-display text-[2.5rem] font-extrabold leading-none tabular-nums">{precio(anual ? p.anual : p.mensual)}</span>
-                          <span className={id === 'pro' ? 'text-[#fff4e0]/75' : 'text-roca'}>{t('al mes')}</span>
+                          <span className={id === 'pro' ? 'text-[#f3e3b5]/70' : 'text-roca'}>{t('al mes')}</span>
                         </p>
-                        <p className={`mt-1 min-h-5 text-[0.8125rem] ${id === 'pro' ? 'text-[#fff4e0]/70' : 'text-roca'}`}>{anual ? t('Pago anual de {total}').replace('{total}', precio(p.anual * 12)) : t('Sin permanencia')}</p>
-                        <p className={`mt-4 border-t border-dashed pt-2 font-mono text-[0.8125rem] ${id === 'pro' ? 'border-[#fff4e0]/30 text-[#fff4e0]/80' : 'border-tinta/25 text-roca'}`}>
+                        <p className={`mt-1 min-h-5 text-[0.8125rem] ${id === 'pro' ? 'text-[#f3e3b5]/65' : 'text-roca'}`}>{anual ? t('Pago anual de {total}').replace('{total}', precio(p.anual * 12)) : t('Sin permanencia')}</p>
+                        <p className={`mt-4 border-t pt-2 font-mono text-[0.8125rem] uppercase tracking-[0.12em] ${id === 'pro' ? 'border-[#d8b56a]/35 text-[#e9d49b]' : 'border-tinta/15 text-roca'}`}>
                           {cuenta ? cuenta.nombre : t('Tu nombre aquí')} · {t('Socio desde {anio}').replace('{anio}', String(new Date().getFullYear()))}
                         </p>
                       </div>
-                      {/* Las tablas incluidas, de pie, a escala (las mismas del rack de la portada) */}
+                      {/* Las tablas incluidas, de pie y a escala, como siluetas de un solo color */}
                       <div className="order-first flex items-end gap-1.5 sm:order-none" role="img" aria-label={t('Tablas incluidas: {lista}').replace('{lista}', tablas.map((tb) => t(tb.categoria)).join(', '))}>
                         {tablas.map((tb) => (
-                          <SiluetaVertical key={tb.slug} tabla={tb} escala={0.36} />
+                          <SiluetaPlana key={tb.slug} tabla={tb} escala={0.34} color={id === 'pro' ? '#d8b56a' : '#2f6f7e'} opacidad={id === 'pro' ? 0.16 : 0.18} />
                         ))}
                       </div>
                     </div>
@@ -215,11 +246,11 @@ export default function ClubPage() {
       </section>
 
       {/* Reglas claras */}
-      <section className="bg-tinta text-arena" aria-labelledby="t-reglas">
+      <section className="bg-copihue text-[#fff4e0]" aria-labelledby="t-reglas">
         <div className="mx-auto grid max-w-6xl gap-8 px-4 py-14 md:grid-cols-2 md:py-20">
           <div>
             <h2 id="t-reglas" className="font-display text-[1.875rem] font-extrabold leading-tight">{t('Reglas claras')}</h2>
-            <p className="mt-3 text-arena/80">{t('Para que el club funcione para todos, miembros y quienes arriendan por día.')}</p>
+            <p className="mt-3 text-[#fff4e0]/85">{t('Para que el club funcione para todos, miembros y quienes arriendan por día.')}</p>
           </div>
           <ul className="space-y-4">
             {[
@@ -230,7 +261,7 @@ export default function ClubPage() {
             ].map(([titulo, texto]) => (
               <li key={titulo} className="border-l-4 border-sol pl-4">
                 <p className="font-bold">{t(titulo)}</p>
-                <p className="text-[0.9375rem] text-arena/80">{t(texto)}</p>
+                <p className="text-[0.9375rem] text-[#fff4e0]/85">{t(texto)}</p>
               </li>
             ))}
           </ul>

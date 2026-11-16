@@ -5,7 +5,7 @@ import { useIdioma } from '../i18n/idioma';
 import { btnPrimario, Comparacion, ControlEstatura } from './ui';
 import { formatoLargo, nombreTabla, useEstatura, useUnidades } from '../lib/estatura';
 import { SiluetaVertical } from './Silueta';
-import { FondoPortada, GEOMETRIA, SelectorPortada, useModoPortada } from './FondoPortada';
+import { FondoPortada, GEOMETRIA } from './FondoPortada';
 
 const ORDENADAS = [...TABLAS].sort((a, b) => a.largoCm - b.largoCm);
 
@@ -46,7 +46,6 @@ export function HeroEditorial() {
   const [slug, setSlug] = useState('softboard-8-0');
   // La estatura es la misma en todo el sitio: la que elijas aquí la usan el catálogo y las fichas.
   const estatura = useEstatura();
-  const [modo, setModo] = useModoPortada();
   const u = useUnidades();
   const tabla = ORDENADAS.find((tb) => tb.slug === slug) ?? ORDENADAS[0];
   const altoRack = Math.ceil(ORDENADAS[ORDENADAS.length - 1].largoCm * escala) + 24;
@@ -55,10 +54,9 @@ export function HeroEditorial() {
   const orilla = Math.round(ORDENADAS[ORDENADAS.length - 1].largoCm * escala * 0.42);
 
   return (
-    <section aria-labelledby="titulo-portada" className="relative isolate overflow-hidden" style={{ backgroundColor: GEOMETRIA[modo].arena }}>
+    <section aria-labelledby="titulo-portada" className="relative isolate overflow-hidden" style={{ backgroundColor: GEOMETRIA.arena }}>
       {/* Elegir el fondo: tres circulitos a la derecha (en fila arriba en el celular) */}
       <div className="absolute right-2 top-1 z-20 md:right-5 md:top-36 [&>div]:max-md:flex-row [&>div]:max-md:px-1">
-        <SelectorPortada modo={modo} onCambio={setModo} />
       </div>
       {/* ===== Portada con una foto real de playa: cielo, mar y arena. El rack queda clavado en la
           arena de la foto. Arriba, el cielo se continúa con el mismo azul profundo de la foto. ===== */}
@@ -106,10 +104,10 @@ export function HeroEditorial() {
               pantalla, con un mínimo para el celular (ahí recorta los lados). */}
           <div
             className="pointer-events-none absolute inset-x-0 -z-10"
-            style={{ '--alto-foto': GEOMETRIA[modo].alto, height: 'var(--alto-foto)', bottom: `calc(${ALTO_ETIQUETA + orilla}px - ${(1 - GEOMETRIA[modo].orilla).toFixed(2)} * var(--alto-foto))` } as React.CSSProperties}
+            style={{ '--alto-foto': GEOMETRIA.alto, height: 'var(--alto-foto)', bottom: `calc(${ALTO_ETIQUETA + orilla}px - ${(1 - GEOMETRIA.orilla).toFixed(2)} * var(--alto-foto))` } as React.CSSProperties}
             aria-hidden="true"
           >
-            <FondoPortada modo={modo} />
+            <FondoPortada />
           </div>
           <div className="relative mx-auto max-w-6xl overflow-x-auto px-4 [scrollbar-width:thin]">
             <div className="relative flex min-w-max items-end gap-3 md:justify-between" style={{ height: altoRack + ALTO_ETIQUETA }}>

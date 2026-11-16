@@ -6,6 +6,7 @@ import { CircleUserRound, Menu, ShoppingBag, X } from 'lucide-react';
 import { enlaceWhatsApp } from '../lib/whatsapp';
 import { Logo } from './Logo';
 import { CONDICIONES, NEGOCIO } from '../data';
+import { animacionesActivas, useAnimaciones } from '../lib/animaciones';
 import { useIdioma, type Idioma, type Moneda } from '../i18n/idioma';
 import { useCarrito } from '../lib/carrito';
 import { useCuenta } from '../lib/cuentas';
@@ -27,7 +28,8 @@ const irAlInicioOAncla = (hash: string, suave = false) => {
   const ir = () => document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView({ block: 'start', behavior: suave ? 'smooth' : ('instant' as ScrollBehavior) });
   requestAnimationFrame(() => requestAnimationFrame(ir));
 };
-const sinMovimiento = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Sin movimiento: el sistema lo pide o la persona pausó las animaciones (botón de la barra)
+const sinMovimiento = () => typeof window !== 'undefined' && (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !animacionesActivas());
 
 const ENTRA_MS = 460; // la ola sube y cubre (animación de 440 ms)
 const SALE_MS = 700; // la ola sigue de largo y deja ver la página nueva
@@ -130,9 +132,33 @@ function TransicionOla() {
  * Apariciones al bajar: los elementos con data-revelar suben unos píxeles y se asientan
  * cuando entran en pantalla. Observa también los que aparecen después (filtros, cambios de página).
  */
-function Revelador() {
+/** Lo que está fuera de pantalla no se anima: las animaciones CSS se pausan y vuelven un poco
+ *  antes de entrar (margen de 200 px), así no se nota el corte al subir o bajar. */
+function PausaFueraDeVista() {
   useEffect(() => {
-    if (sinMovimiento() || !('IntersectionObserver' in window)) return;
+    if (!('IntersectionObserver' in window)) return;
+    const SEL = '.ola-animada, .sombra-palmera';
+    const io = new IntersectionObserver(
+      (es) => es.forEach((e) => e.target.classList.toggle('en-pausa', !e.isIntersecting)),
+      { rootMargin: '200px 0px' },
+    );
+    const vistos = new WeakSet<Element>();
+    const observar = () =>
+      document.querySelectorAll(SEL).forEach((el) => {
+        if (!vistos.has(el)) { vistos.add(el); io.observe(el); }
+      });
+    observar();
+    const mo = new MutationObserver(observar);
+    mo.observe(document.body, { childList: true, subtree: true });
+    return () => { io.disconnect(); mo.disconnect(); };
+  }, []);
+  return null;
+}
+
+function Revelador() {
+  const [activas] = useAnimaciones();
+  useEffect(() => {
+    if (!activas || sinMovimiento() || !('IntersectionObserver' in window)) return;
     const raiz = document.documentElement;
     raiz.classList.add('revelar-on');
     const io = new IntersectionObserver(
@@ -156,7 +182,7 @@ function Revelador() {
       mo.disconnect();
       raiz.classList.remove('revelar-on');
     };
-  }, []);
+  }, [activas]);
   return null;
 }
 
@@ -302,7 +328,33 @@ export function SelectoresUtiles({ claro = false }: { claro?: boolean }) {
         ))}
       </div>
       <MenuMoneda claro={claro} />
+      <BotonAnimaciones claro={claro} />
     </div>
+  );
+}
+
+/** Interruptor de las animaciones de todo el sitio (la primera vez se decide según el equipo). */
+function BotonAnimaciones({ claro = false }: { claro?: boolean }) {
+  const { t } = useIdioma();
+  const [activas, cambiar] = useAnimaciones();
+  return (
+    <button
+      type="button"
+      aria-pressed={!activas}
+      aria-label={t('Pausar animaciones')}
+      onClick={() => cambiar(!activas)}
+      title={activas ? t('Pausar animaciones') : t('Activar animaciones')}
+      className={`flex min-h-11 items-center gap-1.5 rounded-full px-1.5 ${claro ? 'text-tinta hover:bg-arena-profunda' : 'text-arena/80 hover:text-arena'}`}
+    >
+      {/* Pausa / reproducir: el símbolo que todos conocen para el movimiento */}
+      <span className={`flex h-7 w-7 items-center justify-center rounded-full ${activas ? (claro ? 'bg-tinta text-arena' : 'bg-arena/15') : claro ? 'bg-tinta/10' : 'bg-arena/10'}`} aria-hidden="true">
+        {activas ? (
+          <svg viewBox="0 0 12 12" className="h-3 w-3"><rect x="2" y="1.5" width="2.6" height="9" rx="0.8" fill="currentColor" /><rect x="7.4" y="1.5" width="2.6" height="9" rx="0.8" fill="currentColor" /></svg>
+        ) : (
+          <svg viewBox="0 0 12 12" className="ml-0.5 h-3 w-3"><path d="M3 1.6v8.8a.6.6 0 0 0 .9.5l7-4.4a.6.6 0 0 0 0-1L3.9 1.1a.6.6 0 0 0-.9.5Z" fill="currentColor" /></svg>
+        )}
+      </span>
+    </button>
   );
 }
 
@@ -313,16 +365,19 @@ function BarraCondiciones() {
   const m = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(hoy.olasM);
   return (
     <div className="hidden bg-tinta text-arena md:block">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-1 px-4 py-1 text-[0.8125rem] font-semibold">
-        <div className="flex flex-wrap gap-x-5 gap-y-1">
+      <div className="mx-auto flex max-w-6xl flex-nowrap items-center justify-between gap-x-6 px-4 py-1 text-[0.8125rem] font-semibold">
+        {/* Una sola fila: si falta espacio se ocultan datos de la izquierda, nunca los selectores */}
+        <div className="flex min-w-0 flex-1 gap-x-5 overflow-hidden whitespace-nowrap">
           <span>{t(NEGOCIO.ciudad)}</span>
           <span>{t('Agua')} {hoy.aguaC} °C</span>
-          <span className="hidden lg:inline">{t('Lycra')} {t(CONDICIONES.traje)}</span>
+          <span className="hidden xl:inline">{t('Lycra')} {t(CONDICIONES.traje)}</span>
           <span className="hidden lg:inline">Swell {cardinal(hoy.olasDir, idioma)} {m} m · {hoy.periodoS} s</span>
           <span>{t('Abierto')} {CONDICIONES.horario}</span>
           <span className="sr-only">{t('Datos de ejemplo')}</span>
         </div>
-        <SelectoresUtiles />
+        <div className="shrink-0">
+          <SelectoresUtiles />
+        </div>
       </div>
     </div>
   );
@@ -527,7 +582,7 @@ function PieDePagina() {
 
       {/* Firma: el nombre del club enorme, en contorno, completo y sin letras encimadas */}
       <div className="mx-auto max-w-6xl px-4" aria-hidden="true">
-        <p className="select-none whitespace-nowrap font-display pb-6 pt-2 text-[clamp(2.75rem,12vw,9.5rem)] font-black leading-none tracking-[0.03em] text-transparent [font-kerning:none] [-webkit-text-stroke:1.5px_rgba(230,236,233,0.28)]">
+        <p className="select-none whitespace-nowrap font-display pb-6 pt-2 text-[clamp(2.75rem,12vw,9.5rem)] font-black leading-none tracking-[0.03em] text-[rgba(230,236,233,0.075)] [font-kerning:none]">
           {/* La barra de la "f" es larga hacia la izquierda: un poco de aire para que no toque la "r" */}
           Quila Sur<span className="ml-[0.07em]">f</span>
         </p>
@@ -605,6 +660,7 @@ export default function Layout() {
         {t('Saltar al contenido')}
       </a>
       <Revelador />
+      <PausaFueraDeVista />
       <Cabecera />
       <main id="contenido" className="flex-1">
         <TransicionOla />

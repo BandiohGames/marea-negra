@@ -1,27 +1,31 @@
+import { lazy, Suspense } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import Layout from './components/Layout';
 import HomePage from './pages/HomePage';
-import TablasPage from './pages/TablasPage';
-import TablaDetallePage from './pages/TablaDetallePage';
-import EscuelaPage from './pages/EscuelaPage';
-import ReservarPage from './pages/ReservarPage';
-import ConfirmacionPage from './pages/ConfirmacionPage';
-import ConsultarPage from './pages/ConsultarPage';
-import NosotrosPage from './pages/NosotrosPage';
-import FaqPage from './pages/FaqPage';
-import ContactoPage from './pages/ContactoPage';
-import { PrivacidadPage, TerminosPage } from './pages/LegalPages';
-import AdminPage from './pages/AdminPage';
-import MostradorPage from './pages/MostradorPage';
-import NotFoundPage from './pages/NotFoundPage';
-import CarritoPage from './pages/CarritoPage';
-import CreditosPage from './pages/CreditosPage';
-import ClubPage from './pages/ClubPage';
-import CuentaPage from './pages/CuentaPage';
-import IngresarPage from './pages/IngresarPage';
+const TablasPage = lazy(() => import('./pages/TablasPage'));
+const TablaDetallePage = lazy(() => import('./pages/TablaDetallePage'));
+const EscuelaPage = lazy(() => import('./pages/EscuelaPage'));
+const ReservarPage = lazy(() => import('./pages/ReservarPage'));
+const ConfirmacionPage = lazy(() => import('./pages/ConfirmacionPage'));
+const ConsultarPage = lazy(() => import('./pages/ConsultarPage'));
+const NosotrosPage = lazy(() => import('./pages/NosotrosPage'));
+const FaqPage = lazy(() => import('./pages/FaqPage'));
+const ContactoPage = lazy(() => import('./pages/ContactoPage'));
+const PrivacidadPage = lazy(() => import('./pages/LegalPages').then((m) => ({ default: m.PrivacidadPage })));
+const TerminosPage = lazy(() => import('./pages/LegalPages').then((m) => ({ default: m.TerminosPage })));
+const AdminPage = lazy(() => import('./pages/AdminPage'));
+const MostradorPage = lazy(() => import('./pages/MostradorPage'));
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
+const CarritoPage = lazy(() => import('./pages/CarritoPage'));
+const CreditosPage = lazy(() => import('./pages/CreditosPage'));
+const ClubPage = lazy(() => import('./pages/ClubPage'));
+const CuentaPage = lazy(() => import('./pages/CuentaPage'));
+const IngresarPage = lazy(() => import('./pages/IngresarPage'));
 
 export default function App() {
   return (
+    // Solo la portada va en el paquete inicial: cada página se descarga al visitarla
+    <Suspense fallback={<div className="min-h-[60vh]" aria-busy="true" />}>
     <Routes>
       {/* El panel del dueño tiene su propia barra: va fuera del diseño público */}
       <Route path="admin" element={<AdminPage />} />
@@ -47,5 +51,6 @@ export default function App() {
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>
+    </Suspense>
   );
 }
