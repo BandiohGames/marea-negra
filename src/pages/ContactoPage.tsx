@@ -36,7 +36,7 @@ export default function ContactoPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 md:py-16">
-      <Titulo as="h1" className="">{t('Escríbenos o pasa por el local')}</Titulo>
+      <Titulo as="h1">{t('Escríbenos o pasa por el local')}</Titulo>
 
       <div className="mt-10 grid gap-12 lg:grid-cols-2 lg:items-start">
         {/* Dónde estamos: la misma foto de la playa de la portada, con el local marcado */}

@@ -6,7 +6,7 @@ function Pagina({ titulo, children }: { titulo: string; etiqueta?: string; child
   const { t } = useIdioma();
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 md:py-16">
-      <Titulo as="h1" className="">{t(titulo)}</Titulo>
+      <Titulo as="h1">{t(titulo)}</Titulo>
       <p className="mt-4 border-l-2 border-aviso pl-4 text-[0.875rem] text-roca">
         {t('Borrador de demostración. Revisar con un abogado antes de publicar.')}
       </p>

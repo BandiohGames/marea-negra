@@ -9,7 +9,7 @@ export default function FaqPage() {
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-10 md:py-16">
-      <Titulo as="h1" className="">{t('Antes de venir, lo que suele preguntarse')}</Titulo>
+      <Titulo as="h1">{t('Antes de venir, lo que suele preguntarse')}</Titulo>
 
       <div className="mt-12 space-y-12">
         {categorias.map((cat) => (

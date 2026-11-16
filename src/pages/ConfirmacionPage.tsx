@@ -1,6 +1,6 @@
 import { Link, useParams } from 'react-router-dom';
 import { buscarReserva, type Estado } from '../lib/reservas';
-import { btnPrimario, btnSecundario, EstadoVacio, Etiqueta, Titulo } from '../components/ui';
+import { btnPrimario, btnSecundario, Etiqueta, Titulo } from '../components/ui';
 import { NEGOCIO } from '../data';
 import { useIdioma } from '../i18n/idioma';
 
@@ -23,13 +23,23 @@ export default function ConfirmacionPage() {
   }
 
   if (!reserva) {
+    // No encontrada: el comprobante que buscabas, con el código tachado y el talón vacío
     return (
-      <div className="mx-auto max-w-3xl px-4 py-16">
-        <div className="">
-          <EstadoVacio as="h1" titulo="No encontramos esa reserva" texto="Revisa el código (por ejemplo QS-ARR-1234) o vuelve a buscarlo." />
-          <div className="mt-6 flex justify-center">
-            <Link to="/consultar" className={btnSecundario}>{t('Consultar otro código')}</Link>
+      <div className="mx-auto max-w-xl px-4 py-14 md:py-20">
+        <div className="ticket [filter:drop-shadow(0_2px_1px_rgba(15,42,48,0.14))_drop-shadow(0_18px_20px_rgba(60,40,20,0.22))]">
+          <div className="ticket-cuerpo-v rounded-t-md bg-[#fffaf2] p-6">
+            <p className="ancho-condensado text-[0.75rem] font-bold uppercase tracking-[0.2em] text-roca">Quila Surf Club · {t('Comprobante')}</p>
+            <h1 className="mt-3 font-display text-[1.75rem] font-extrabold leading-tight">{t('No encontramos esa reserva')}</h1>
+            <p className="mt-2 text-roca">{t('Revisa el código (por ejemplo QS-ARR-1234) o vuelve a buscarlo.')}</p>
           </div>
+          <div className="ticket-talon-v flex items-center gap-4 rounded-b-md bg-[#fffaf2] px-6 py-5">
+            <span className="grid h-14 w-14 shrink-0 place-items-center rounded-sm border-2 border-dashed border-tinta/25 font-display text-[1.5rem] font-extrabold text-tinta/30" aria-hidden="true">?</span>
+            {codigo && <span className="font-mono text-[0.9375rem] font-bold text-roca line-through decoration-copihue decoration-2">{codigo.toUpperCase()}</span>}
+          </div>
+        </div>
+        <div className="mt-8 flex flex-wrap gap-3">
+          <Link to="/consultar" className={btnPrimario}>{t('Consultar otro código')}</Link>
+          <Link to="/cuenta" className={btnSecundario}>{t('Ver mis reservas')}</Link>
         </div>
       </div>
     );

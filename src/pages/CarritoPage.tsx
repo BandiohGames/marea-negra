@@ -18,6 +18,7 @@ import { enlaceWhatsApp } from '../lib/whatsapp';
 import { AlertaError, btnPrimario, btnSecundario, campo, Contador, etiquetaCampo, panel, Segmentos, Titulo } from '../components/ui';
 import { SiluetaHorizontal } from '../components/Silueta';
 import { useIdioma } from '../i18n/idioma';
+import { QuiverDePie } from '../components/Encabezados';
 import { useNombreTabla } from '../lib/estatura';
 import { IconoWhatsApp } from '../components/IconoWhatsApp';
 
@@ -274,10 +275,16 @@ export default function CarritoPage() {
 
   if (items.length === 0) {
     return (
-      <div className="mx-auto max-w-3xl px-4 py-16">
-        <Titulo as="h1" className="">{t('Tu carrito está vacío')}</Titulo>
-        <p className="mt-3 text-roca">{t('Agrega tablas desde el catálogo para reservarlas juntas.')}</p>
-        <Link to="/tablas" className={`${btnPrimario} mt-8`}>{t('Ver tablas')}</Link>
+      // Vacío: en vez de una línea y un botón, el quiver completo a escala, listo para elegir
+      <div className="mx-auto max-w-6xl px-4 py-12 md:py-16">
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:items-end">
+          <div>
+            <Titulo as="h1">{t('Tu carrito está vacío')}</Titulo>
+            <p className="mt-3 max-w-md text-roca">{t('Agrega tablas desde el catálogo para reservarlas juntas.')}</p>
+            <Link to="/tablas" className={`${btnPrimario} mt-6`}>{t('Ver tablas')}</Link>
+          </div>
+          <QuiverDePie />
+        </div>
       </div>
     );
   }

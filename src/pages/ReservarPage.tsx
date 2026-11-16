@@ -180,7 +180,7 @@ export default function ReservarPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 md:py-16">
-      <Titulo as="h1" className="">{t(titulo)}</Titulo>
+      <Titulo as="h1">{t(titulo)}</Titulo>
       <p className="mt-3 max-w-2xl text-roca">
         {t('Esta solicitud bloquea tu cupo mientras la revisamos. El pago se hace en el local antes de retirar la tabla o entrar a clase.')}
       </p>

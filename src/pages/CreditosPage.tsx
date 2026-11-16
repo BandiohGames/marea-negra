@@ -13,7 +13,7 @@ export default function CreditosPage() {
   const conFotos = TABLAS.filter((tb) => tb.unidades.some((u) => u.foto));
   return (
     <div className="mx-auto max-w-4xl px-4 py-10 md:py-16">
-      <Titulo as="h1" className="">{t('Créditos de fotos')}</Titulo>
+      <Titulo as="h1">{t('Créditos de fotos')}</Titulo>
       <p className="mt-3 max-w-2xl text-roca">
         {t('Las fotos de las tablas son de referencia y tienen licencia libre. Cada una muestra un diseño similar al de la unidad que se arrienda.')}
       </p>

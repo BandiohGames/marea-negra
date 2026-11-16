@@ -20,12 +20,12 @@ const TIZA_CELESTE = '#a9dcec';
 
 // Superficie: verde pizarra con polvo de tiza (manchas suaves + grano)
 const GRANO = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")`;
-const SUPERFICIE = {
+export const SUPERFICIE = {
   backgroundColor: '#24322e',
   backgroundImage: `${GRANO}, radial-gradient(ellipse 40% 30% at 18% 22%, rgba(255,255,255,0.07), transparent 70%), radial-gradient(ellipse 35% 28% at 78% 70%, rgba(255,255,255,0.06), transparent 70%), radial-gradient(ellipse 60% 18% at 50% 96%, rgba(255,255,255,0.08), transparent 70%)`,
 };
 // Marco de madera
-const MADERA = {
+export const MADERA = {
   // Madera real gastada por el sol (foto CC0, ver CREDITOS.md), con canto iluminado arriba y sombra abajo
   backgroundColor: '#6e4a30',
   backgroundImage: 'url(/fotos/fondos/madera-marco.webp)',
@@ -39,7 +39,7 @@ const MADERA = {
 const trazo = { fill: 'none', stroke: 'currentColor', strokeWidth: 2.4, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
 
 /** Filtro que desordena un poco los bordes: el trazo parece de tiza y no de computador. */
-function FiltroTiza() {
+export function FiltroTiza() {
   return (
     <svg width="0" height="0" className="absolute" aria-hidden="true" focusable="false">
       <filter id="tiza" x="-5%" y="-5%" width="110%" height="110%">
@@ -261,8 +261,8 @@ function Termometro() {
   );
 }
 
-const MANO = "font-['Patrick_Hand',cursive]";
-const SKETCH = "font-['Cabin_Sketch',cursive] font-bold";
+export const MANO = "font-['Patrick_Hand',cursive]";
+export const SKETCH = "font-['Cabin_Sketch',cursive] font-bold";
 
 // ---------- Personalidad de pizarra: el monito, el tachón, la flecha y el borrador ----------
 type Animo = 'espera' | 'surfea' | 'mira';
@@ -281,7 +281,7 @@ const FRASE: Record<Animo, string> = {
 };
 
 /** Monito surfista dibujado a mano. Cambia con el mar; si llueve, le caen gotitas. */
-function Monito({ animo, llueve }: { animo: Animo; llueve: boolean }) {
+export function Monito({ animo, llueve }: { animo: Animo; llueve: boolean }) {
   const l = { fill: 'none', stroke: TIZA, strokeWidth: 2.6, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
   return (
     <svg viewBox="0 0 140 112" className="h-auto w-full" aria-hidden="true" focusable="false">

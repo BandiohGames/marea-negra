@@ -1095,4 +1095,8 @@ export const PT: Record<string, string> = {
   "en tu primera reserva": "na sua primeira reserva",
   "Clase": "Aula",
   "Tu próximo comprobante": "Seu próximo comprovante",
+  "Dónde está el código en tu comprobante": "Onde fica o código no seu comprovante",
+  "Tu código va aquí, en el talón.": "Seu código fica aqui, no canhoto.",
+  "Si reservaste con cuenta, tus comprobantes también están en Mi cuenta.": "Se você reservou com conta, seus comprovantes também estão em Minha conta.",
+  "Ver mis reservas": "Ver minhas reservas",
 };

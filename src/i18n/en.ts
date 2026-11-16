@@ -1078,4 +1078,8 @@ export const EN: Record<string, string> = {
   "en tu primera reserva": "on your first booking",
   "Clase": "Lesson",
   "Tu próximo comprobante": "Your next receipt",
+  "Dónde está el código en tu comprobante": "Where the code is on your receipt",
+  "Tu código va aquí, en el talón.": "Your code is here, on the stub.",
+  "Si reservaste con cuenta, tus comprobantes también están en Mi cuenta.": "If you booked with an account, your receipts are also in My account.",
+  "Ver mis reservas": "See my bookings",
 };
