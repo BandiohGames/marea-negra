@@ -75,4 +75,4 @@ Separada en tres capas: `fondos/tubo-fondo-1920.webp` (pared y tubo, surfista bo
 
 ## Cosas de playa (arena de la portada)
 
-Fotos de Unsplash (licencia de Unsplash), recortadas: estrella blanca https://unsplash.com/es/fotos/4GleSU27wow, estrella moteada https://unsplash.com/es/fotos/lWWMqPxTLWw, conchas https://unsplash.com/es/fotos/XIN7Omy0DTw, quitasol https://unsplash.com/es/fotos/teG9dWH-Z1o (`playa/*.webp`). La textura `recortes/grano-arena.webp` es generada (ruido y granos).
+Fotos de Unsplash (licencia de Unsplash), recortadas y con la luz ajustada a la arena (`playa/*.webp`): estrella blanca 4GleSU27wow, estrella naranja kYYTKp7PBQg, galleta de mar IqbTUbkBFS4, conchas XIN7Omy0DTw, piedras Z8qWzlxDOXQ, chancla y estrellitas z2EpWi2Uvxk (https://unsplash.com/photos/<id>). La textura `recortes/grano-arena.webp` es generada (ruido y granos).

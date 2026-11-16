@@ -98,10 +98,12 @@ export default function CreditosPage() {
           <h2 id="cr-playa" className="font-display text-[1.25rem] font-extrabold">{t('Cosas de playa en la arena')}</h2>
           <p className="mt-3 text-[0.875rem] text-roca">
             {t('Estrella de mar blanca')}:{' '}<a href="https://unsplash.com/es/fotos/una-estrella-de-mar-blanca-acostada-en-la-cima-de-una-playa-de-arena-4GleSU27wow" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-tinta">Unsplash</a> · 
-            {t('Estrella de mar moteada')}:{' '}<a href="https://unsplash.com/es/fotos/una-estrella-de-mar-tendida-en-la-arena-de-la-playa-lWWMqPxTLWw" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-tinta">Unsplash</a> · 
+            {t('Estrella de mar naranja')}:{' '}<a href="https://unsplash.com/es/fotos/una-estrella-de-mar-amarilla-tendida-en-una-playa-rocosa-kYYTKp7PBQg" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-tinta">Unsplash</a> · 
+            {t('Galleta de mar')}:{' '}<a href="https://unsplash.com/es/fotos/fotografia-de-primer-plano-de-piedra-blanca-IqbTUbkBFS4" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-tinta">Unsplash</a> · 
             {t('Conchas')}:{' '}<a href="https://unsplash.com/es/fotos/conchas-marinas-blancas-y-marrones-sobre-arena-gris-XIN7Omy0DTw" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-tinta">Unsplash</a> · 
-            {t('Quitasol')}:{' '}<a href="https://unsplash.com/es/fotos/paraguas-azul-y-blanco-a-rayas-desde-arriba-teG9dWH-Z1o" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-tinta">Unsplash</a>. 
-            <a href="https://unsplash.com/license" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-tinta">{t('licencia de Unsplash')}</a>. {t('Recortadas de la foto.')}
+            {t('Piedras')}:{' '}<a href="https://unsplash.com/es/fotos/un-primer-plano-de-guijarros-blancos-y-negros-Z8qWzlxDOXQ" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-tinta">Unsplash</a> · 
+            {t('Chancla y estrellitas')}:{' '}<a href="https://unsplash.com/es/fotos/chanclas-de-verano-y-estrellas-de-mar-sobre-arena-calida-z2EpWi2Uvxk" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-tinta">Unsplash</a>. 
+            <a href="https://unsplash.com/license" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-tinta">{t('licencia de Unsplash')}</a>. {t('Recortadas de la foto y con la luz ajustada a la arena.')}
           </p>
         </section>
         <section aria-labelledby="cr-fondos">

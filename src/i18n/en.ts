@@ -1084,8 +1084,10 @@ export const EN: Record<string, string> = {
   "Ver mis reservas": "See my bookings",
   "Cosas de playa en la arena": "Beach things on the sand",
   "Estrella de mar blanca": "White starfish",
-  "Estrella de mar moteada": "Spotted starfish",
   "Conchas": "Shells",
-  "Quitasol": "Beach umbrella",
-  "Recortadas de la foto.": "Cut out from the photo.",
+  "Estrella de mar naranja": "Orange starfish",
+  "Galleta de mar": "Sand dollar",
+  "Piedras": "Pebbles",
+  "Chancla y estrellitas": "Flip-flop and little starfish",
+  "Recortadas de la foto y con la luz ajustada a la arena.": "Cut out from the photo, with the light matched to the sand.",
 };

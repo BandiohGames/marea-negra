@@ -89,33 +89,25 @@ function BuscadorRapido() {
 /** Arena clara de la playa (la misma de la portada con foto, capas y recortes). */
 const ARENA_PLAYA = GEOMETRIA.arena;
 
-/** Sombras de dos palmeras que están fuera de la pantalla (una grande a la derecha y otra más chica
- *  a la izquierda, en espejo): se mecen despacio sobre la arena y la pizarra. Cada una es una sola
- *  imagen con una animación de transform (barata para el navegador). Caen sobre la arena y también
- *  sobre la pizarra (Esteban la prefiere así: la pizarra está en la playa, bajo las palmeras). */
-function SombrasPalmeras() {
-  const base = 'pointer-events-none absolute z-10 select-none mix-blend-multiply';
-  return (
-    <>
-      <img src="/fotos/recortes/sombra-palmera.webp" alt="" aria-hidden="true" decoding="async"
-        className={`sombra-palmera ${base} -right-[20%] top-[8%] w-[110vw] opacity-[0.3] sm:-right-[8%] sm:w-[64vw] sm:max-w-[1150px]`} />
-      <img src="/fotos/recortes/sombra-palmera-2.webp" alt="" aria-hidden="true" decoding="async"
-        className={`sombra-palmera sombra-palmera-2 ${base} -left-[24%] top-[40%] w-[95vw] opacity-[0.25] sm:-left-[6%] sm:top-[12%] sm:w-[54vw] sm:max-w-[960px]`} />
-    </>
-  );
-}
 
 /** Cosas de playa en la arena, en los bordes donde no tapan nada: fotos reales recortadas (Unsplash,
  *  ver /creditos), vistas desde arriba como la arena. Quedan bajo las sombras de las palmeras.
- *  Solo desde tablet: en el celular la arena de los costados es muy angosta. */
-const DETALLES: { src: string; clase: string; ancho: number; giro: number; sombra?: string }[] = [
-  { src: 'quitasol', clase: '-right-[120px] top-[150px]', ancho: 230, giro: -8, sombra: 'drop-shadow(26px 30px 10px rgba(70,45,20,0.28))' },
-  { src: 'estrella-blanca', clase: 'left-[1.5vw] top-[150px]', ancho: 104, giro: 14 },
-  { src: 'concha-naranja', clase: 'left-[7vw] top-[255px]', ancho: 46, giro: -24 },
-  { src: 'concha-blanca', clase: 'right-[2vw] top-[300px] xl:right-[4vw]', ancho: 58, giro: 32 },
-  { src: 'estrella-moteada', clase: 'left-[3vw] bottom-[14px]', ancho: 96, giro: -12 },
-  { src: 'concha-rayada', clase: 'right-[9vw] bottom-[30px]', ancho: 50, giro: 70 },
-  { src: 'concha-naranja', clase: 'left-[12vw] bottom-[40px]', ancho: 38, giro: 40 },
+ *  Pocas y chicas, en grupitos con piedras. Solo desde tablet (los de arriba, desde xl). */
+const DETALLES: { src: string; clase: string; ancho: number; giro: number }[] = [
+  // arriba, junto al buscador y al título (solo en pantallas anchas: ahí sobra margen)
+  { src: 'galleta-mar', clase: 'hidden xl:block left-[2.5vw] top-[40px]', ancho: 66, giro: 12 },
+  { src: 'piedra-2', clase: 'hidden xl:block left-[8.5vw] top-[96px]', ancho: 18, giro: 0 },
+  { src: 'piedra-4', clase: 'hidden xl:block left-[1.5vw] top-[132px]', ancho: 13, giro: 40 },
+  { src: 'estrellita-1', clase: 'hidden xl:block right-[8vw] top-[34px]', ancho: 30, giro: 18 },
+  { src: 'piedra-1', clase: 'hidden xl:block right-[1.8vw] top-[66px]', ancho: 26, giro: -10 },
+  { src: 'estrella-blanca', clase: 'hidden xl:block right-[2.5vw] top-[150px]', ancho: 86, giro: -22 },
+  // abajo, en la franja de arena entre la pizarra y la orilla
+  { src: 'estrella-naranja', clase: 'left-[4vw] bottom-[16px]', ancho: 98, giro: -16 },
+  { src: 'piedra-3', clase: 'left-[12.5vw] bottom-[44px]', ancho: 15, giro: 0 },
+  { src: 'concha-rayada', clase: 'left-[19vw] bottom-[24px]', ancho: 38, giro: 62 },
+  { src: 'concha-naranja', clase: 'right-[22vw] bottom-[34px]', ancho: 30, giro: -28 },
+  { src: 'estrellita-2', clase: 'right-[15vw] bottom-[54px]', ancho: 26, giro: 8 },
+  { src: 'chancla', clase: 'right-[6vw] bottom-[4px]', ancho: 50, giro: 72 },
 ];
 function DetallesPlaya() {
   return (
@@ -127,8 +119,9 @@ function DetallesPlaya() {
           alt=""
           loading="lazy"
           decoding="async"
-          className={`absolute ${x.clase}`}
-          style={{ width: x.ancho, transform: `rotate(${x.giro}deg)`, filter: x.sombra ?? 'drop-shadow(2px 4px 2.5px rgba(70,45,20,0.32))' }}
+          className={`absolute ${x.clase.includes('hidden') ? '' : 'block'} ${x.clase}`}
+          // sombra de contacto corta, con la luz desde arriba a la izquierda (como el resto de la arena)
+          style={{ width: x.ancho, transform: `rotate(${x.giro}deg)`, filter: 'drop-shadow(1px 2px 1px rgba(80,55,30,0.35)) drop-shadow(2px 4px 4px rgba(80,55,30,0.18))' }}
         />
       ))}
     </div>
@@ -153,13 +146,16 @@ export default function HomePage() {
           aria-hidden="true"
           style={{
             backgroundImage: 'url(/fotos/recortes/grano-arena.webp)',
-            maskImage: 'linear-gradient(180deg, transparent, #000 160px)',
-            WebkitMaskImage: 'linear-gradient(180deg, transparent, #000 160px)',
+            // punto medio: visible pero sin ruido
+            opacity: 0.5,
+            // entra despacio desde la arena de la portada y se apaga antes de la orilla de la ola
+            // (esa arena no tiene grano): así no se ve corte ni arriba ni abajo
+            maskImage: 'linear-gradient(180deg, transparent, #000 320px, #000 calc(100% - 220px), transparent)',
+            WebkitMaskImage: 'linear-gradient(180deg, transparent, #000 320px, #000 calc(100% - 220px), transparent)',
           }}
         />
         <DetallesPlaya />
-        <SombrasPalmeras />
-        {/* Capas: cosas de playa (z-0) < buscador y pizarra (z-[1]) < sombras de palmera (z-10) */}
+        {/* Capas: cosas de playa (z-0) < buscador y pizarra (z-[1]); las sombras de palmera van dentro de la pizarra */}
         <div className="relative z-[1]">
           {/* El buscador va pegado a la pizarra: es su antesala, sin un vacío entre medio */}
           <Seccion className="pb-6 md:pb-8">

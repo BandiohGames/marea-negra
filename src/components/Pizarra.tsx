@@ -94,7 +94,7 @@ function VentanaDelDia({ dia, esHoy }: { dia: DiaPronostico; esHoy: boolean }) {
   useEffect(() => {
     const el = caja.current;
     if (!el) return;
-    const ro = new ResizeObserver(([e]) => setW(Math.max(640, Math.round(e.contentRect.width))));
+    const ro = new ResizeObserver(([e]) => setW(Math.max(460, Math.round(e.contentRect.width))));
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
@@ -370,6 +370,21 @@ function mejorDia(dias: DiaPronostico[], nivel: NivelVeredicto): number | null {
   return max < 0 ? null : puntos.indexOf(max);
 }
 
+/** Sombras de dos palmeras (fuera de la pantalla) que caen SOLO sobre la pizarra: recortadas por el
+ *  marco, así se leen proyectadas sobre ella. Grandes y algo más marcadas para notarse en la tiza.
+ *  Se mecen con una animación de transform (barata). Van encima del pizarrón (z-10), sin tapar clics. */
+function SombrasEnPizarra() {
+  const base = 'pointer-events-none absolute z-10 select-none mix-blend-multiply';
+  return (
+    <>
+      <img src="/fotos/recortes/sombra-palmera.webp" alt="" aria-hidden="true" decoding="async"
+        className={`sombra-palmera ${base} -right-[16%] -top-[22%] w-[62%] opacity-[0.5]`} />
+      <img src="/fotos/recortes/sombra-palmera-2.webp" alt="" aria-hidden="true" decoding="async"
+        className={`sombra-palmera sombra-palmera-2 ${base} -left-[14%] -top-[12%] w-[52%] opacity-[0.42]`} />
+    </>
+  );
+}
+
 export function PizarraDelDia() {
   const { t, locale, idioma, precio } = useIdioma();
   const u = useUnidades();
@@ -429,8 +444,13 @@ export function PizarraDelDia() {
       {/* Marco de madera */}
       {/* La pizarra se abre más que el resto de la página: llega casi a los bordes */}
       <div className="mx-auto mt-6 max-w-[104rem] px-2 sm:px-4 lg:px-6">
-      <div className="rounded-[10px] p-2.5 sm:p-4" style={MADERA}>
+      <div className="relative overflow-hidden rounded-[10px] p-2.5 sm:p-4" style={MADERA}>
+        <SombrasEnPizarra />
         <div className="relative rounded-[6px] p-3 shadow-[0_0_0_2px_rgba(28,16,8,0.55),0_1px_0_3px_rgba(255,230,200,0.12),inset_0_4px_16px_rgba(0,0,0,0.7),inset_0_-1px_6px_rgba(0,0,0,0.35)] sm:p-6 md:px-8 md:py-6" style={{ ...SUPERFICIE, color: TIZA }}>
+          {/* Desde lg: a la izquierda los días, la ventana, los datos, el veredicto y la nota; a la
+              derecha la tabla del día a todo el alto (antes empezaba bajo los días y alargaba todo) */}
+          <div className="lg:grid lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] lg:gap-8 xl:grid-cols-[minmax(0,2.3fr)_minmax(0,0.95fr)]">
+          <div className="min-w-0">
           {/* Días: escritos con tiza; el elegido, encerrado en un óvalo */}
           <div role="tablist" aria-label={t('Día del pronóstico')} className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-2 [scrollbar-width:none] lg:grid lg:grid-cols-7 lg:overflow-visible">
             {dias.map((x, i) => (
@@ -468,10 +488,6 @@ export function PizarraDelDia() {
               </button>
             ))}
           </div>
-          <p className={`text-[0.9375rem] text-[#f2efe6]/65 ${MANO}`}>
-            {t('Barras: la ola más alta de cada día, con el color de «¿Me conviene ir?» para nivel {nivel}.').replace('{nivel}', t(nivel).toLowerCase())}
-            {estrella !== null && <> {t('La estrella marca el mejor día.')}</>}
-          </p>
           <p className={`mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[1.0625rem] text-[#f2efe6]/85 ${MANO}`}>
             <span className="first-letter:uppercase">{fechaLarga}</span>
             <span aria-hidden="true">·</span>
@@ -482,35 +498,38 @@ export function PizarraDelDia() {
 
           {/* A: la ventana del día, a todo el ancho de la pizarra (en xl va en la columna de los datos,
               junto a la tabla del día: así la pizarra entera cabe con mucho menos scroll) */}
-          <div className="xl:hidden 2xl:block">
+          <div className="xl:hidden">
             <VentanaDelDia dia={d} esHoy={indice === 0} />
           </div>
 
-          <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] 2xl:grid-cols-[minmax(0,1.5fr)_minmax(0,0.85fr)_minmax(0,1fr)] 2xl:gap-10">
+          <div className="mt-6 grid gap-8 xl:mt-4 xl:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] xl:gap-8">
             {/* En pantallas anchas se reparte en tres columnas: datos, nota y tabla */}
-            <div className="flex min-w-0 flex-col 2xl:contents">
-              <div className="-mt-6 mb-6 hidden xl:block 2xl:hidden">
+            <div className="flex min-w-0 flex-col xl:contents">
+              {/* xl: columna 1 = ventana + los cuatro datos, sin aire de más */}
+              <div className="min-w-0">
+              <div className="mb-4 hidden xl:block">
                 <VentanaDelDia dia={d} esHoy={indice === 0} />
               </div>
-              <dl className="grid grid-cols-2 gap-x-5 gap-y-7 sm:gap-x-8 xl:grid-cols-4 xl:gap-x-6 2xl:grid-cols-2">
+              <dl className="grid grid-cols-2 gap-x-5 gap-y-7 sm:gap-x-8 xl:grid-cols-4 xl:gap-x-5 xl:gap-y-0">
                 {datos.map((x) => (
                   <div key={x.id} className="min-w-0">
                     <dt className={`flex items-center gap-2 text-[1.25rem] ${SKETCH}`} style={{ color: TIZA_AMARILLA }}>
                       {x.etiqueta}
                       {x.dibujo && <span style={{ color: TIZA }}>{x.dibujo}</span>}
                     </dt>
-                    <dd className={`mt-1 whitespace-nowrap text-[2.125rem] leading-none sm:text-[2.75rem] md:text-[3.25rem] xl:text-[2.5rem] 2xl:text-[3.25rem] ${SKETCH}`}>{x.valor}</dd>
-                    <dd className={`mt-2 text-[1.0625rem] leading-snug text-[#f2efe6]/85 xl:text-[1rem] ${MANO}`}>{x.detalle}</dd>
+                    <dd className={`mt-1 whitespace-nowrap text-[2.125rem] leading-none sm:text-[2.75rem] md:text-[3.25rem] xl:text-[2.125rem] ${SKETCH}`}>{x.valor}</dd>
+                    <dd className={`mt-2 text-[1.0625rem] leading-snug text-[#f2efe6]/85 xl:mt-1 xl:text-[0.9375rem] xl:leading-tight ${MANO}`}>{x.detalle}</dd>
                   </div>
                 ))}
               </dl>
-              <div className="mt-8 xl:mt-7 xl:grid xl:grid-cols-2 xl:gap-8 2xl:mt-0 2xl:block 2xl:border-l-2 2xl:border-dashed 2xl:border-[#f2efe6]/25 2xl:pl-8">
+              </div>
+              <div className="mt-8 xl:mt-0 xl:border-l-2 xl:border-dashed xl:border-[#f2efe6]/25 xl:pl-8">
               {/* B: ¿me conviene ir?, por nivel */}
               <Veredictos dia={d} nivel={nivel} onNivel={setNivel} />
-              <figure className="mt-7 xl:mt-0 2xl:mt-7">
+              <figure className="mt-7 xl:mt-6">
                 <figcaption className={`text-[1.25rem] ${SKETCH}`} style={{ color: TIZA_AMARILLA }}>{t('Nota del instructor')}</figcaption>
                 {/* El monito dibujado al lado de la nota, y su frase escrita a mano */}
-                <div className="float-right ml-3 mt-1 w-32 text-center sm:w-44">
+                <div className="float-right ml-3 mt-1 w-32 text-center sm:w-44 xl:w-36">
                   <Monito animo={animoDelDia(d)} llueve={d.cielo === 'lluvia' || d.cielo === 'tormenta'} />
                   <p className={`-mt-1 text-[0.9375rem] leading-tight text-[#f2efe6]/80 ${MANO}`}>{t(FRASE[animoDelDia(d)])}</p>
                 </div>
@@ -525,15 +544,17 @@ export function PizarraDelDia() {
               </div>
             </div>
 
-            {/* La tabla recomendada: un papel pegado con cinta sobre la pizarra */}
-            <div className="relative mt-3 flex min-w-0 rotate-[0.8deg] flex-col rounded-[3px] bg-[#fffaf2] p-3.5 text-tinta shadow-[0_10px_24px_-10px_rgba(0,0,0,0.7)] sm:p-5">
+          </div>
+          </div>
+          {/* La tabla recomendada: un papel pegado con cinta sobre la pizarra */}
+            <div className="relative mt-8 flex min-w-0 rotate-[0.8deg] flex-col lg:mt-2 rounded-[3px] bg-[#fffaf2] p-3.5 text-tinta shadow-[0_10px_24px_-10px_rgba(0,0,0,0.7)] sm:p-5">
               <span aria-hidden="true" className="absolute -top-3 left-1/2 h-6 w-24 -translate-x-1/2 -rotate-2 bg-[#efe3c4]/85 shadow-sm" />
               <p className="font-display text-[1.25rem] font-extrabold">{t('La tabla del día')}</p>
               <p className="text-[0.875rem] text-roca">{t('Según tu nivel')}</p>
               <Segmentos nombre="nivel-pizarra" valor={nivel} opciones={NIVELES} onChange={setNivel} />
-              <div className="mt-5 flex items-end gap-4">
-                <span className="flex h-[150px] w-[80px] shrink-0 items-end">
-                  <TuYLaTabla tabla={tabla} estatura={estatura} pxPorCm={0.5} />
+              <div className="mt-4 flex items-end gap-4">
+                <span className="flex h-[124px] w-[68px] shrink-0 items-end">
+                  <TuYLaTabla tabla={tabla} estatura={estatura} pxPorCm={0.42} />
                 </span>
                 <div className="min-w-0 pb-1">
                   <p className="font-display text-[1.25rem] font-extrabold leading-tight">{nombreTabla(tabla, u)}</p>
@@ -542,9 +563,9 @@ export function PizarraDelDia() {
                   </p>
                 </div>
               </div>
-              <p className="mt-4 min-h-[3rem] text-[0.9375rem] text-roca">{t(PIZARRA.porque[nivel])}</p>
+              <p className="mt-3 min-h-[3rem] text-[0.9375rem] text-roca xl:min-h-0">{t(PIZARRA.porque[nivel])}</p>
               {/* Su ficha en corto, como notas en el papel: llena el alto de la pizarra con datos útiles */}
-              <dl className="mt-4 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 text-[0.9375rem]">
+              <dl className="mt-3 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 text-[0.9375rem]">
                 {[
                   [t('Medidas'), u === 'metrico' ? `${tabla.largoCm} × ${tabla.anchoCm} cm` : `${tabla.largo} × ${tabla.ancho}`],
                   [t('Volumen'), `${tabla.litros} L`],
@@ -552,7 +573,7 @@ export function PizarraDelDia() {
                   [t('Medio día'), precio(tabla.precioMedioDia)],
                   [t('Día completo'), precio(tabla.precioDia)],
                 ].map(([k, v]) => (
-                  <div key={k} className="col-span-2 grid grid-cols-subgrid border-b border-dashed border-tinta/20 py-2 last:border-0">
+                  <div key={k} className="col-span-2 grid grid-cols-subgrid border-b border-dashed border-tinta/20 py-1.5 last:border-0">
                     <dt className="text-roca">{k}</dt>
                     <dd className="text-right font-semibold tabular-nums">{v}</dd>
                   </div>
@@ -561,6 +582,11 @@ export function PizarraDelDia() {
               <Link to={`/tablas/${tabla.slug}`} className={`${btnPrimario} mt-6 lg:mt-auto`}>{t('Ver esta tabla')}</Link>
             </div>
           </div>
+          {/* Notas de lectura al pie, en una línea (antes ocupaban espacio arriba) */}
+          <p className={`mt-5 text-[0.9375rem] text-[#f2efe6]/65 ${MANO}`}>
+            {t('Barras: la ola más alta de cada día, con el color de «¿Me conviene ir?» para nivel {nivel}.').replace('{nivel}', t(nivel).toLowerCase())}
+            {estrella !== null && <> {t('La estrella marca el mejor día.')}</>}
+          </p>
         </div>
       </div>
       </div>
