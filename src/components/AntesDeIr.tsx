@@ -24,7 +24,7 @@ const TRAER = ['Protector solar resistente al agua', 'Agua para tomar', 'Toalla'
  * (la foto no se modifica) y en %, así quedan en su sitio en cualquier ancho.
  * Foto: "Praia da Ferrugem -Garopaba-SC" de António João, CC BY-SA 3.0 (Wikimedia Commons).
  */
-function FotoPlaya({ leyenda }: { leyenda: React.ReactNode }) {
+export function FotoPlaya({ leyenda, puntos, leyendaDerecha = false }: { leyenda: React.ReactNode; /** Solo estos marcadores (por defecto todos) */ puntos?: number[]; /** La leyenda abajo a la derecha (si a la izquierda tapa un marcador) */ leyendaDerecha?: boolean }) {
   const { t } = useIdioma();
   return (
     <figure className="m-0">
@@ -38,7 +38,7 @@ function FotoPlaya({ leyenda }: { leyenda: React.ReactNode }) {
           alt={t('Playa con arena a la izquierda, olas rompiendo y un cerro verde al fondo; en primer plano, una casa de madera')}
           className="block h-auto w-full"
         />
-        {PUNTOS.map((p) => (
+        {PUNTOS.filter((p) => !puntos || puntos.includes(p.n)).map((p) => (
           <span
             key={p.n}
             className="absolute flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-espuma bg-tinta text-[0.9375rem] font-black text-sol shadow-[0_2px_8px_rgba(15,42,48,0.45)]"
@@ -50,7 +50,7 @@ function FotoPlaya({ leyenda }: { leyenda: React.ReactNode }) {
         ))}
         {/* En pantallas grandes, el título va dentro de la foto, como la leyenda de un mapa
             (abajo a la izquierda, sobre las palmeras: ahí no hay marcadores) */}
-        <div className="hidden lg:absolute lg:bottom-4 lg:left-4 lg:block lg:max-w-[16rem] lg:rounded-md lg:bg-espuma/95 lg:p-4 lg:shadow-[0_6px_20px_rgba(15,42,48,0.25)]">{leyenda}</div>
+        <div className={`hidden lg:absolute lg:bottom-4 ${leyendaDerecha ? 'lg:right-4' : 'lg:left-4'} lg:block lg:max-w-[16rem] lg:rounded-md lg:bg-espuma/95 lg:p-4 lg:shadow-[0_6px_20px_rgba(15,42,48,0.25)]`}>{leyenda}</div>
       </div>
       <figcaption className="mt-2 text-[0.8125rem] text-roca">
         {t('Playa de referencia: Praia da Ferrugem, Garopaba (SC). Foto de António João,')}{' '}

@@ -402,6 +402,31 @@ select {
     mask-composite: intersect;
   }
 }
+/* Comprobante con el corte siempre horizontal (columnas angostas, como el resumen de /reservar) */
+.ticket-cuerpo-v {
+  -webkit-mask:
+    radial-gradient(circle var(--r) at 0 100%, #0000 98%, #000),
+    radial-gradient(circle var(--r) at 100% 100%, #0000 98%, #000),
+    radial-gradient(circle var(--p) at 50% 100%, #0000 95%, #000) 0 0 / 10px 100% repeat-x;
+  -webkit-mask-composite: source-in;
+  mask:
+    radial-gradient(circle var(--r) at 0 100%, #0000 98%, #000),
+    radial-gradient(circle var(--r) at 100% 100%, #0000 98%, #000),
+    radial-gradient(circle var(--p) at 50% 100%, #0000 95%, #000) 0 0 / 10px 100% repeat-x;
+  mask-composite: intersect;
+}
+.ticket-talon-v {
+  -webkit-mask:
+    radial-gradient(circle var(--r) at 0 0, #0000 98%, #000),
+    radial-gradient(circle var(--r) at 100% 0, #0000 98%, #000),
+    radial-gradient(circle var(--p) at 50% 0, #0000 95%, #000) 0 0 / 10px 100% repeat-x;
+  -webkit-mask-composite: source-in;
+  mask:
+    radial-gradient(circle var(--r) at 0 0, #0000 98%, #000),
+    radial-gradient(circle var(--r) at 100% 0, #0000 98%, #000),
+    radial-gradient(circle var(--p) at 50% 0, #0000 95%, #000) 0 0 / 10px 100% repeat-x;
+  mask-composite: intersect;
+}
 /* El escáner del mostrador pasa por el QR */
 .ticket-escaner {
   animation: escaneo 0.9s ease-in-out;

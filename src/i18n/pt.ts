@@ -1072,4 +1072,12 @@ export const PT: Record<string, string> = {
   "¿Quieres pasar por el local? Escríbenos": "Quer passar na loja? Escreva para a gente",
   "Las {n} tablas a escala. Toca una para ver su ficha.": "As {n} pranchas em escala. Toque em uma para ver a ficha.",
   "Sello: Praia da Ferrugem, playa de referencia; hora local {hora}": "Selo: Praia da Ferrugem, praia de referência; hora local {hora}",
+  "Abierto ahora": "Aberto agora",
+  "Cerrado ahora": "Fechado agora",
+  "Postal": "Cartão-postal",
+  "Para": "Para",
+  "La hora es la de la playa (Brasil).": "O horário é o da praia (Brasil).",
+  "Tu ficha en Quila": "Sua ficha na Quila",
+  "Solicitud": "Solicitação",
+  "El código de seguimiento y el QR llegan al enviar la solicitud.": "O código de acompanhamento e o QR chegam ao enviar a solicitação.",
 };

@@ -3,7 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { HORARIOS, NEGOCIO, PROGRAMAS, TABLAS } from '../data';
 import { calcularArriendo } from '../lib/precios';
 import { cupoUsado, fechaFinDe, guardarReserva, hoyISO } from '../lib/reservas';
-import { AlertaError, AnchoEstable, btnPrimario, btnTexto, campo, Contador, Migaja, panel, Segmentos, Titulo } from '../components/ui';
+import { AlertaError, AnchoEstable, btnPrimario, btnTexto, campo, Contador, Migaja, Segmentos, Titulo } from '../components/ui';
 
 import { enlaceWhatsApp } from '../lib/whatsapp';
 import { useIdioma } from '../i18n/idioma';
@@ -324,22 +324,36 @@ export default function ReservarPage() {
           </button>
         </form>
 
-        <aside className={`h-fit p-6 lg:sticky lg:top-28 ${panel} border-tinta`} aria-label={t('Resumen de la reserva')}>
-          <h2 className="font-display text-[1.125rem] font-extrabold">{t('Resumen')}</h2>
-          {tabla || programa ? (
-            <>
-              <p className="mt-4 text-[1.0625rem] font-semibold">{tabla ? nombreDe(tabla) : programa?.nombre}</p>
-              <p className="mt-1 text-[0.875rem] text-roca">{resumenFechas}</p>
-              <p className="mt-6 flex items-baseline justify-between border-t border-linea pt-4">
-                <span className="font-bold">{t('Total')}</span>
-                <span className="text-[1.375rem] font-black tabular-nums">{precio(total)}</span>
-              </p>
-              <p className="mt-2 text-[0.75rem] text-roca">{t('Ilustrativo. Se paga en el local.')}</p>
-            </>
-          ) : (
-            <p className="mt-4 text-roca">{t('Elige una tabla o un programa para ver el total.')}</p>
-          )}
-          <p className="mt-6 text-[0.875rem] text-roca">
+        {/* El resumen es el comprobante que vas a recibir, todavía sin código: se llena mientras eliges.
+            Mismo papel y troquel que el comprobante de la portada, siempre con el corte horizontal. */}
+        <aside className="h-fit lg:sticky lg:top-28" aria-label={t('Resumen de la reserva')}>
+          <div className="ticket [filter:drop-shadow(0_2px_1px_rgba(15,42,48,0.14))_drop-shadow(0_18px_20px_rgba(60,40,20,0.22))]">
+            <div className="ticket-cuerpo-v relative rounded-t-md bg-[#fffaf2] p-6">
+              <p className="ancho-condensado text-[0.75rem] font-bold uppercase tracking-[0.2em] text-roca">{NEGOCIO.nombre} · {t('Solicitud')}</p>
+              {tabla || programa ? (
+                <>
+                  <p className="mt-4 font-display text-[1.375rem] font-extrabold leading-tight">{tabla ? nombreDe(tabla) : t(programa!.nombre)}</p>
+                  <p className="mt-1 text-[0.9375rem] text-roca">{resumenFechas}</p>
+                </>
+              ) : (
+                <>
+                  <p className="mt-4 h-7 w-3/4 rounded-sm border-b-2 border-dashed border-tinta/25" aria-hidden="true" />
+                  <p className="mt-2 text-[0.9375rem] text-roca">{t('Elige una tabla o un programa para ver el total.')}</p>
+                </>
+              )}
+              <div className="mt-5 flex items-baseline justify-between border-t border-dashed border-tinta/25 pt-4">
+                <span className="ancho-condensado text-[0.75rem] font-bold uppercase tracking-[0.16em] text-roca">{t('Total')}</span>
+                <span className="font-display text-[1.625rem] font-extrabold tabular-nums">{tabla || programa ? precio(total) : '—'}</span>
+              </div>
+              <p className="mt-1 text-right text-[0.75rem] text-roca">{t('Ilustrativo. Se paga en el local.')}</p>
+            </div>
+            {/* Talón: el código y el QR llegan al enviar; mientras tanto, el hueco punteado */}
+            <div className="ticket-talon-v flex items-center gap-4 rounded-b-md bg-[#fffaf2] px-6 py-5">
+              <span className="grid h-16 w-16 shrink-0 place-items-center rounded-sm border-2 border-dashed border-tinta/25 font-mono text-[0.75rem] font-bold text-tinta/35" aria-hidden="true">QR</span>
+              <p className="text-[0.875rem] leading-snug text-roca">{t('El código de seguimiento y el QR llegan al enviar la solicitud.')}</p>
+            </div>
+          </div>
+          <p className="mt-5 px-1 text-[0.875rem] text-roca">
             {t('Cancelaciones con más de 48 horas tienen devolución completa. Revisa las condiciones en')}{' '}
             <Link to="/terminos" className="underline underline-offset-4">{t('términos y condiciones')}</Link>.
           </p>
@@ -347,7 +361,7 @@ export default function ReservarPage() {
             href={enlaceWhatsApp(t('Hola, quiero reservar {que}.').replace('{que}', tabla?.nombre ?? (programa ? t(programa.nombre) : t('una tabla o una clase'))))}
             target="_blank"
             rel="noopener noreferrer"
-            className={`${btnTexto} mt-4 text-whatsapp`}
+            className={`${btnTexto} mt-3 px-1 text-whatsapp`}
           >
             <IconoWhatsApp size={20} /> {t('¿Dudas? Escríbenos por WhatsApp')}
           </a>

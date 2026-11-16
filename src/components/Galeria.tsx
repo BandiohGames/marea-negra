@@ -126,13 +126,16 @@ export function Galeria({ tabla, unidadId, libres, onElegir }: {
             className="group relative block w-full overflow-hidden rounded-2xl bg-espuma"
             aria-label={`${t('Ver en grande')}: ${t(actual.nombre)}`}
           >
+            {/* Las fotos verticales dejaban franjas vacías a los lados: detrás va la misma foto,
+                ampliada y desenfocada (la arena o el piso donde está la tabla), y encima la foto entera */}
+            <img key={`${actual.foto}-fondo`} src={actual.foto} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full scale-110 object-cover opacity-70 blur-2xl saturate-[0.85]" />
             <img
               key={actual.foto}
               src={actual.foto}
               alt={`${nombreDe(tabla)}, ${t('diseño')} ${t(actual.nombre)}`}
               width={actual.ancho}
               height={actual.alto}
-              className="aviso-entra mx-auto h-[22rem] w-full object-contain md:h-[30rem]"
+              className="aviso-entra relative mx-auto h-[22rem] w-full object-contain drop-shadow-[0_10px_18px_rgba(15,42,48,0.3)] md:h-[30rem]"
             />
             <span className="absolute bottom-3 right-3 inline-flex min-h-10 items-center gap-2 rounded-full bg-tinta/85 px-4 text-[0.875rem] font-bold text-arena transition-colors group-hover:bg-tinta">
               <Expand size={16} aria-hidden="true" /> {t('Ver en grande')}
@@ -162,7 +165,7 @@ export function Galeria({ tabla, unidadId, libres, onElegir }: {
               >
                 <input type="radio" name="unidad" value={u.id} checked={elegida} onChange={() => onElegir(u.id)} className="sr-only" />
                 {u.fotoChica ? (
-                  <img src={u.fotoChica} alt="" loading="lazy" decoding="async" className={`h-32 w-full object-contain p-1 ${!libre ? 'grayscale' : ''}`} />
+                  <img src={u.fotoChica} alt="" loading="lazy" decoding="async" className={`h-32 w-full object-cover ${!libre ? 'grayscale' : ''}`} />
                 ) : (
                   <span className="flex h-32 items-center px-2"><SiluetaHorizontal tabla={tabla} /></span>
                 )}

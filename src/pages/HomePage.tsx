@@ -91,10 +91,10 @@ const ARENA_PLAYA = GEOMETRIA.arena;
 
 /** Sombras de dos palmeras que están fuera de la pantalla (una grande a la derecha y otra más chica
  *  a la izquierda, en espejo): se mecen despacio sobre la arena y la pizarra. Cada una es una sola
- *  imagen con una animación de transform (barata para el navegador). Sobre la pizarra oscura el
- *  multiply casi no cambia nada, así la tiza se sigue leyendo. */
+ *  imagen con una animación de transform (barata para el navegador). Caen solo en la arena: la
+ *  pizarra va encima (antes la sombra cruzaba el pizarrón y el marco). */
 function SombrasPalmeras() {
-  const base = 'pointer-events-none absolute z-10 select-none mix-blend-multiply';
+  const base = 'pointer-events-none absolute z-0 select-none mix-blend-multiply';
   return (
     <>
       <img src="/fotos/recortes/sombra-palmera.webp" alt="" aria-hidden="true" decoding="async"
@@ -127,13 +127,15 @@ export default function HomePage() {
           }}
         />
         <SombrasPalmeras />
-        {/* El buscador va pegado a la pizarra: es su antesala, sin un vacío entre medio */}
-        <Seccion className="pb-6 md:pb-8">
-          <BuscadorRapido />
-        </Seccion>
+        <div className="relative z-[1]">
+          {/* El buscador va pegado a la pizarra: es su antesala, sin un vacío entre medio */}
+          <Seccion className="pb-6 md:pb-8">
+            <BuscadorRapido />
+          </Seccion>
 
-        {/* Las condiciones del día y la tabla recomendada (en vez de los clásicos "tres pasos") */}
-        <PizarraDelDia />
+          {/* Las condiciones del día y la tabla recomendada (en vez de los clásicos "tres pasos") */}
+          <PizarraDelDia />
+        </div>
       </div>
 
       {/* Respiro visual: una ola a todo color entre la pizarra y la escuela. Arriba la arena se

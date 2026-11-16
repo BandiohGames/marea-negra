@@ -1,6 +1,5 @@
 import { useState, type FormEvent } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
-import { Check } from 'lucide-react';
 import { btnPrimario, campo, Migaja, Titulo } from '../components/ui';
 import { useIdioma } from '../i18n/idioma';
 import { ingresar, registrar, useCuenta } from '../lib/cuentas';
@@ -39,13 +38,6 @@ export default function IngresarPage() {
     if (!r.ok) return setError(r.error);
     navigate(volver, { replace: true });
   }
-
-  const beneficios = [
-    'Tus reservas, en un solo lugar.',
-    '10 % de descuento en tu primera reserva.',
-    'Olas por cada reserva: se canjean como descuento.',
-    'Avisos de buenas olas, solo si los quieres.',
-  ];
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 md:py-16">
@@ -116,18 +108,39 @@ export default function IngresarPage() {
           </form>
         </div>
 
-        <aside className="rounded-3xl bg-tinta p-6 text-arena md:p-8">
-          <p className="ancho-condensado text-[0.9375rem] font-bold text-sol">{t('Con tu cuenta')}</p>
-          <ul className="mt-4 space-y-3">
-            {beneficios.map((b) => (
-              <li key={b} className="flex gap-3 text-[1rem]"><Check size={20} className="mt-0.5 shrink-0 text-sol" aria-hidden="true" />{t(b)}</li>
-            ))}
-          </ul>
-          <div className="mt-6 rounded-2xl bg-arena/10 p-4">
-            <p className="font-display text-[1.125rem] font-extrabold">{t('¿Surfeas seguido?')}</p>
-            <p className="mt-1 text-[0.9375rem] text-arena/85">{t('Con la membresía, tus tablas pueden salir incluidas cada mes.')}</p>
-            <Link to="/club" className="mt-3 inline-flex min-h-10 items-center font-bold text-sol underline underline-offset-4">{t('Ver la membresía')}</Link>
+        {/* Lo que trae la cuenta, mostrado como la ficha que vas a tener (no una lista de ventajas):
+            el nombre se llena mientras lo escribes, las olas parten en cero y el cupón de la primera
+            reserva queda esperando. Papel pegado con cinta, como la tabla del día en la pizarra. */}
+        <aside className="relative mt-4 rotate-[0.8deg] rounded-[3px] bg-[#fffaf2] p-6 text-tinta shadow-[0_2px_2px_rgba(15,42,48,0.08),0_18px_36px_-14px_rgba(15,42,48,0.4)] md:mt-10 md:p-7" aria-label={t('Con tu cuenta')}>
+          <span aria-hidden="true" className="absolute -top-3 left-1/2 h-6 w-24 -translate-x-1/2 -rotate-2 bg-[#efe3c4]/85 shadow-sm" />
+          <p className="ancho-condensado text-[0.8125rem] font-bold uppercase tracking-[0.18em] text-copihue-oscuro">{t('Tu ficha en Quila')}</p>
+          <p className="mt-2 truncate font-display text-[1.5rem] font-extrabold leading-tight">{nombre.trim() || t('Tu nombre aquí')}</p>
+          <p className="mt-1 text-[0.9375rem] text-roca">{t('Tus reservas, en un solo lugar.')}</p>
+
+          <div className="mt-5 border-t border-dashed border-tinta/20 pt-4">
+            <div className="flex items-center justify-between gap-3">
+              <p className="font-bold">{t('Olas')}</p>
+              <p className="font-mono text-[0.875rem] tabular-nums text-roca">0</p>
+            </div>
+            <div className="mt-2 flex gap-1.5" aria-hidden="true">
+              {Array.from({ length: 8 }, (_, k) => (
+                <svg key={k} viewBox="0 0 24 12" className="h-3 flex-1 text-tinta/20"><path d="M1 9 C5 9 5 3 9 3 S13 9 17 9 S21 5 23 5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" /></svg>
+              ))}
+            </div>
+            <p className="mt-2 text-[0.875rem] text-roca">{t('Olas por cada reserva: se canjean como descuento.')}</p>
           </div>
+
+          {/* Cupón de la primera reserva: talón con borde picado a la izquierda */}
+          <div className="mt-5 flex items-stretch overflow-hidden rounded-md border-2 border-dashed border-copihue/50">
+            <span className="flex items-center whitespace-nowrap bg-copihue px-3 font-display text-[1.25rem] font-extrabold text-[#fff4e0]">−10 %</span>
+            <span className="px-3 py-2 text-[0.875rem] leading-snug">{t('10 % de descuento en tu primera reserva.')}</span>
+          </div>
+
+          <p className="mt-4 text-[0.875rem] text-roca">{t('Avisos de buenas olas, solo si los quieres.')}</p>
+          <p className="mt-5 border-t border-dashed border-tinta/20 pt-4 text-[0.9375rem]">
+            <span className="font-bold">{t('¿Surfeas seguido?')}</span> {t('Con la membresía, tus tablas pueden salir incluidas cada mes.')}{' '}
+            <Link to="/club" className="font-bold text-copihue-oscuro underline underline-offset-4">{t('Ver la membresía')}</Link>
+          </p>
         </aside>
       </div>
     </div>

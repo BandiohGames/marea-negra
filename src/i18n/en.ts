@@ -1055,4 +1055,12 @@ export const EN: Record<string, string> = {
   "Responde a cada giro y acelera sola si entras bien a la ola.": "It answers every turn and picks up speed on its own if you take off well.",
   "Las {n} tablas a escala. Toca una para ver su ficha.": "All {n} boards to scale. Tap one to see its page.",
   "Sello: Praia da Ferrugem, playa de referencia; hora local {hora}": "Stamp: Praia da Ferrugem, reference beach; local time {hora}",
+  "Abierto ahora": "Open now",
+  "Cerrado ahora": "Closed now",
+  "Postal": "Postcard",
+  "Para": "To",
+  "La hora es la de la playa (Brasil).": "Time shown is beach time (Brazil).",
+  "Tu ficha en Quila": "Your Quila card",
+  "Solicitud": "Request",
+  "El código de seguimiento y el QR llegan al enviar la solicitud.": "The tracking code and QR arrive when you send the request.",
 };
