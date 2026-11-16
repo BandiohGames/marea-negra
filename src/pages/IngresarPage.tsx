@@ -41,9 +41,9 @@ export default function IngresarPage() {
   }
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-10 md:py-16">
+    <div className="mx-auto max-w-6xl px-4 py-10 md:py-16">
       <Migaja items={[{ to: '/', label: 'Inicio' }, { label: modo === 'crear' ? 'Crear cuenta' : 'Ingresar' }]} />
-      <div className="mt-8 grid gap-10 md:grid-cols-[1fr_0.9fr] md:items-start">
+      <div className="mt-8 grid gap-10 lg:grid-cols-2 lg:items-start">
         <div>
           <Titulo as="h1">{modo === 'crear' ? t('Crea tu cuenta') : t('Ingresa a tu cuenta')}</Titulo>
           <p className="mt-3 max-w-md text-roca">{t('Es opcional: puedes arrendar y tomar clases sin cuenta.')}</p>
@@ -109,21 +109,21 @@ export default function IngresarPage() {
           </form>
         </div>
 
-        {/* Lo que trae la cuenta, mostrado como lo que vas a tener: un carné de cliente (de la misma
-            familia que los del club) con tu nombre mientras lo escribes y las Olas de bienvenida, y
-            abajo el cupón de la primera reserva, como un talón suelto. */}
-        <aside className="md:pt-6" aria-label={t('Con tu cuenta')}>
+        {/* Lo que trae la cuenta, como el carné que vas a tener: el mismo formato y tamaño que los
+            carnés de la membresía (cabecera, nombre del plan, cifra grande y titular abajo), con tu
+            nombre mientras lo escribes, las Olas de bienvenida y el cupón de la primera reserva. */}
+        <aside aria-label={t('Con tu cuenta')}>
           <p className="ancho-condensado text-[0.8125rem] font-bold uppercase tracking-[0.18em] text-roca">{t('Lo que te llevas al crearla')}</p>
-          <div className="mt-3 [filter:drop-shadow(0_2px_1px_rgba(15,42,48,0.16))_drop-shadow(0_18px_24px_rgba(15,42,48,0.24))]">
+          <div className="mt-3 [filter:drop-shadow(0_2px_1px_rgba(15,42,48,0.18))_drop-shadow(0_20px_26px_rgba(15,42,48,0.28))]">
             <div
-              className="carne-perforado relative overflow-hidden rounded-2xl px-6 pb-6 pt-8 text-tinta"
+              className="carne-perforado relative overflow-hidden rounded-2xl text-tinta"
               style={{
                 background: 'linear-gradient(115deg, transparent 38%, rgba(255,255,255,0.55) 46%, transparent 54%), linear-gradient(160deg, #fffdf7 0%, #f6efe2 60%, #efe4d1 100%)',
                 boxShadow: 'inset 0 0 0 1px rgba(15,42,48,0.12)',
               }}
             >
               <div className="pointer-events-none absolute -right-14 -top-10 opacity-[0.045]" aria-hidden="true"><Isotipo size={230} /></div>
-              <div className="relative flex items-center justify-between gap-3">
+              <div className="relative flex items-center justify-between px-5 pb-2 pt-8">
                 <span className="flex items-center gap-2.5 text-cochayuyo">
                   <Isotipo size={26} />
                   <span className="leading-tight">
@@ -133,51 +133,28 @@ export default function IngresarPage() {
                 </span>
                 <span className="rounded-full border border-cochayuyo/40 px-2.5 py-0.5 font-mono text-[0.75rem] font-bold tracking-[0.18em] text-cochayuyo">{t('GRATIS')}</span>
               </div>
-
-              {/* Saldo de Olas: cada ola dibujada vale 100; la de bienvenida deja una y media llenas */}
-              <div className="relative mt-6">
-                <p className="flex items-baseline gap-2">
-                  <span className="font-display text-[2.75rem] font-extrabold leading-none tabular-nums">{OLAS_BIENVENIDA}</span>
-                  <span className="font-bold">{t('Olas')}</span>
-                  <span className="ml-auto text-[0.9375rem] text-roca">= {precio((OLAS_BIENVENIDA / OLAS_POR_DESCUENTO) * 10)}</span>
+              <div className="relative px-5 pt-2">
+                <h2 className="font-display text-[1.75rem] font-extrabold leading-none">{t('Cuenta Quila')}</h2>
+                <p className="mt-1 text-[0.9375rem] text-roca">{t('Tus reservas, en un solo lugar.')}</p>
+                <p className="mt-4 flex items-baseline gap-2">
+                  <span className="font-display text-[2.5rem] font-extrabold leading-none tabular-nums">{OLAS_BIENVENIDA}</span>
+                  <span className="text-roca">{t('Olas de regalo')}</span>
                 </p>
-                {/* Sellos, como una tarjeta de puntos: cada uno es el sol de Quila y vale 100 Olas.
-                    Se colorea de abajo hacia arriba, como si subiera el agua; lo que falta queda en gris
-                    (150 Olas = uno entero y otro a la mitad) */}
-                <div className="mt-3 flex justify-between gap-2" aria-hidden="true">
-                  {Array.from({ length: 5 }, (_, k) => {
-                    const lleno = Math.max(0, Math.min(1, OLAS_BIENVENIDA / OLAS_POR_DESCUENTO - k));
-                    return (
-                      <span key={k} className="relative block h-10 w-10">
-                        <span className="absolute inset-0 opacity-[0.16] grayscale"><Isotipo size={40} /></span>
-                        <span className="absolute inset-0" style={{ clipPath: `inset(${((1 - lleno) * 100).toFixed(1)}% 0 0 0)` }}><Isotipo size={40} /></span>
-                      </span>
-                    );
-                  })}
-                </div>
-                <p className="mt-2 text-[0.8125rem] text-roca">{t('Regalo de bienvenida. Cada sello son 100 Olas = {precio}; cada reserva suma más.').replace('{precio}', precio(10))}</p>
+                <p className="mt-1 text-[0.8125rem] text-roca">{t('Valen {precio} de descuento; cada reserva suma más.').replace('{precio}', precio((OLAS_BIENVENIDA / OLAS_POR_DESCUENTO) * 10))}</p>
+                <p className="mt-3 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[0.875rem]">
+                  <span className="rounded border border-dashed border-tinta/35 px-1.5 py-0.5 font-mono text-[0.8125rem] font-bold tracking-[0.1em]">{CUPON_BIENVENIDA}</span>
+                  <span><span className="font-bold text-copihue-oscuro">−10 %</span> {t('en tu primera reserva')}</span>
+                </p>
               </div>
-
-              <div className="relative mt-5 border-t border-tinta/15 pt-3 font-mono uppercase" style={{ containerType: 'inline-size' }}>
+              <div className={`relative mx-5 mb-5 mt-4 border-t border-tinta/15 pt-2.5 font-mono uppercase`} style={{ containerType: 'inline-size' }}>
                 {(() => {
                   const n = nombre.trim() || t('Tu nombre aquí');
                   return (
-                    <p className="truncate font-bold tracking-[0.08em]" style={{ fontSize: `clamp(0.625rem, calc(100cqi / ${(Math.max(n.length, 1) * 0.7).toFixed(2)}), 0.9375rem)` }}>{n}</p>
+                    <p className="font-bold leading-tight tracking-[0.08em] [overflow-wrap:anywhere]" style={{ fontSize: `clamp(0.625rem, calc(100cqi / ${(Math.max(n.length, 1) * 0.7).toFixed(2)}), 0.9375rem)` }}>{n}</p>
                   );
                 })()}
                 <p className="mt-0.5 text-[0.75rem] tracking-[0.12em] text-roca">{t('Cliente desde {anio}').replace('{anio}', String(new Date().getFullYear()))}</p>
               </div>
-            </div>
-          </div>
-
-          {/* Cupón de la primera reserva: un talón aparte, con el código */}
-          <div className="ticket mx-3 -mt-1 [filter:drop-shadow(0_6px_10px_rgba(15,42,48,0.18))]">
-            <div className="ticket-talon-v flex items-center gap-4 rounded-b-md bg-[#fffaf2] px-5 pb-4 pt-5">
-              <span className="whitespace-nowrap font-display text-[1.75rem] font-extrabold leading-none text-copihue">−10 %</span>
-              <span className="min-w-0 text-[0.875rem] leading-snug">
-                {t('En tu primera reserva')}
-                <span className="mt-1 block w-fit rounded border border-dashed border-tinta/30 px-1.5 py-0.5 font-mono text-[0.8125rem] font-bold tracking-[0.1em]">{CUPON_BIENVENIDA}</span>
-              </span>
             </div>
           </div>
 

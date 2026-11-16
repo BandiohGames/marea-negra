@@ -445,7 +445,7 @@ function Cabecera() {
       <BarraCondiciones />
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-2.5 md:py-3">
         <Link to="/" aria-label={t('Quila Surf Club, inicio')} className="shrink-0">
-          <Logo variante="compacto" />
+          <Logo />
         </Link>
 
         <nav aria-label={t('Principal')} className="hidden items-center gap-0.5 xl:flex">
@@ -584,24 +584,23 @@ function PieDePagina() {
         </div>
       </div>
 
-      {/* Firma: la marca sobre la línea de la orilla */}
-      <div className="mx-auto mt-12 max-w-6xl px-4">
-        <Link to="/" className="mb-3 inline-flex items-center gap-3" aria-label={NEGOCIO.nombre}>
-          <Isotipo size={36} />
-          <span className="leading-none">
-            <span className="block font-display text-[1.25rem] font-extrabold text-arena">Quila</span>
-            <span className="mt-1 block text-[0.75rem] font-semibold text-arena/60">Surf Club · Brasil</span>
-          </span>
-        </Link>
-        <div className="h-[3px] rounded-full bg-arena/20" aria-hidden="true" />
-      </div>
-      <div className="h-6" aria-hidden="true" />
-      <div className="relative border-t border-arena/15 bg-tinta">
-        <p className="mx-auto max-w-6xl px-4 py-5 text-[0.8125rem] text-arena/70">
-          © {new Date().getFullYear()} {NEGOCIO.nombre}. {t('Demostración: precios, datos y opiniones son ilustrativos.')}{' '}
-          <Link to="/admin" className="underline underline-offset-2 hover:text-arena">{t('Panel del dueño')}</Link>{' · '}
-          <Link to="/mostrador" className="underline underline-offset-2 hover:text-arena">{t('Mostrador')}</Link>
-        </p>
+      {/* Barra final: la marca a la izquierda y el aviso de demostración con los accesos internos a
+          la derecha. Una sola línea separadora (antes había dos). */}
+      <div className="mt-12 border-t border-arena/15">
+        <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-5 md:flex-row md:items-center md:justify-between">
+          <Link to="/" className="inline-flex shrink-0 items-center gap-3" aria-label={NEGOCIO.nombre}>
+            <Isotipo size={32} />
+            <span className="leading-none">
+              <span className="block font-display text-[1.125rem] font-extrabold text-arena">Quila</span>
+              <span className="mt-1 block text-[0.75rem] font-semibold text-arena/60">Surf Club · Brasil</span>
+            </span>
+          </Link>
+          <p className="text-[0.8125rem] text-arena/70 md:text-right">
+            © {new Date().getFullYear()} {NEGOCIO.nombre}. {t('Demostración: precios, datos y opiniones son ilustrativos.')}{' '}
+            <Link to="/admin" className="underline underline-offset-2 hover:text-arena">{t('Panel del dueño')}</Link>{' · '}
+            <Link to="/mostrador" className="underline underline-offset-2 hover:text-arena">{t('Mostrador')}</Link>
+          </p>
+        </div>
       </div>
     </footer>
   );
