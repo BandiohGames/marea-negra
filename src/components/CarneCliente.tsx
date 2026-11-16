@@ -1,6 +1,7 @@
 import { useIdioma } from '../i18n/idioma';
 import { CUPON_BIENVENIDA, OLAS_POR_DESCUENTO, PLANES, type IdPlan } from '../lib/cuentas';
 import { Isotipo } from './Logo';
+import { SimboloOla } from './SimboloOla';
 
 /**
  * El carné de la cuenta, con el mismo formato que los de la membresía (cabecera, nombre del plan,
@@ -58,9 +59,10 @@ export function CarneCliente({ nombre, olas, plan = null, desde, cupon = true }:
           <p className={`mt-1 text-[0.9375rem] ${tenue}`}>
             {plan === 'quiver' ? t('Para aprender y progresar todo el mes.') : pro ? t('Para quien surfea casi todos los días.') : t('Tus reservas, en un solo lugar.')}
           </p>
-          <p className="mt-4 flex items-baseline gap-2">
+          <p className="mt-4 flex items-center gap-2.5">
+            <SimboloOla size={34} className={pro ? 'text-[#d8b56a]' : 'text-cochayuyo'} />
             <span className="font-display text-[2.5rem] font-extrabold leading-none tabular-nums">{olas}</span>
-            <span className={tenue}>{t('Olas')}</span>
+            <span className={`self-end pb-0.5 ${tenue}`}>{t('Olas')}</span>
           </p>
           <p className={`mt-1 text-[0.8125rem] ${tenue}`}>{t('Valen {precio} de descuento; cada reserva suma más.').replace('{precio}', precio((olas / OLAS_POR_DESCUENTO) * 10))}</p>
           {cupon && (

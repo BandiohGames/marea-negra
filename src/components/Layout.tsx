@@ -12,6 +12,7 @@ import { useIdioma, type Idioma, type Moneda } from '../i18n/idioma';
 import { useCarrito } from '../lib/carrito';
 import { useCuenta } from '../lib/cuentas';
 import { IconoWhatsApp } from './IconoWhatsApp';
+import { SimboloOla } from './SimboloOla';
 
 const NAV = [
   { to: '/tablas', label: 'Arriendo de tablas' },
@@ -404,8 +405,9 @@ function IconoCuenta() {
       className="inline-flex h-12 items-center"
     >
       <span className="inline-flex h-9 items-center gap-2 rounded-full border border-linea bg-espuma p-1 text-tinta transition-colors hover:border-tinta sm:pl-3">
-        <span className="hidden whitespace-nowrap text-[0.8125rem] font-bold tabular-nums sm:inline" aria-hidden="true">
-          {cuenta.olas} <span className="font-semibold text-roca">{t('Olas')}</span>
+        <span className="hidden items-center gap-1.5 whitespace-nowrap text-[0.8125rem] font-bold tabular-nums sm:inline-flex" aria-hidden="true">
+          <SimboloOla size={16} className="text-cochayuyo" />
+          {cuenta.olas}
         </span>
         <span className="flex h-7 w-7 items-center justify-center rounded-full bg-tinta text-[0.8125rem] font-black text-sol" aria-hidden="true">
           {cuenta.nombre.trim().charAt(0).toUpperCase()}
