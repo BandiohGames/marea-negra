@@ -1071,4 +1071,5 @@ export const EN: Record<string, string> = {
   "Regalo de bienvenida. Cada reserva suma más; 100 Olas = {precio}.": "Welcome gift. Every booking adds more; 100 Waves = {precio}.",
   "Cliente desde {anio}": "Customer since {anio}",
   "En tu primera reserva": "On your first booking",
+  "Regalo de bienvenida. Cada sello son 100 Olas = {precio}; cada reserva suma más.": "Welcome gift. Each stamp is 100 Waves = {precio}; every booking adds more.",
 };

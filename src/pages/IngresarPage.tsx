@@ -3,6 +3,7 @@ import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { btnPrimario, campo, Migaja, Titulo } from '../components/ui';
 import { useIdioma } from '../i18n/idioma';
 import { CUPON_BIENVENIDA, ingresar, OLAS_BIENVENIDA, OLAS_POR_DESCUENTO, registrar, useCuenta } from '../lib/cuentas';
+import { Waves } from 'lucide-react';
 import { Isotipo } from '../components/Logo';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -141,19 +142,22 @@ export default function IngresarPage() {
                   <span className="font-bold">{t('Olas')}</span>
                   <span className="ml-auto text-[0.9375rem] text-roca">= {precio((OLAS_BIENVENIDA / OLAS_POR_DESCUENTO) * 10)}</span>
                 </p>
-                <div className="mt-3 grid grid-cols-5 gap-1.5" aria-hidden="true">
+                {/* Sellos, como una tarjeta de puntos: cada uno vale 100 Olas y se llena desde abajo,
+                    como el nivel del agua (150 Olas = uno lleno y otro a la mitad) */}
+                <div className="mt-3 flex justify-between gap-2" aria-hidden="true">
                   {Array.from({ length: 5 }, (_, k) => {
                     const lleno = Math.max(0, Math.min(1, OLAS_BIENVENIDA / OLAS_POR_DESCUENTO - k));
+                    const corte = `inset(${((1 - lleno) * 100).toFixed(1)}% 0 0 0)`;
                     return (
-                      <svg key={k} viewBox="0 0 40 14" preserveAspectRatio="none" className="h-3.5 w-full">
-                        <path d="M1 11 C7 11 8 3 14 3 S21 11 27 11 S34 6 39 6" fill="none" stroke="rgba(15,42,48,0.14)" strokeWidth="3" strokeLinecap="round" />
-                        <clipPath id={`ola-${k}`}><rect width={40 * lleno} height="14" /></clipPath>
-                        <path d="M1 11 C7 11 8 3 14 3 S21 11 27 11 S34 6 39 6" fill="none" stroke="#00869F" strokeWidth="3" strokeLinecap="round" clipPath={`url(#ola-${k})`} />
-                      </svg>
+                      <span key={k} className={`relative grid h-11 w-11 place-items-center overflow-hidden rounded-full ${lleno > 0 ? 'ring-2 ring-[#00869F]' : 'border-2 border-dashed border-tinta/20'}`}>
+                        <span className="absolute inset-0 bg-[#00869F]" style={{ clipPath: corte }} />
+                        <Waves size={22} strokeWidth={2.25} className="absolute text-tinta/25" />
+                        <Waves size={22} strokeWidth={2.25} className="absolute text-white" style={{ clipPath: corte }} />
+                      </span>
                     );
                   })}
                 </div>
-                <p className="mt-2 text-[0.8125rem] text-roca">{t('Regalo de bienvenida. Cada reserva suma más; 100 Olas = {precio}.').replace('{precio}', precio(10))}</p>
+                <p className="mt-2 text-[0.8125rem] text-roca">{t('Regalo de bienvenida. Cada sello son 100 Olas = {precio}; cada reserva suma más.').replace('{precio}', precio(10))}</p>
               </div>
 
               <div className="relative mt-5 border-t border-tinta/15 pt-3 font-mono uppercase" style={{ containerType: 'inline-size' }}>
@@ -169,7 +173,7 @@ export default function IngresarPage() {
           </div>
 
           {/* Cupón de la primera reserva: un talón aparte, con el código */}
-          <div className="ticket mx-3 -mt-1 rotate-[-1.2deg] [filter:drop-shadow(0_6px_10px_rgba(15,42,48,0.18))]">
+          <div className="ticket mx-3 -mt-1 [filter:drop-shadow(0_6px_10px_rgba(15,42,48,0.18))]">
             <div className="ticket-talon-v flex items-center gap-4 rounded-b-md bg-[#fffaf2] px-5 pb-4 pt-5">
               <span className="whitespace-nowrap font-display text-[1.75rem] font-extrabold leading-none text-copihue">−10 %</span>
               <span className="min-w-0 text-[0.875rem] leading-snug">

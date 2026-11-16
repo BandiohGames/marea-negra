@@ -15,7 +15,9 @@ export function QuiverDePie() {
   const min = ordenadas[0], max = ordenadas[ordenadas.length - 1];
   return (
     <figure className="m-0 min-w-0">
-      <div className="-mx-4 overflow-x-auto px-4 [scrollbar-width:thin]">
+      {/* pt-3: al pasar el cursor la tabla sube 6 px; sin ese aire, las más largas se cortaban arriba
+          (el contenedor con scroll horizontal también recorta en vertical) */}
+      <div className="-mx-4 overflow-x-auto px-4 pt-3 [scrollbar-width:thin]">
         <div className="flex min-w-max items-end gap-2 border-b-[3px] border-[#d9c7b0] pb-0.5 sm:gap-3">
           {ordenadas.map((tb) => (
             <Link key={tb.slug} to={`/tablas/${tb.slug}`} aria-label={tb.nombre} title={tb.nombre} className="block transition-transform hover:-translate-y-1.5">

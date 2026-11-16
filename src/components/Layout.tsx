@@ -4,10 +4,9 @@ import { cardinal, usePronostico } from '../lib/pronostico';
 import { Link, NavLink, UNSAFE_LocationContext, useLocation, useNavigationType, useOutlet } from 'react-router-dom';
 import { CircleUserRound, Menu, ShoppingBag, X } from 'lucide-react';
 import { enlaceWhatsApp } from '../lib/whatsapp';
-import { CONDICIONES, NEGOCIO, TABLAS } from '../data';
+import { CONDICIONES, NEGOCIO } from '../data';
 import { useAbiertoAhora } from '../lib/horario';
 import { Isotipo, Logo } from './Logo';
-import { SiluetaVertical } from './Silueta';
 import { animacionesActivas, useAnimaciones } from '../lib/animaciones';
 import { useIdioma, type Idioma, type Moneda } from '../i18n/idioma';
 import { useCarrito } from '../lib/carrito';
@@ -530,7 +529,6 @@ function PieDePagina() {
     ['Ayuda', [['/preguntas-frecuentes', 'Preguntas frecuentes'], ['/contacto', 'Contacto'], ['/terminos', 'Términos y condiciones'], ['/privacidad', 'Privacidad'], ['/creditos', 'Créditos de fotos']]],
   ];
   const tituloCol = 'ancho-condensado mb-2 text-[0.875rem] font-bold uppercase tracking-[0.14em] text-sol';
-  const ordenadas = [...TABLAS].sort((a, b) => a.largoCm - b.largoCm);
   const dato = (etiqueta: string, valor: string) => (
     <span className="whitespace-nowrap">
       <span className="text-[#f6d97c]">{etiqueta}</span> {valor}
@@ -586,25 +584,17 @@ function PieDePagina() {
         </div>
       </div>
 
-      {/* Firma: la marca a la izquierda y el quiver completo de pie, a escala, sobre la orilla.
-          Cada tabla lleva a su ficha (lo mismo que se ve en el catálogo, en silueta). */}
-      <div className="mx-auto mt-12 flex max-w-6xl items-end justify-between gap-6 px-4">
-        <Link to="/" className="mb-3 inline-flex shrink-0 items-center gap-3" aria-label={NEGOCIO.nombre}>
+      {/* Firma: la marca sobre la línea de la orilla */}
+      <div className="mx-auto mt-12 max-w-6xl px-4">
+        <Link to="/" className="mb-3 inline-flex items-center gap-3" aria-label={NEGOCIO.nombre}>
           <Isotipo size={36} />
           <span className="leading-none">
             <span className="block font-display text-[1.25rem] font-extrabold text-arena">Quila</span>
             <span className="mt-1 block text-[0.75rem] font-semibold text-arena/60">Surf Club · Brasil</span>
           </span>
         </Link>
-        <div className="hidden items-end gap-1.5 md:flex lg:gap-2.5" aria-label={t('Las {n} tablas a escala. Toca una para ver su ficha.').replace('{n}', String(TABLAS.length))}>
-          {ordenadas.map((tb) => (
-            <Link key={tb.slug} to={`/tablas/${tb.slug}`} title={tb.nombre} aria-label={tb.nombre} className="block transition-transform duration-200 hover:-translate-y-1.5">
-              <SiluetaVertical tabla={tb} escala={0.4} />
-            </Link>
-          ))}
-        </div>
+        <div className="h-[3px] rounded-full bg-arena/20" aria-hidden="true" />
       </div>
-      <div className="mx-auto max-w-6xl px-4" aria-hidden="true"><div className="h-[3px] rounded-full bg-arena/20" /></div>
       <div className="h-6" aria-hidden="true" />
       <div className="relative border-t border-arena/15 bg-tinta">
         <p className="mx-auto max-w-6xl px-4 py-5 text-[0.8125rem] text-arena/70">
