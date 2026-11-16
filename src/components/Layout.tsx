@@ -2,7 +2,9 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { useUnidades } from '../lib/estatura';
 import { cardinal, usePronostico } from '../lib/pronostico';
 import { Link, NavLink, UNSAFE_LocationContext, useLocation, useNavigationType, useOutlet } from 'react-router-dom';
-import { CircleUserRound, Menu, ShoppingBag, X } from 'lucide-react';
+import { CircleUserRound, Menu, Moon, ShoppingBag, Sparkles, Sun, Sunset, Volume2, VolumeX, X } from 'lucide-react';
+import { LUZ, TEMAS, useTema, type Tema } from '../lib/tema';
+import { useSonido } from '../lib/sonido';
 import { enlaceWhatsApp } from '../lib/whatsapp';
 import { CONDICIONES, NEGOCIO } from '../data';
 import { useAbiertoAhora } from '../lib/horario';
@@ -330,8 +332,102 @@ export function SelectoresUtiles({ claro = false }: { claro?: boolean }) {
         ))}
       </div>
       <MenuMoneda claro={claro} />
+      <MenuTema claro={claro} />
+      <BotonSonido claro={claro} />
       <BotonAnimaciones claro={claro} />
     </div>
+  );
+}
+
+/** Iluminación del sitio (día, atardecer, noche, neón): la misma playa con otra luz. Se guarda. */
+const NOMBRE_TEMA: Record<Tema, string> = { dia: 'Día', atardecer: 'Atardecer', noche: 'Noche', neon: 'Neón' };
+const ICONO_TEMA: Record<Tema, typeof Sun> = { dia: Sun, atardecer: Sunset, noche: Moon, neon: Sparkles };
+function MenuTema({ claro = false }: { claro?: boolean }) {
+  const { t } = useIdioma();
+  const [tema, cambiar] = useTema();
+  const [abierto, setAbierto] = useState(false);
+  const caja = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!abierto) return;
+    const fuera = (e: MouseEvent) => { if (!caja.current?.contains(e.target as Node)) setAbierto(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setAbierto(false); };
+    document.addEventListener('mousedown', fuera);
+    document.addEventListener('keydown', esc);
+    return () => { document.removeEventListener('mousedown', fuera); document.removeEventListener('keydown', esc); };
+  }, [abierto]);
+  const Icono = ICONO_TEMA[tema];
+  return (
+    <div ref={caja} className="relative">
+      <button
+        type="button"
+        aria-expanded={abierto}
+        aria-label={`${t('Iluminación')}: ${t(NOMBRE_TEMA[tema])}`}
+        title={t('Iluminación')}
+        onClick={() => setAbierto(!abierto)}
+        className={`flex min-h-11 items-center rounded-full px-1.5 ${claro ? 'text-tinta hover:bg-arena-profunda' : 'text-arena/80 hover:text-arena'}`}
+      >
+        <span className={`flex h-7 w-7 items-center justify-center rounded-full ${claro ? 'bg-tinta/10' : 'bg-arena/15'}`} aria-hidden="true">
+          <Icono size={15} strokeWidth={2.2} />
+        </span>
+      </button>
+      {abierto && (
+        <div role="group" aria-label={t('Iluminación')} className="aviso-entra absolute right-0 z-50 mt-2 w-52 rounded-2xl border border-arena/15 bg-tinta p-1.5 text-arena shadow-[0_14px_40px_rgba(15,42,48,0.35)]">
+          {TEMAS.map((x) => {
+            const I = ICONO_TEMA[x];
+            return (
+              <button
+                key={x}
+                type="button"
+                aria-pressed={tema === x}
+                onClick={() => { cambiar(x); setAbierto(false); }}
+                className={`flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-left text-[0.875rem] font-semibold hover:bg-arena/15 ${tema === x ? 'bg-arena/15' : ''}`}
+              >
+                {/* muestra de la luz: el color de la capa sobre la arena */}
+                <span className="relative h-6 w-6 shrink-0 overflow-hidden rounded-full bg-[#e6ece9] ring-1 ring-arena/30" aria-hidden="true">
+                  <span className="absolute inset-0" style={{ background: x === 'dia' ? 'linear-gradient(180deg,#bfe3f2,#f4ecdf)' : LUZ[x] }} />
+                  <I size={13} strokeWidth={2.4} className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-tinta" />
+                </span>
+                <span className="flex-1">{t(NOMBRE_TEMA[x])}</span>
+                {tema === x && <svg aria-hidden="true" viewBox="0 0 16 16" className="h-4 w-4 text-sol"><path d="M3 8.5 6.5 12 13 4.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** La capa de luz del tema, fija sobre todo el sitio (sin modos de fusión: barata de pintar). */
+function CapaLuz() {
+  const [tema] = useTema();
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none fixed inset-0 z-[55] transition-opacity duration-700"
+      style={{ background: LUZ[tema] === 'none' ? 'transparent' : LUZ[tema], opacity: tema === 'dia' ? 0 : 1 }}
+    />
+  );
+}
+
+/** Sonido ambiente de playa (olas y gaviotas). Apagado por defecto; la elección se guarda. */
+function BotonSonido({ claro = false }: { claro?: boolean }) {
+  const { t } = useIdioma();
+  const [encendido, cambiar] = useSonido();
+  const Icono = encendido ? Volume2 : VolumeX;
+  return (
+    <button
+      type="button"
+      aria-pressed={encendido}
+      aria-label={t('Sonido de playa')}
+      title={encendido ? t('Apagar el sonido de playa') : t('Escuchar el sonido de playa')}
+      onClick={() => cambiar(!encendido)}
+      className={`flex min-h-11 items-center rounded-full px-1.5 ${claro ? 'text-tinta hover:bg-arena-profunda' : 'text-arena/80 hover:text-arena'}`}
+    >
+      <span className={`flex h-7 w-7 items-center justify-center rounded-full ${encendido ? (claro ? 'bg-tinta text-arena' : 'bg-arena/15') : claro ? 'bg-tinta/10' : 'bg-arena/10'}`} aria-hidden="true">
+        <Icono size={15} strokeWidth={2.2} />
+      </span>
+    </button>
   );
 }
 
@@ -372,7 +468,7 @@ function BarraCondiciones() {
         <div className="flex min-w-0 flex-1 gap-x-5 overflow-hidden whitespace-nowrap">
           <span>{t(NEGOCIO.ciudad)}</span>
           <span>{t('Agua')} {hoy.aguaC} °C</span>
-          <span className="hidden xl:inline">{t('Lycra')} {t(CONDICIONES.traje)}</span>
+          <span className="hidden 2xl:inline">{t('Lycra')} {t(CONDICIONES.traje)}</span>
           <span className="hidden lg:inline">Swell {cardinal(hoy.olasDir, idioma)} {m} m · {hoy.periodoS} s</span>
           <span>{t('Abierto')} {CONDICIONES.horario}</span>
           <span className="sr-only">{t('Datos de ejemplo')}</span>
@@ -687,6 +783,7 @@ export default function Layout() {
       </main>
       <PieDePagina />
       <WhatsAppFlotante />
+      <CapaLuz />
     </div>
   );
 }

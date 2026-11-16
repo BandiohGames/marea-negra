@@ -1090,4 +1090,12 @@ export const EN: Record<string, string> = {
   "Piedras": "Pebbles",
   "Chancla y estrellitas": "Flip-flop and little starfish",
   "Recortadas de la foto y con la luz ajustada a la arena.": "Cut out from the photo, with the light matched to the sand.",
+  "Iluminación": "Lighting",
+  "Día": "Day",
+  "Atardecer": "Sunset",
+  "Noche": "Night",
+  "Neón": "Neon",
+  "Sonido de playa": "Beach sound",
+  "Apagar el sonido de playa": "Turn off the beach sound",
+  "Escuchar el sonido de playa": "Play the beach sound",
 };

@@ -1107,4 +1107,12 @@ export const PT: Record<string, string> = {
   "Piedras": "Pedrinhas",
   "Chancla y estrellitas": "Chinelo e estrelinhas",
   "Recortadas de la foto y con la luz ajustada a la arena.": "Recortadas da foto, com a luz ajustada à areia.",
+  "Iluminación": "Iluminação",
+  "Día": "Dia",
+  "Atardecer": "Pôr do sol",
+  "Noche": "Noite",
+  "Neón": "Neon",
+  "Sonido de playa": "Som de praia",
+  "Apagar el sonido de playa": "Desligar o som de praia",
+  "Escuchar el sonido de playa": "Ouvir o som de praia",
 };
