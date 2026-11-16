@@ -73,3 +73,6 @@ Separada en tres capas: `fondos/tubo-fondo-1920.webp` (pared y tubo, surfista bo
 
 `recortes/sombra-palmera*.webp`: silueta de la palmera de https://unsplash.com/es/fotos/palmera-verde-bajo-el-cielo-azul-0T6iNkEqrW8 (licencia de Unsplash), girada y desenfocada.
 
+## Cosas de playa (arena de la portada)
+
+Fotos de Unsplash (licencia de Unsplash), recortadas: estrella blanca https://unsplash.com/es/fotos/4GleSU27wow, estrella moteada https://unsplash.com/es/fotos/lWWMqPxTLWw, conchas https://unsplash.com/es/fotos/XIN7Omy0DTw, quitasol https://unsplash.com/es/fotos/teG9dWH-Z1o (`playa/*.webp`). La textura `recortes/grano-arena.webp` es generada (ruido y granos).

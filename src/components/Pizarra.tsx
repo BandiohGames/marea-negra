@@ -104,7 +104,6 @@ function VentanaDelDia({ dia, esHoy }: { dia: DiaPronostico; esHoy: boolean }) {
   const horas = Array.from({ length: HASTA_H - DESDE_H }, (_, i) => DESDE_H + i);
   const ventana = mejorVentana(dia);
   const aH = (s: string) => { const [h, m] = s.split(':').map(Number); return h + (m || 0) / 60; };
-  const salida = aH(dia.salida), puesta = aH(dia.puesta);
   // Marea: solo el tramo visible
   const nv = horas.concat(HASTA_H).map((h) => dia.nivel[h] ?? 0);
   const nmin = Math.min(...dia.nivel), nmax = Math.max(...dia.nivel), nr = Math.max(0.05, nmax - nmin);
@@ -131,12 +130,9 @@ function VentanaDelDia({ dia, esHoy }: { dia: DiaPronostico; esHoy: boolean }) {
       {/* En el celular la franja se desliza; en pantallas anchas ocupa todo el ancho */}
       <div ref={caja} className="-mx-1 mt-2 overflow-x-auto px-1 [scrollbar-width:thin]">
         <svg viewBox={`0 0 ${W} 212`} width={W} height={212} className="block" role="img" aria-label={ventana ? `${t('Mejor hora')}: ${hh(ventana.desde)}–${hh(ventana.hasta)}` : t(esHoy ? 'Hoy no hay una buena ventana: mucho viento del mar o poca ola.' : 'Ese día no hay una buena ventana: mucho viento del mar o poca ola.')}>
-          {/* Antes del amanecer y después de la puesta de sol: sombreado */}
-          {salida > DESDE_H && <rect x={x(DESDE_H)} y="4" width={x(Math.min(salida, HASTA_H)) - x(DESDE_H)} height="186" fill="rgba(0,0,0,0.22)" rx="6" />}
-          {puesta < HASTA_H && <rect x={x(puesta)} y="4" width={x(HASTA_H) - x(puesta)} height="186" fill="rgba(0,0,0,0.22)" rx="6" />}
           {/* La mejor ventana, encerrada con tiza amarilla */}
           {ventana && (
-            <rect filter="url(#tiza)" x={x(ventana.desde) - 2} y="6" width={x(ventana.hasta) - x(ventana.desde) + 4} height="182" rx="12" fill="rgba(246,217,124,0.07)" stroke={TIZA_AMARILLA} strokeWidth="2.4" strokeDasharray="7 5" />
+            <rect filter="url(#tiza)" x={x(ventana.desde) - 2} y="6" width={x(ventana.hasta) - x(ventana.desde) + 4} height="182" rx="12" fill="none" stroke={TIZA_AMARILLA} strokeWidth="2.4" strokeDasharray="7 5" />
           )}
           {etiquetaFila(40, t('Viento'))}
           {etiquetaFila(118, t('Olas'))}
@@ -417,7 +413,7 @@ export function PizarraDelDia() {
   ];
 
   return (
-    <section className="pb-14 pt-2 md:pb-20 md:pt-4" aria-labelledby="titulo-pizarra">
+    <section className="pb-14 pt-2 md:pb-32 md:pt-4" aria-labelledby="titulo-pizarra">
       <FiltroTiza />
       <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 sm:flex-row sm:items-end sm:justify-between">
         <h2 id="titulo-pizarra" className="scroll-mt-32 font-display text-[1.875rem] font-extrabold leading-[1.05] tracking-[-0.025em] md:text-[2.5rem]">
@@ -434,7 +430,7 @@ export function PizarraDelDia() {
       {/* La pizarra se abre más que el resto de la página: llega casi a los bordes */}
       <div className="mx-auto mt-6 max-w-[104rem] px-2 sm:px-4 lg:px-6">
       <div className="rounded-[10px] p-2.5 sm:p-4" style={MADERA}>
-        <div className="relative rounded-[6px] p-3 shadow-[0_0_0_2px_rgba(28,16,8,0.55),0_1px_0_3px_rgba(255,230,200,0.12),inset_0_4px_16px_rgba(0,0,0,0.7),inset_0_-1px_6px_rgba(0,0,0,0.35)] sm:p-6 md:p-8" style={{ ...SUPERFICIE, color: TIZA }}>
+        <div className="relative rounded-[6px] p-3 shadow-[0_0_0_2px_rgba(28,16,8,0.55),0_1px_0_3px_rgba(255,230,200,0.12),inset_0_4px_16px_rgba(0,0,0,0.7),inset_0_-1px_6px_rgba(0,0,0,0.35)] sm:p-6 md:px-8 md:py-6" style={{ ...SUPERFICIE, color: TIZA }}>
           {/* Días: escritos con tiza; el elegido, encerrado en un óvalo */}
           <div role="tablist" aria-label={t('Día del pronóstico')} className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-2 [scrollbar-width:none] lg:grid lg:grid-cols-7 lg:overflow-visible">
             {dias.map((x, i) => (
@@ -456,13 +452,13 @@ export function PizarraDelDia() {
                 <IconoCielo cielo={x.cielo} className="h-6 w-8" />
                 {/* C: la semana de un vistazo. Ola máxima del día (escala fija 0–2,5 m) con el color
                     del veredicto para el nivel elegido; la estrella marca el mejor día. */}
-                <span className="relative mt-1 flex h-12 w-full items-end justify-center" aria-hidden="true">
+                <span className="relative mt-1 flex h-9 w-full items-end justify-center" aria-hidden="true">
                   <span className="absolute inset-x-3 bottom-0 border-b border-dashed border-[#f2efe6]/25" />
                   <svg viewBox="0 0 20 48" preserveAspectRatio="none" className="h-full w-5">
                     <rect filter="url(#tiza)" x="2" y={48 - Math.max(4, Math.min(1, x.olasM / 2.5) * 46)} width="16" height={Math.max(4, Math.min(1, x.olasM / 2.5) * 46)} rx="2.5" fill={MARCAS[veredicto(x, nivel as NivelVeredicto)].color} fillOpacity="0.85" />
                   </svg>
                   {estrella === i && (
-                    <svg viewBox="0 0 24 24" className="absolute bottom-6 left-1/2 ml-3 h-5 w-5">
+                    <svg viewBox="0 0 24 24" className="absolute bottom-4 left-1/2 ml-3 h-5 w-5">
                       <path filter="url(#tiza)" d="M12 2 L14.8 8.6 L22 9.3 L16.5 14 L18.2 21 L12 17.3 L5.8 21 L7.5 14 L2 9.3 L9.2 8.6 Z" fill="none" stroke={TIZA_AMARILLA} strokeWidth="1.8" strokeLinejoin="round" />
                     </svg>
                   )}
@@ -484,28 +480,34 @@ export function PizarraDelDia() {
             <span className="inline-flex items-center gap-1.5"><Puntos confianza={d.confianza} /> {t(nombresConfianza[d.confianza])}</span>
           </p>
 
-          {/* A: la ventana del día, a todo el ancho de la pizarra */}
-          <VentanaDelDia dia={d} esHoy={indice === 0} />
+          {/* A: la ventana del día, a todo el ancho de la pizarra (en xl va en la columna de los datos,
+              junto a la tabla del día: así la pizarra entera cabe con mucho menos scroll) */}
+          <div className="xl:hidden 2xl:block">
+            <VentanaDelDia dia={d} esHoy={indice === 0} />
+          </div>
 
-          <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] 2xl:grid-cols-[minmax(0,1.5fr)_minmax(0,0.85fr)_minmax(0,1fr)] 2xl:gap-10">
+          <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] 2xl:grid-cols-[minmax(0,1.5fr)_minmax(0,0.85fr)_minmax(0,1fr)] 2xl:gap-10">
             {/* En pantallas anchas se reparte en tres columnas: datos, nota y tabla */}
             <div className="flex min-w-0 flex-col 2xl:contents">
-              <dl className="grid grid-cols-2 gap-x-5 gap-y-7 sm:gap-x-8">
+              <div className="-mt-6 mb-6 hidden xl:block 2xl:hidden">
+                <VentanaDelDia dia={d} esHoy={indice === 0} />
+              </div>
+              <dl className="grid grid-cols-2 gap-x-5 gap-y-7 sm:gap-x-8 xl:grid-cols-4 xl:gap-x-6 2xl:grid-cols-2">
                 {datos.map((x) => (
                   <div key={x.id} className="min-w-0">
                     <dt className={`flex items-center gap-2 text-[1.25rem] ${SKETCH}`} style={{ color: TIZA_AMARILLA }}>
                       {x.etiqueta}
                       {x.dibujo && <span style={{ color: TIZA }}>{x.dibujo}</span>}
                     </dt>
-                    <dd className={`mt-1 whitespace-nowrap text-[2.125rem] leading-none sm:text-[2.75rem] md:text-[3.25rem] ${SKETCH}`}>{x.valor}</dd>
-                    <dd className={`mt-2 text-[1.0625rem] leading-snug text-[#f2efe6]/85 ${MANO}`}>{x.detalle}</dd>
+                    <dd className={`mt-1 whitespace-nowrap text-[2.125rem] leading-none sm:text-[2.75rem] md:text-[3.25rem] xl:text-[2.5rem] 2xl:text-[3.25rem] ${SKETCH}`}>{x.valor}</dd>
+                    <dd className={`mt-2 text-[1.0625rem] leading-snug text-[#f2efe6]/85 xl:text-[1rem] ${MANO}`}>{x.detalle}</dd>
                   </div>
                 ))}
               </dl>
-              <div className="mt-8 2xl:mt-0 2xl:border-l-2 2xl:border-dashed 2xl:border-[#f2efe6]/25 2xl:pl-8">
+              <div className="mt-8 xl:mt-7 xl:grid xl:grid-cols-2 xl:gap-8 2xl:mt-0 2xl:block 2xl:border-l-2 2xl:border-dashed 2xl:border-[#f2efe6]/25 2xl:pl-8">
               {/* B: ¿me conviene ir?, por nivel */}
               <Veredictos dia={d} nivel={nivel} onNivel={setNivel} />
-              <figure className="mt-7">
+              <figure className="mt-7 xl:mt-0 2xl:mt-7">
                 <figcaption className={`text-[1.25rem] ${SKETCH}`} style={{ color: TIZA_AMARILLA }}>{t('Nota del instructor')}</figcaption>
                 {/* El monito dibujado al lado de la nota, y su frase escrita a mano */}
                 <div className="float-right ml-3 mt-1 w-32 text-center sm:w-44">

@@ -1082,4 +1082,10 @@ export const EN: Record<string, string> = {
   "Tu código va aquí, en el talón.": "Your code is here, on the stub.",
   "Si reservaste con cuenta, tus comprobantes también están en Mi cuenta.": "If you booked with an account, your receipts are also in My account.",
   "Ver mis reservas": "See my bookings",
+  "Cosas de playa en la arena": "Beach things on the sand",
+  "Estrella de mar blanca": "White starfish",
+  "Estrella de mar moteada": "Spotted starfish",
+  "Conchas": "Shells",
+  "Quitasol": "Beach umbrella",
+  "Recortadas de la foto.": "Cut out from the photo.",
 };

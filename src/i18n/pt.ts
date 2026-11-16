@@ -1099,4 +1099,10 @@ export const PT: Record<string, string> = {
   "Tu código va aquí, en el talón.": "Seu código fica aqui, no canhoto.",
   "Si reservaste con cuenta, tus comprobantes también están en Mi cuenta.": "Se você reservou com conta, seus comprovantes também estão em Minha conta.",
   "Ver mis reservas": "Ver minhas reservas",
+  "Cosas de playa en la arena": "Coisas de praia na areia",
+  "Estrella de mar blanca": "Estrela-do-mar branca",
+  "Estrella de mar moteada": "Estrela-do-mar pintada",
+  "Conchas": "Conchas",
+  "Quitasol": "Guarda-sol",
+  "Recortadas de la foto.": "Recortadas da foto.",
 };
