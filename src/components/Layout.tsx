@@ -6,6 +6,7 @@ import { CircleUserRound, Menu, Moon, ShoppingBag, Sparkles, Sun, Sunset, Volume
 import { LUZ, MUESTRA, TEMAS, useTema, type Tema } from '../lib/tema';
 import { sonarPasoOla, useSonido, useVolumen } from '../lib/sonido';
 import { useTituloPagina } from '../lib/tituloPagina';
+import { useDeslizables } from '../lib/deslizables';
 import { enlaceWhatsApp } from '../lib/whatsapp';
 import { CONDICIONES, NEGOCIO } from '../data';
 import { useAbiertoAhora } from '../lib/horario';
@@ -402,6 +403,152 @@ export function SelectoresUtiles({ claro = false }: { claro?: boolean }) {
   );
 }
 
+/** Interruptor con nombre para el menú del celular (role="switch"). */
+function Interruptor({ encendido, alCambiar, etiqueta }: { encendido: boolean; alCambiar: (v: boolean) => void; etiqueta: string }) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={encendido}
+      aria-label={etiqueta}
+      onClick={() => alCambiar(!encendido)}
+      className="inline-flex h-11 shrink-0 items-center"
+    >
+      <span className={`relative h-7 w-12 rounded-full transition-colors ${encendido ? 'bg-tinta' : 'bg-tinta/20'}`} aria-hidden="true">
+        <span className={`absolute top-1 h-5 w-5 rounded-full bg-arena shadow transition-[left] ${encendido ? 'left-6' : 'left-1'}`} />
+      </span>
+    </button>
+  );
+}
+
+/**
+ * Ajustes del menú del celular: en escritorio van en la barra superior como íconos con menús que se
+ * despliegan, pero dentro del menú del celular esos desplegables quedaban cortados por su scroll (el de
+ * tema ni se veía). Aquí todo va a la vista y con nombre: idioma, moneda, luz, sonido y animaciones.
+ * Además, el resumen de la barra superior (que en el celular no aparece) para no perder esos datos.
+ */
+function AjustesMovil() {
+  const { t, idioma, cambiar, moneda, cambiarMoneda, locale } = useIdioma();
+  const [tema, cambiarTema] = useTema();
+  const [sonando, cambiarSonido] = useSonido();
+  const [volumen, cambiarVol] = useVolumen();
+  const [animadas, cambiarAnimaciones] = useAnimaciones();
+  const abierto = useAbiertoAhora();
+  const hoy = usePronostico().dias[0];
+  const m = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(hoy.olasM);
+  const nivel = sonando ? volumen : 0;
+  const titulo = 'ancho-condensado mb-2 text-[0.75rem] font-bold uppercase tracking-[0.16em] text-roca';
+  const opcion = (activa: boolean) =>
+    `flex min-h-11 items-center justify-center rounded-full px-3 text-[0.875rem] font-bold transition-colors ${activa ? 'bg-tinta text-arena' : 'text-tinta hover:bg-arena-profunda'}`;
+  const idiomas: { valor: Idioma; nombre: string; lang: string }[] = [
+    { valor: 'es', nombre: 'Español', lang: 'es-CL' },
+    { valor: 'pt', nombre: 'Português', lang: 'pt-BR' },
+    { valor: 'en', nombre: 'English', lang: 'en' },
+  ];
+  return (
+    <div className="space-y-6 pb-6 pt-2">
+      {/* Hoy en la playa: lo que en escritorio dice la barra de arriba */}
+      <section aria-labelledby="ajustes-hoy" className="rounded-2xl bg-arena-profunda/60 p-4">
+        <h2 id="ajustes-hoy" className={titulo}>{t('Hoy en la playa')} · {t(NEGOCIO.ciudad)}</h2>
+        <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-[0.9375rem]">
+          <div><dt className="text-[0.8125rem] text-roca">{t('Agua')}</dt><dd className="font-bold">{hoy.aguaC} °C</dd></div>
+          <div><dt className="text-[0.8125rem] text-roca">Swell</dt><dd className="font-bold">{cardinal(hoy.olasDir, idioma)} {m} m · {hoy.periodoS} s</dd></div>
+          <div className="col-span-2"><dt className="text-[0.8125rem] text-roca">{t('Lycra')}</dt><dd className="font-bold first-letter:uppercase">{t(CONDICIONES.traje)}</dd></div>
+          <div className="col-span-2">
+            <dt className="text-[0.8125rem] text-roca">{t('Horario')}</dt>
+            <dd className="flex items-center gap-2 font-bold">
+              {CONDICIONES.horario}
+              <span className={`rounded-full px-2 py-0.5 text-[0.75rem] font-bold ${abierto ? 'bg-cochayuyo/15 text-cochayuyo' : 'bg-tinta/10 text-roca'}`}>
+                {abierto ? t('Abierto ahora') : t('Cerrado ahora')}
+              </span>
+            </dd>
+          </div>
+        </dl>
+        <span className="sr-only">{t('Datos de ejemplo')}</span>
+      </section>
+
+      <section aria-labelledby="ajustes-idioma">
+        <h2 id="ajustes-idioma" className={titulo}>{t('Idioma')}</h2>
+        <div role="group" aria-labelledby="ajustes-idioma" className="grid grid-cols-3 gap-1 rounded-full border border-linea p-1">
+          {idiomas.map((o) => (
+            <button key={o.valor} type="button" lang={o.lang} aria-pressed={idioma === o.valor} onClick={() => cambiar(o.valor)} className={opcion(idioma === o.valor)}>
+              {o.nombre}
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <section aria-labelledby="ajustes-moneda">
+        <h2 id="ajustes-moneda" className={titulo}>{t('Moneda')}</h2>
+        <div role="group" aria-labelledby="ajustes-moneda" className="grid grid-cols-3 gap-2">
+          {MONEDAS.map((x) => (
+            <button
+              key={x.valor}
+              type="button"
+              aria-pressed={moneda === x.valor}
+              aria-label={t(x.nombre)}
+              onClick={() => cambiarMoneda(x.valor)}
+              className={`flex min-h-11 items-center justify-center rounded-full border text-[0.875rem] font-black tabular-nums transition-colors ${moneda === x.valor ? 'border-sol bg-sol text-tinta' : 'border-linea text-tinta hover:bg-arena-profunda'}`}
+            >
+              {x.valor}
+            </button>
+          ))}
+        </div>
+        <p className="mt-2 text-[0.8125rem] text-roca">{t(MONEDAS.find((x) => x.valor === moneda)?.nombre ?? '')}</p>
+      </section>
+
+      <section aria-labelledby="ajustes-luz">
+        <h2 id="ajustes-luz" className={titulo}>{t('Iluminación')}</h2>
+        <div role="group" aria-labelledby="ajustes-luz" className="grid grid-cols-4 gap-2">
+          {TEMAS.map((x) => {
+            const I = ICONO_TEMA[x];
+            const activa = tema === x;
+            return (
+              <button key={x} type="button" aria-pressed={activa} onClick={() => cambiarTema(x)} className="flex min-h-11 flex-col items-center gap-1.5 rounded-xl py-1.5">
+                <span className={`relative h-11 w-11 overflow-hidden rounded-full ring-2 ring-offset-2 ring-offset-arena ${activa ? 'ring-tinta' : 'ring-transparent'}`} aria-hidden="true">
+                  <span className="absolute inset-0" style={{ background: MUESTRA[x] }} />
+                  <I size={17} strokeWidth={2.3} className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 ${x === 'dia' ? 'text-[#0F2A30]' : 'text-white'}`} />
+                </span>
+                <span className={`text-[0.8125rem] ${activa ? 'font-bold text-tinta' : 'font-semibold text-roca'}`}>{t(NOMBRE_TEMA[x])}</span>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      <section aria-labelledby="ajustes-sonido" className="space-y-1">
+        <div className="flex items-center justify-between gap-4">
+          <h2 id="ajustes-sonido" className="text-[0.9375rem] font-bold text-tinta">{t('Sonido de playa')}</h2>
+          <Interruptor encendido={sonando} alCambiar={cambiarSonido} etiqueta={t('Sonido de playa')} />
+        </div>
+        {/* barra horizontal a lo ancho: con el dedo es más cómoda que la vertical del escritorio */}
+        <label className="flex min-h-11 items-center gap-3">
+          <span className="sr-only">{t('Volumen')}</span>
+          <input
+            type="range"
+            min={0}
+            max={100}
+            value={Math.round(nivel * 100)}
+            onChange={(e) => {
+              const v = Number(e.target.value) / 100;
+              if (v === 0) { cambiarSonido(false); return; }
+              cambiarVol(v);
+              if (!sonando) cambiarSonido(true);
+            }}
+            className="h-11 w-full cursor-pointer accent-copihue"
+          />
+          <span className="w-10 text-right text-[0.8125rem] font-bold tabular-nums text-roca" aria-hidden="true">{Math.round(nivel * 100)}</span>
+        </label>
+      </section>
+
+      <div className="flex items-center justify-between gap-4">
+        <span className="text-[0.9375rem] font-bold text-tinta" id="ajustes-animaciones">{t('Animaciones')}</span>
+        <Interruptor encendido={animadas} alCambiar={cambiarAnimaciones} etiqueta={t('Animaciones')} />
+      </div>
+    </div>
+  );
+}
+
 /** Iluminación del sitio (día, atardecer, noche, neón): la misma playa con otra luz. Se guarda. */
 const NOMBRE_TEMA: Record<Tema, string> = { dia: 'Día', atardecer: 'Atardecer', noche: 'Noche', neon: 'Neón' };
 const ICONO_TEMA: Record<Tema, typeof Sun> = { dia: Sun, atardecer: Sunset, noche: Moon, neon: Sparkles };
@@ -711,7 +858,7 @@ function IconoCuenta() {
   const cuenta = useCuenta();
   if (!cuenta) {
     return (
-      <Link to="/cuenta/ingresar" aria-label={t('Ingresar')} className="inline-flex h-12 w-12 items-center justify-center rounded-full text-tinta hover:bg-arena-profunda">
+      <Link to="/cuenta/ingresar" aria-label={t('Ingresar')} className="inline-flex h-12 w-11 items-center justify-center rounded-full text-tinta hover:bg-arena-profunda min-[360px]:w-12">
         <CircleUserRound size={23} strokeWidth={1.9} aria-hidden="true" />
       </Link>
     );
@@ -740,7 +887,7 @@ function IconoCarrito() {
   const { t } = useIdioma();
   const items = useCarrito();
   return (
-    <Link to="/carrito" aria-label={`${t('Carrito')}: ${items.length}`} className="relative inline-flex h-12 w-12 items-center justify-center rounded-full text-tinta hover:bg-arena-profunda">
+    <Link to="/carrito" aria-label={`${t('Carrito')}: ${items.length}`} className="relative inline-flex h-12 w-11 items-center justify-center rounded-full text-tinta hover:bg-arena-profunda min-[360px]:w-12">
       <ShoppingBag size={22} aria-hidden="true" />
       {items.length > 0 && (
         <span className="absolute right-0.5 top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-copihue px-1 text-[0.6875rem] font-bold text-espuma" aria-hidden="true">
@@ -804,12 +951,12 @@ function Cabecera() {
           <IconoCarrito />
         </div>
 
-        <div className="flex items-center gap-1 xl:hidden">
+        <div className="flex items-center gap-0 min-[360px]:gap-1 xl:hidden">
           <IconoCuenta />
           <IconoCarrito />
           <button
             type="button"
-            className="inline-flex h-12 w-12 items-center justify-center text-tinta"
+            className="inline-flex h-12 w-11 items-center justify-center text-tinta min-[360px]:w-12"
             aria-expanded={abierto}
             aria-controls="menu-movil"
             aria-label={abierto ? t('Cerrar menú') : t('Abrir menú')}
@@ -834,9 +981,7 @@ function Cabecera() {
             <Link to="/reservar" className="my-4 flex min-h-12 items-center justify-center rounded-md bg-copihue text-base font-bold text-espuma">
               {t('Reservar ahora')}
             </Link>
-            <div className="pb-4">
-              <SelectoresUtiles claro />
-            </div>
+            <AjustesMovil />
           </nav>
         </div>
       )}
@@ -992,6 +1137,7 @@ function WhatsAppFlotante() {
 export default function Layout() {
   const { t } = useIdioma();
   useTituloPagina();
+  useDeslizables(useLocation().pathname);
   return (
     <div className="flex min-h-dvh flex-col bg-arena text-tinta">
       <a

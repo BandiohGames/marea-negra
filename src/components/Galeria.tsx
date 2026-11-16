@@ -154,7 +154,7 @@ export function Galeria({ tabla, unidadId, libres, onElegir }: {
         <legend className="font-display text-[1.125rem] font-extrabold">
           {t('Elige tu diseño')} <span className="text-[0.9375rem] font-normal text-roca">({tabla.unidades.length} {tabla.unidades.length === 1 ? t('unidad') : t('unidades')})</span>
         </legend>
-        <div className="-mx-4 mt-3 flex snap-x gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0">
+        <div data-pista="galeria" className="pista-desliza -mx-4 mt-3 flex snap-x gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0">
           {tabla.unidades.map((u) => {
             const libre = libres.includes(u.id);
             const elegida = u.id === actual.id;

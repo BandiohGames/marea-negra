@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { animacionesActivas } from '../lib/animaciones';
 import { TABLAS } from '../data';
@@ -23,10 +23,17 @@ export function CierreReserva() {
     e.preventDefault();
     if (!animacionesActivas() || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return navegar('/tablas');
     if (fase !== 'lista') return;
-    setFase('escaneando');
-    window.setTimeout(() => setFase('entregada'), 900);
-    window.setTimeout(() => navegar('/tablas'), 2500);
+    // En el celular el comprobante va DEBAJO del botón: primero se lleva a la vista, si no la
+    // animación pasaba fuera de la pantalla
+    const r = comprobante.current?.getBoundingClientRect();
+    const fuera = !!r && (r.top < 70 || r.bottom > window.innerHeight);
+    if (fuera) comprobante.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const espera = fuera ? 550 : 0;
+    window.setTimeout(() => setFase('escaneando'), espera);
+    window.setTimeout(() => setFase('entregada'), espera + 900);
+    window.setTimeout(() => navegar('/tablas'), espera + 2500);
   };
+  const comprobante = useRef<HTMLElement>(null);
   const tabla = TABLAS.find((x) => x.slug === 'softboard-8-0') ?? TABLAS[0];
   const total = calcularArriendo(tabla, { modo: 'dias', dias: 2, traje: true, botines: false }).total;
 
@@ -86,7 +93,7 @@ export function CierreReserva() {
         {/* Comprobante: dos piezas de papel (cuerpo y talón), cada una con su mitad del troquel. Es una
             ilustración, no una reserva real. El botón simula la entrega en el mostrador: se escanea
             el QR, el talón se arranca y el comprobante queda sellado. */}
-        <figure data-revelar="ticket" className="mx-auto w-full max-w-md" aria-label={t('Ejemplo de comprobante de reserva')}>
+        <figure ref={comprobante} data-revelar="ticket" className="mx-auto w-full max-w-md" aria-label={t('Ejemplo de comprobante de reserva')}>
           {/* La sombra va en un envoltorio con drop-shadow: sigue la silueta recortada de las dos piezas */}
           <div className={`ticket ${fase === 'entregada' ? 'ticket-cortado' : ''} [filter:drop-shadow(0_2px_1px_rgba(15,42,48,0.14))_drop-shadow(0_18px_20px_rgba(60,40,20,0.3))]`}>
             <div className="relative flex flex-col sm:flex-row">

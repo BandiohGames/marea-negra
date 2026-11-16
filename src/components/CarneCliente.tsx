@@ -45,7 +45,7 @@ export function CarneCliente({ nombre, olas, plan = null, desde, cupon = true }:
             <span className={pro ? '[filter:sepia(1)_saturate(1.4)_brightness(1.05)]' : ''}><Isotipo size={26} /></span>
             <span className="leading-tight">
               <span className="block font-display text-[0.9375rem] font-extrabold">Quila Surf Club</span>
-              <span className="ancho-condensado block text-[0.6875rem] font-bold uppercase tracking-[0.18em] opacity-80">{plan ? t('Carné de socio') : t('Cuenta de cliente')}</span>
+              <span className="ancho-condensado block text-[0.75rem] font-bold uppercase tracking-[0.18em] opacity-80">{plan ? t('Carné de socio') : t('Cuenta de cliente')}</span>
             </span>
           </span>
           {pro ? (

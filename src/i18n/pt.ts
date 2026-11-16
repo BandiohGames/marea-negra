@@ -175,6 +175,8 @@ export const PT: Record<string, string> = {
 
   // Tablas
   "¿Qué tabla me corresponde?": "Qual prancha é para mim?",
+  "Ver el resumen": "Ver o resumo",
+  "Según tu peso y tu nivel": "Pelo seu peso e nível",
   "Un cálculo orientativo según tu peso y nivel.": "Um cálculo orientativo conforme seu peso e nível.",
   "Peso (kg)": "Peso (kg)",
   "Para {kg} kg en nivel {nivel} recomendamos entre {min} L y {max} L.": "Para {kg} kg no nível {nivel} recomendamos entre {min} L e {max} L.",
@@ -339,6 +341,7 @@ export const PT: Record<string, string> = {
   "Dónde estamos": "Onde estamos",
   "Mapa de ejemplo: se integra con Google Maps al publicar.": "Mapa de exemplo: será integrado ao Google Maps na publicação.",
   "Horario": "Horário",
+  "Hoy en la playa": "Hoje na praia",
   "Teléfono y correo": "Telefone e e-mail",
   "Mensaje recibido": "Mensagem recebida",
   "Te responderemos a": "Responderemos para",

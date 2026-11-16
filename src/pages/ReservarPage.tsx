@@ -316,6 +316,15 @@ export default function ReservarPage() {
         <AlertaError>{t(errorGeneral).replace('{n}', String(errorCupo))}</AlertaError>
       )}
 
+          {/* En el celular el resumen queda debajo del formulario: el total va antes del botón, para no
+              enviar sin verlo (en escritorio el resumen acompaña al costado) */}
+          <div className="flex items-end justify-between gap-4 border-t border-linea pt-4 lg:hidden">
+            <div>
+              <p className="ancho-condensado text-[0.75rem] font-bold uppercase tracking-[0.16em] text-roca">{t('Total')}</p>
+              <a href="#resumen" className="inline-flex min-h-11 items-center text-[0.875rem] font-semibold underline underline-offset-4">{t('Ver el resumen')}</a>
+            </div>
+            <p className="font-display text-[1.625rem] font-extrabold tabular-nums">{tabla || programa ? precio(total) : '—'}</p>
+          </div>
           <button type="submit" className={`${btnPrimario} w-full sm:w-auto`} disabled={enviando}>
             <AnchoEstable variantes={[t('Enviando solicitud…'), t('Enviar solicitud')]} className="justify-items-center">
               {enviando ? t('Enviando solicitud…') : t('Enviar solicitud')}
@@ -325,7 +334,7 @@ export default function ReservarPage() {
 
         {/* El resumen es el comprobante que vas a recibir, todavía sin código: se llena mientras eliges.
             Mismo papel y troquel que el comprobante de la portada, siempre con el corte horizontal. */}
-        <aside className="h-fit lg:sticky lg:top-28" aria-label={t('Resumen de la reserva')}>
+        <aside id="resumen" className="h-fit scroll-mt-28 lg:sticky lg:top-28" aria-label={t('Resumen de la reserva')}>
           <div className="ticket [filter:drop-shadow(0_2px_1px_rgba(15,42,48,0.14))_drop-shadow(0_18px_20px_rgba(60,40,20,0.22))]">
             <div className="ticket-cuerpo-v relative rounded-t-md bg-[#fffaf2] p-6">
               <p className="ancho-condensado text-[0.75rem] font-bold uppercase tracking-[0.2em] text-roca">{NEGOCIO.nombre} · {t('Solicitud')}</p>

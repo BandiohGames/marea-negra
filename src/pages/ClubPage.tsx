@@ -120,7 +120,7 @@ export default function ClubPage() {
                         <span className={id === 'pro' ? '[filter:sepia(1)_saturate(1.4)_brightness(1.05)]' : ''}><Isotipo size={26} /></span>
                         <span className="leading-tight">
                           <span className="block font-display text-[0.9375rem] font-extrabold normal-case tracking-normal">Quila Surf Club</span>
-                          <span className="ancho-condensado block text-[0.6875rem] font-bold uppercase tracking-[0.18em] opacity-80">{t('Carné de socio')}</span>
+                          <span className="ancho-condensado block text-[0.75rem] font-bold uppercase tracking-[0.18em] opacity-80">{t('Carné de socio')}</span>
                         </span>
                       </span>
                       {id === 'pro' ? (
@@ -203,7 +203,7 @@ export default function ClubPage() {
           <div>
             <label htmlFor="dias-mes" className="font-semibold">{t('Días de surf al mes')}</label>
             <p className="mt-1 font-display text-[3.5rem] font-extrabold leading-none tabular-nums">{dias}</p>
-            <input id="dias-mes" type="range" min={1} max={20} value={dias} onChange={(e) => setDias(Number(e.target.value))} className="mt-4 w-full accent-copihue" />
+            <input id="dias-mes" type="range" min={1} max={20} value={dias} onChange={(e) => setDias(Number(e.target.value))} className="mt-2 h-11 w-full cursor-pointer accent-copihue" />
             <div className="flex justify-between text-[0.8125rem] text-roca"><span>1</span><span>20</span></div>
             <p className="mt-6 rounded-md bg-arena p-3 text-[0.9375rem]">
               {t('Quiver Club conviene desde {n} días al mes; Quiver Pro, desde {m} (si usas fish o shortboard).')
@@ -240,16 +240,22 @@ export default function ClubPage() {
       <section className="mx-auto max-w-6xl px-4 pb-14 md:pb-20" aria-labelledby="t-compara">
         <h2 id="t-compara" className="font-display text-[1.5rem] font-extrabold">{t('Qué incluye cada plan')}</h2>
         <div className="relative mt-6 overflow-x-auto rounded-2xl border border-linea bg-espuma">
-          <table className="w-full min-w-[32rem] text-left text-[0.9375rem]">
+          {/* En el celular los dos planes caben a la vez (antes el ancho mínimo dejaba Quiver Pro fuera
+              de la pantalla): columnas de valores angostas y el nombre del plan en dos líneas */}
+          <table className="w-full text-left text-[0.875rem] sm:min-w-[32rem] sm:text-[0.9375rem]">
             <thead className="border-b border-linea">
-              <tr><th className="px-4 py-3 font-semibold text-roca"><span className="sr-only">{t('Beneficio')}</span></th><th className="px-4 py-3 font-display font-extrabold">Quiver Club</th><th className="px-4 py-3 font-display font-extrabold">Quiver Pro</th></tr>
+              <tr>
+                <th className="px-3 py-3 font-semibold text-roca sm:px-4"><span className="sr-only">{t('Beneficio')}</span></th>
+                <th className="w-[5.25rem] px-2 py-3 font-display font-extrabold leading-tight sm:w-auto sm:px-4">Quiver Club</th>
+                <th className="w-[5.25rem] px-2 py-3 font-display font-extrabold leading-tight sm:w-auto sm:px-4">Quiver Pro</th>
+              </tr>
             </thead>
             <tbody className="divide-y divide-linea">
               {filas.map(([nombre, a, b]) => (
                 <tr key={nombre}>
-                  <td className="px-4 py-3">{t(nombre)}</td>
+                  <td className="px-3 py-3 sm:px-4">{t(nombre)}</td>
                   {[a, b].map((v, i) => (
-                    <td key={i} className="px-4 py-3 font-semibold">
+                    <td key={i} className="px-2 py-3 font-semibold sm:px-4">
                       {v === true ? <><Check size={19} className="text-ok" aria-hidden="true" /><span className="sr-only">{t('Sí')}</span></> : v === false ? <><Minus size={19} className="text-roca" aria-hidden="true" /><span className="sr-only">{t('No')}</span></> : v}
                     </td>
                   ))}

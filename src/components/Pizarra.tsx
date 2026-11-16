@@ -128,7 +128,7 @@ function VentanaDelDia({ dia, esHoy }: { dia: DiaPronostico; esHoy: boolean }) {
         <span className="text-[1rem] text-[#f2efe6]/70">☼ {dia.salida} · ☾ {dia.puesta}</span>
       </div>
       {/* En el celular la franja se desliza; en pantallas anchas ocupa todo el ancho */}
-      <div ref={caja} className="-mx-1 mt-2 overflow-x-auto px-1 [scrollbar-width:thin]">
+      <div ref={caja} data-pista="pizarra-horas" className="pista-desliza -mx-1 mt-2 overflow-x-auto px-1 [scrollbar-width:thin]">
         <svg viewBox={`0 0 ${W} 212`} width={W} height={212} className="block" role="img" aria-label={ventana ? `${t('Mejor hora')}: ${hh(ventana.desde)}–${hh(ventana.hasta)}` : t(esHoy ? 'Hoy no hay una buena ventana: mucho viento del mar o poca ola.' : 'Ese día no hay una buena ventana: mucho viento del mar o poca ola.')}>
           {/* La mejor ventana, encerrada con tiza amarilla */}
           {ventana && (
@@ -424,7 +424,7 @@ export function PizarraDelDia() {
       detalle: `${t('Del {dir}').replace('{dir}', cardinal(d.vientoDir, idioma))}. ${d.terralHasta ? t('Terral hasta las {hora}').replace('{hora}', d.terralHasta) : t('Viento del mar')}`,
     },
     { id: 'marea', etiqueta: t('Marea alta'), valor: alta?.hora ?? '—', dibujo: null, detalle: baja ? t('Baja a las {hora}').replace('{hora}', baja.hora) : '' },
-    { id: 'agua', etiqueta: t('Agua'), valor: agua, dibujo: <Termometro />, detalle: `${t('Lycra recomendada')} · UV ${d.uv}` },
+    { id: 'agua', etiqueta: t('Agua'), valor: agua, dibujo: <Termometro />, detalle: `${t('Lycra recomendada')} · UV ${d.uv}` },
   ];
 
   return (
@@ -456,7 +456,7 @@ export function PizarraDelDia() {
           <div className="lg:grid lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] lg:gap-8 xl:grid-cols-[minmax(0,2.3fr)_minmax(0,0.95fr)]">
           <div className="min-w-0">
           {/* Días: escritos con tiza; el elegido, encerrado en un óvalo */}
-          <div role="tablist" aria-label={t('Día del pronóstico')} className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-2 [scrollbar-width:none] lg:grid lg:grid-cols-7 lg:overflow-visible">
+          <div role="tablist" data-pista="pizarra-dias" aria-label={t('Día del pronóstico')} className="pista-desliza -mx-1 flex gap-1 overflow-x-auto px-1 pb-2 [scrollbar-width:none] lg:grid lg:grid-cols-7 lg:overflow-visible">
             {dias.map((x, i) => (
               <button
                 key={x.fecha}

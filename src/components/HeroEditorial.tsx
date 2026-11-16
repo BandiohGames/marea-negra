@@ -63,8 +63,11 @@ export function HeroEditorial() {
       <div className="relative isolate" style={{ background: 'linear-gradient(180deg, rgb(var(--velo)) 0%, rgb(var(--velo-2)) 100%)' }}>
         {/* Titular y texto en crema sobre el azul profundo del cielo */}
         <div className="mx-auto max-w-5xl px-4 pb-14 pt-14 text-center md:pb-24 md:pt-20">
-          <p className="ancho-condensado text-[0.9375rem] font-bold uppercase tracking-[0.22em] text-[#fff4e0]">
-            {NEGOCIO.nombre} · {t(NEGOCIO.ciudad)}
+          {/* en el celular, marca y lugar en dos líneas a propósito (antes se partía a la mitad del lugar) */}
+          <p className="ancho-condensado text-[0.875rem] font-bold uppercase tracking-[0.18em] text-[#fff4e0] sm:text-[0.9375rem] sm:tracking-[0.22em]">
+            <span className="block sm:inline">{NEGOCIO.nombre}</span>
+            <span className="hidden sm:inline"> · </span>
+            <span className="block sm:inline">{t(NEGOCIO.ciudad)}</span>
           </p>
           <h1
             id="titulo-portada"
@@ -109,7 +112,7 @@ export function HeroEditorial() {
           >
             <FondoPortada />
           </div>
-          <div className="relative mx-auto max-w-6xl overflow-x-auto px-4 [scrollbar-width:thin]">
+          <div data-pista="rack" className="pista-desliza relative mx-auto max-w-6xl overflow-x-auto px-4 [scrollbar-width:thin]">
             <div className="relative flex min-w-max items-end gap-3 md:justify-between" style={{ height: altoRack + ALTO_ETIQUETA }}>
               {/* Línea de estatura */}
               <div

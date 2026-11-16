@@ -318,6 +318,12 @@ select {
   animation: sombra-mece 9s ease-in-out infinite alternate;
   will-change: transform;
 }
+/* Franjas que se deslizan de lado en el celular (días y horas de la pizarra): el borde derecho se
+   esfuma para que se note que sigue; al llegar al final (clase .al-final, la pone Pizarra) vuelve nítido */
+@media (max-width: 1023px) {
+  .pista-desliza { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 2.75rem), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 2.75rem), transparent); }
+  .pista-desliza.al-final { -webkit-mask-image: none; mask-image: none; }
+}
 /* Pictogramas de tablas y del monigote (catálogo, tarjetas y ficha): tinta del tema; en neón, el
    rosado del botón Reservar */
 :root { --c-pictograma: var(--c-tinta); }
@@ -540,6 +546,22 @@ select {
   86% { transform: translate3d(0, -2px, 0) rotate(-0.25deg); }
   100% { transform: none; }
 }
+/* En el celular el comprobante queda debajo del texto, no junto a él: en vez de caer, entra desde la
+   izquierda y se asienta (la sección recorta lo que queda fuera) */
+@media (max-width: 767px) {
+  .revelar-on [data-revelar='ticket'] .ticket {
+    transform: translate3d(calc(-100% - 3rem), 0, 0) rotate(-3deg);
+  }
+  .revelar-on [data-revelar='ticket'].visto .ticket {
+    animation: entrar-ticket 1.25s cubic-bezier(0.33, 0.6, 0.3, 1) forwards;
+  }
+}
+@keyframes entrar-ticket {
+  0% { transform: translate3d(calc(-100% - 3rem), 0, 0) rotate(-3deg); }
+  70% { transform: translate3d(8px, 0, 0) rotate(0.7deg); }
+  86% { transform: translate3d(-3px, 0, 0) rotate(-0.25deg); }
+  100% { transform: none; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .ola-animada,
@@ -636,7 +658,7 @@ select {
     radial-gradient(circle var(--r) at 100% 0, #0000 98%, #000),
     radial-gradient(circle var(--p) at 50% 0, #0000 95%, #000) 0 0 / 10px 100% repeat-x;
   mask-composite: intersect;
-  transform-origin: 0 0;
+  transform-origin: 100% 0;
 }
 @media (min-width: 640px) {
   .ticket-cuerpo {
@@ -705,11 +727,15 @@ select {
 .ticket-cortado .ticket-talon {
   animation: arrancar 1.05s cubic-bezier(0.33, 0.1, 0.2, 1) forwards;
 }
+/* Celular (troquel horizontal): se arranca de IZQUIERDA a DERECHA. El talón gira desde su esquina
+   de arriba a la derecha, así el extremo izquierdo se suelta primero y el derecho aguanta hasta el
+   final; recién ahí se separa y cae. */
 @keyframes arrancar {
   0% { transform: none; }
-  14% { transform: translate3d(-1px, -1px, 0) rotate(-0.4deg); }
-  45% { transform: translate3d(4px, 8px, 0) rotate(-3.5deg); }
-  100% { transform: translate3d(22px, 70px, 0) rotate(-11deg); }
+  12% { transform: rotate(0.5deg); }
+  42% { transform: rotate(-3.5deg); }
+  64% { transform: translate3d(1px, 2px, 0) rotate(-6.5deg); }
+  100% { transform: translate3d(46px, 96px, 0) rotate(-13deg); }
 }
 @keyframes arrancar-lado {
   0% { transform: none; }

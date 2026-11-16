@@ -61,7 +61,7 @@ export default function NosotrosPage() {
           ))}
         </ol>
         <p className="mt-10 text-[0.9375rem]">
-          <Link to="/contacto" className="font-bold underline decoration-2 underline-offset-4 hover:decoration-copihue">{t('¿Quieres pasar por el local? Escríbenos')}</Link>
+          <Link to="/contacto" className="inline-flex min-h-11 items-center font-bold underline decoration-2 underline-offset-4 hover:decoration-copihue">{t('¿Quieres pasar por el local? Escríbenos')}</Link>
         </p>
       </section>
     </div>

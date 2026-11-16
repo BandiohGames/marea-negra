@@ -123,6 +123,9 @@ export const EN: Record<string, string> = {
 
   // Catalog
   "¿Qué tabla me corresponde?": "Which board is right for me?",
+  "Filtros": "Filters",
+  "Ver el resumen": "See the summary",
+  "Según tu peso y tu nivel": "Based on your weight and level",
   "Un cálculo orientativo según tu peso y nivel.": "A rough guide based on your weight and level.",
   "Peso (kg)": "Weight (kg)",
   "Para {kg} kg en nivel {nivel} recomendamos entre {min} L y {max} L.": "For {kg} kg at {nivel} level we recommend between {min} L and {max} L.",
@@ -393,6 +396,7 @@ export const EN: Record<string, string> = {
   "Dónde estamos": "Where we are",
   "Mapa de ejemplo: se integra con Google Maps al publicar.": "Example map: connects to Google Maps when published.",
   "Horario": "Hours",
+  "Hoy en la playa": "At the beach today",
   "Lunes a domingo": "Monday to Sunday",
   "Teléfono y correo": "Phone and email",
   "Mensaje recibido": "Message received",

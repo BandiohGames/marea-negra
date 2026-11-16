@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { TABLAS } from '../data';
 import { useIdioma } from '../i18n/idioma';
@@ -23,17 +23,34 @@ export function QuiverDePie() {
   const u = useUnidades();
   const ordenadas = [...TABLAS].sort((a, b) => a.largoCm - b.largoCm);
   const min = ordenadas[0], max = ordenadas[ordenadas.length - 1];
+  // La escala se ajusta al ancho disponible para que las 13 quepan siempre, sin barra de desplazamiento
+  // (en pantallas anchas se queda en 0,5 px por cm, como antes)
+  const fila = useRef<HTMLDivElement>(null);
+  const [escala, setEscala] = useState(0.5);
+  const anchos = ordenadas.reduce((s, tb) => s + tb.anchoCm, 0);
+  useEffect(() => {
+    const el = fila.current;
+    if (!el) return;
+    const medir = () => {
+      const hueco = el.clientWidth < 640 ? 6 : 12;
+      const cabe = (el.clientWidth - hueco * (ordenadas.length - 1)) / anchos;
+      setEscala(Math.max(0.2, Math.min(0.5, Math.floor(cabe * 1000) / 1000)));
+    };
+    medir();
+    const ro = new ResizeObserver(medir);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [anchos, ordenadas.length]);
   return (
     <figure className="m-0 min-w-0">
-      {/* pt-3: al pasar el cursor la tabla sube 6 px; sin ese aire, las más largas se cortaban arriba
-          (el contenedor con scroll horizontal también recorta en vertical) */}
-      <div className="-mx-4 overflow-x-auto px-4 pt-3 [scrollbar-width:thin]">
+      {/* pt-3: al pasar el cursor la tabla sube 6 px; sin ese aire, las más largas se cortaban arriba */}
+      <div ref={fila} className="pt-3">
         {/* Pictogramas, como la comparación de cada tarjeta: las tablas a la misma escala y del mismo
             color. Al pasar el cursor, la tabla toma el color de Reservar (index.css, .quiver-icono) */}
-        <div className="flex min-w-max items-end justify-center gap-2 border-b-[3px] border-[#d9c7b0] pb-0.5 sm:gap-3">
+        <div className="flex items-end justify-center gap-1.5 border-b-[3px] border-[#d9c7b0] pb-0.5 sm:gap-3">
           {ordenadas.map((tb) => (
-            <Link key={tb.slug} to={`/tablas/${tb.slug}`} aria-label={tb.nombre} title={tb.nombre} className="quiver-icono block transition-[transform,color,opacity] hover:-translate-y-1.5">
-              <TablaIcono tabla={tb} escala={0.5} />
+            <Link key={tb.slug} to={`/tablas/${tb.slug}`} aria-label={tb.nombre} title={tb.nombre} className="quiver-icono -mx-[3px] block shrink-0 px-[3px] transition-[transform,color,opacity] first:ml-0 first:pl-0 last:mr-0 last:pr-0 hover:-translate-y-1.5 sm:-mx-1.5 sm:px-1.5 sm:first:ml-0 sm:first:pl-0 sm:last:mr-0 sm:last:pr-0">
+              <TablaIcono tabla={tb} escala={escala} />
             </Link>
           ))}
         </div>
@@ -64,7 +81,7 @@ export function LetreroMadera({ children }: { children: React.ReactNode }) {
           <path d="M2 60 L50 1 L98 60" fill="none" stroke="#5b3d22" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
           <path d="M2 60 L50 1 L98 60" fill="none" stroke="#d6b27a" strokeWidth="1.2" strokeDasharray="1.5 3.5" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
         </svg>
-        <div className="letrero-tabla relative py-5 pl-9 pr-11 sm:py-8 sm:pl-16 sm:pr-20 md:pl-20 md:pr-24 lg:py-10 lg:pl-28 lg:pr-32">
+        <div className="letrero-tabla relative py-5 pl-9 pr-11 max-[359px]:pl-7 max-[359px]:pr-8 sm:py-8 sm:pl-16 sm:pr-20 md:pl-20 md:pr-24 lg:py-10 lg:pl-28 lg:pr-32">
           <svg viewBox="0 0 660 124" preserveAspectRatio="none" className="absolute inset-0 h-full w-full overflow-visible drop-shadow-[0_16px_16px_rgba(15,42,48,0.45)]" aria-hidden="true">
             <defs>
               <clipPath id={`${id}-t`}><path d={tabla} /></clipPath>
@@ -95,7 +112,7 @@ export function LetreroMadera({ children }: { children: React.ReactNode }) {
             <path d={tabla} fill="none" stroke="#2b1708" strokeOpacity="0.55" strokeWidth="1.3" vectorEffect="non-scaling-stroke" />
           </svg>
           {/* Letras pintadas a mano: crema con una sombra fina oscura (la pintura sobre la madera) */}
-          <div className="relative font-retro leading-[1.05] whitespace-nowrap text-[1.375rem] text-[#fff1d6] [text-shadow:0_2px_0_rgba(40,20,6,0.55),0_0_1px_rgba(40,20,6,0.6)] min-[420px]:text-[2rem] sm:text-[2.25rem] md:text-[2.5rem] lg:text-[3rem]">{children}</div>
+          <div className="relative font-retro leading-[1.05] whitespace-nowrap text-[1.375rem] max-[359px]:text-[1.1875rem] text-[#fff1d6] [text-shadow:0_2px_0_rgba(40,20,6,0.55),0_0_1px_rgba(40,20,6,0.6)] min-[420px]:text-[2rem] sm:text-[2.25rem] md:text-[2.5rem] lg:text-[3rem]">{children}</div>
         </div>
       </div>
     </div>

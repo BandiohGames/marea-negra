@@ -304,26 +304,42 @@ export function TarjetaTabla({ tabla }: { tabla: Tabla }) {
       </div>
 
       {/* Tú al lado de la tabla, a la misma escala en todas las tarjetas */}
-      <div className="mt-3 flex items-end gap-3 border-t border-linea pt-3">
-        <span className="flex h-[108px] w-[58px] shrink-0 items-end">
-          <TuYLaTabla tabla={tabla} estatura={estatura} pxPorCm={0.36} />
-        </span>
-        <div className="flex h-[108px] min-w-0 flex-1 flex-col justify-between">
-          <p className="leading-none">
-            <span className="block whitespace-nowrap font-display text-[1.5rem] font-extrabold tabular-nums text-tinta">
+      {/* Tú y la tabla con la diferencia al lado: un grupo centrado de ancho fijo (queda en el mismo
+          lugar en todas las tarjetas); debajo, las medidas en tres celdas a todo el ancho. Antes iba
+          todo cargado a la izquierda y sobraba espacio a la derecha. */}
+      <div className="mt-3 border-t border-linea pt-3">
+        <div className="flex items-end justify-center gap-4">
+          {/* alto fijo desde sm (tarjetas lado a lado: todo a la misma altura); en el celular va una
+              tarjeta por fila y el alto es el del dibujo, sin hueco arriba */}
+          <span className="flex w-[58px] shrink-0 items-end sm:h-[108px]">
+            <TuYLaTabla tabla={tabla} estatura={estatura} pxPorCm={0.36} />
+          </span>
+          <p className="w-[8.25rem] pb-1 leading-none">
+            <span className="block whitespace-nowrap font-display text-[1.625rem] font-extrabold tabular-nums text-tinta">
               {igual ? (u === 'metrico' ? '±0 cm' : '±0"') : `${dif > 0 ? '+' : '−'}${formatoLargo(Math.abs(dif), u)}`}
             </span>
-            <span className="ancho-condensado mt-1 block truncate text-[0.875rem] font-bold text-copihue">
+            <span className="ancho-condensado mt-1.5 block text-[0.875rem] font-bold text-copihue">
               {igual ? t('tu misma altura') : dif > 0 ? t('más alta que tú') : t('más baja que tú')}
             </span>
           </p>
-          <p className="ancho-condensado text-[0.875rem] leading-snug text-roca">
-            <span className="block truncate">
-              {u === 'metrico' ? `${tabla.largoCm} cm (${tabla.largo})` : `${tabla.largo} (${tabla.largoCm} cm)`} · {tabla.litros} L
-            </span>
-            <span className="block truncate">{t('Nivel')} {t(tabla.nivel).toLowerCase()}</span>
-          </p>
         </div>
+        {/* el nivel ("Principiante") es el dato más largo: su columna es más ancha */}
+        <dl className="mt-3 grid grid-cols-[1fr_0.85fr_1.3fr] divide-x divide-linea rounded-xl bg-arena py-2 text-center">
+
+          <div className="min-w-0 px-1">
+            <dt className="ancho-condensado text-[0.75rem] font-bold uppercase tracking-[0.08em] text-roca">{t('Largo')}</dt>
+            <dd className="truncate text-[0.9375rem] font-bold tabular-nums text-tinta">{u === 'metrico' ? `${tabla.largoCm} cm` : tabla.largo}</dd>
+            <dd className="truncate text-[0.75rem] tabular-nums text-roca">{u === 'metrico' ? tabla.largo : `${tabla.largoCm} cm`}</dd>
+          </div>
+          <div className="min-w-0 px-1">
+            <dt className="ancho-condensado text-[0.75rem] font-bold uppercase tracking-[0.08em] text-roca">{t('Volumen')}</dt>
+            <dd className="truncate text-[0.9375rem] font-bold tabular-nums text-tinta">{tabla.litros} L</dd>
+          </div>
+          <div className="min-w-0 px-1">
+            <dt className="ancho-condensado text-[0.75rem] font-bold uppercase tracking-[0.08em] text-roca">{t('Nivel')}</dt>
+            <dd className="ancho-condensado truncate text-[0.9375rem] font-bold text-tinta">{t(tabla.nivel)}</dd>
+          </div>
+        </dl>
       </div>
 
       <div className="mt-auto flex items-end justify-between gap-2 pt-4">
