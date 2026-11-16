@@ -1,5 +1,7 @@
 import { useEffect, useRef, type RefObject } from 'react';
 import { useAnimaciones } from '../lib/animaciones';
+import { useTema } from '../lib/tema';
+import { iluminarOla } from '../lib/luzPortada';
 
 // La ola del surfista como diorama de recortes: UNA foto (tubo en Teahupo'o, Unsplash, ver
 // CREDITOS.md) separada en tres capas opacas que se dibujan una encima de otra:
@@ -47,13 +49,14 @@ const cargar = (src: string) =>
 export function OlaViva({ orilla }: { orilla?: RefObject<HTMLElement | null> }) {
   const lienzo = useRef<HTMLCanvasElement>(null);
   const [activas] = useAnimaciones();
+  const [tema] = useTema();
 
   useEffect(() => {
     const cv = lienzo.current;
     const ctx = cv?.getContext('2d', { alpha: false });
     if (!cv || !ctx) return;
     let vivo = true, raf = 0, ultimo = 0, visible = false;
-    let fondo: HTMLImageElement | null = null, frente: HTMLImageElement | null = null, surf: HTMLImageElement | null = null;
+    let fondo: CanvasImageSource | null = null, frente: CanvasImageSource | null = null, surf: CanvasImageSource | null = null;
     let W = 1, H = 1;
     let rec = { sx: 0, sy: 0, k: 1 };
     const reducir = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -128,7 +131,11 @@ export function OlaViva({ orilla }: { orilla?: RefObject<HTMLElement | null> }) 
     ])
       .then(([a, b, c]) => {
         if (!vivo) return;
-        fondo = a; frente = b; surf = c;
+        // la luz del tema se hornea una vez por capa (lib/luzPortada), nunca por cuadro
+        // (cada capa con su lugar en la escena: la luz es la misma para las tres)
+        fondo = iluminarOla(a, tema, 'agua', { x: 0, y: 0 }, ESCENA);
+        frente = iluminarOla(b, tema, 'frente', FRENTE, ESCENA);
+        surf = iluminarOla(c, tema, 'surfista', SURFISTA, ESCENA);
         medir();
         dibujar(performance.now());
         pedir();
@@ -150,7 +157,7 @@ export function OlaViva({ orilla }: { orilla?: RefObject<HTMLElement | null> }) 
       window.removeEventListener('focus', foco);
       document.removeEventListener('visibilitychange', foco);
     };
-  }, [activas, orilla]);
+  }, [activas, orilla, tema]);
 
   return <canvas ref={lienzo} className="absolute inset-0 block h-full w-full" aria-hidden="true" />;
 }

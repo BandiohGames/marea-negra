@@ -23,7 +23,7 @@ export function CapaOla({ color, opacidad = 1, duracion, invertida = false, altu
         style={{ '--dur': `${duracion}s`, animationDirection: invertida ? 'reverse' : 'normal', opacity: opacidad } as React.CSSProperties}
         focusable="false"
       >
-        <path d={RUTA_OLA} fill={color} />
+        <path d={RUTA_OLA} style={{ fill: color }} />
       </svg>
     </div>
   );
@@ -33,15 +33,15 @@ export function CapaOla({ color, opacidad = 1, duracion, invertida = false, altu
 export function OlaFondo({ className = '' }: { className?: string }) {
   return (
     <div className={`pointer-events-none absolute inset-x-0 bottom-0 h-40 overflow-hidden md:h-56 ${className}`} aria-hidden="true">
-      <CapaOla color="#2F6F7E" opacidad={0.22} duracion={26} altura="h-[70%]" />
-      <CapaOla color="#1F4A3D" opacidad={0.28} duracion={18} invertida altura="h-[55%]" />
-      <CapaOla color="#C93A2F" opacidad={0.9} duracion={12} altura="h-[32%]" />
+      <CapaOla color="rgb(var(--c-agua))" opacidad={0.22} duracion={26} altura="h-[70%]" />
+      <CapaOla color="rgb(var(--c-cochayuyo))" opacidad={0.28} duracion={18} invertida altura="h-[55%]" />
+      <CapaOla color="rgb(var(--c-copihue))" opacidad={0.9} duracion={12} altura="h-[32%]" />
     </div>
   );
 }
 
 // Divisor entre secciones: el borde superior de la siguiente sección se mueve.
-export function DivisorOla({ color = '#1F4A3D', className = '' }: { color?: string; className?: string }) {
+export function DivisorOla({ color = 'rgb(var(--c-cochayuyo))', className = '' }: { color?: string; className?: string }) {
   return (
     <div className={`relative h-14 overflow-hidden md:h-20 ${className}`} aria-hidden="true">
       <CapaOla color={color} duracion={20} altura="h-full" />
@@ -53,7 +53,7 @@ export function DivisorOla({ color = '#1F4A3D', className = '' }: { color?: stri
 export function OlaTarjeta() {
   return (
     <div className="ola-tarjeta pointer-events-none absolute inset-x-0 bottom-0 h-full" aria-hidden="true">
-      <CapaOla color="#2F6F7E" opacidad={0.85} duracion={6} altura="h-[46%]" />
+      <CapaOla color="rgb(var(--c-agua))" opacidad={0.85} duracion={6} altura="h-[46%]" />
     </div>
   );
 }

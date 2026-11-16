@@ -3,12 +3,190 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ===== Paleta por tema de luz (ver lib/tema.ts). Valores en canales RGB para que Tailwind
+   pueda aplicar transparencias (bg-tinta/10). ===== */
 :root {
-  --bg-primary: #e6ece9;
-  --bg-surface: #f7f9f7;
-  --color-primary: #0f2a30;
-  --color-accent: #c93a2f;
-  --text-secondary: #46575b;
+  --c-arena: 230 236 233;
+  --c-arena-profunda: 211 221 216;
+  --c-espuma: 247 249 247;
+  --c-duna: 227 207 166;
+  --c-tinta: 15 42 48;
+  --c-cochayuyo: 31 74 61;
+  --c-copihue: 201 58 47;
+  --c-copihue-oscuro: 169 43 34;
+  --c-sol: 244 182 63;
+  --c-agua: 47 111 126;
+  --c-quila: 111 143 58;
+  --c-roca: 70 87 91;
+  --c-linea: 188 201 196;
+  --c-ok: 36 104 63;
+  --c-aviso: 138 82 0;
+  --c-peligro: 168 42 42;
+  --c-whatsapp: 21 112 63;
+  --arena-playa: #e3d3c8;
+  --bg-primary: rgb(var(--c-arena));
+  --bg-surface: rgb(var(--c-espuma));
+  --color-primary: rgb(var(--c-tinta));
+  --color-accent: rgb(var(--c-copihue));
+  --text-secondary: rgb(var(--c-roca));
+}
+:root[data-tema="atardecer"] {
+  --c-arena: 244 227 212;
+  --c-arena-profunda: 233 207 187;
+  --c-espuma: 253 244 236;
+  --c-duna: 235 192 142;
+  --c-tinta: 58 28 46;
+  --c-cochayuyo: 107 46 63;
+  --c-copihue: 184 53 31;
+  --c-copihue-oscuro: 174 50 25;
+  --c-sol: 255 154 61;
+  --c-agua: 156 79 94;
+  --c-quila: 138 122 53;
+  --c-roca: 94 64 73;
+  --c-linea: 222 194 179;
+  --c-ok: 40 96 58;
+  --c-aviso: 142 74 0;
+  --c-peligro: 168 42 42;
+  --c-whatsapp: 21 112 63;
+  --arena-playa: #e8c2a6;
+}
+:root[data-tema="noche"] {
+  --c-arena: 14 26 44;
+  --c-arena-profunda: 26 42 64;
+  --c-espuma: 22 37 58;
+  --c-duna: 58 74 94;
+  --c-tinta: 227 234 244;
+  --c-cochayuyo: 27 58 74;
+  --c-copihue: 192 57 43;
+  --c-copihue-oscuro: 240 122 108;
+  --c-sol: 233 184 90;
+  --c-agua: 111 168 214;
+  --c-quila: 143 175 106;
+  --c-roca: 157 176 196;
+  --c-linea: 44 63 88;
+  --c-ok: 95 208 138;
+  --c-aviso: 242 180 90;
+  --c-peligro: 255 123 123;
+  --c-whatsapp: 21 112 63;
+  --arena-playa: #333b4b;
+  color-scheme: dark;
+}
+:root[data-tema="neon"] {
+  --c-arena: 22 11 42;
+  --c-arena-profunda: 37 20 63;
+  --c-espuma: 31 18 56;
+  --c-duna: 74 42 96;
+  --c-tinta: 247 235 255;
+  --c-cochayuyo: 58 20 96;
+  --c-copihue: 200 26 106;
+  --c-copihue-oscuro: 255 95 162;
+  --c-sol: 45 226 230;
+  --c-agua: 0 194 209;
+  --c-quila: 180 240 106;
+  --c-roca: 199 172 221;
+  --c-linea: 62 42 94;
+  --c-ok: 61 220 151;
+  --c-aviso: 255 181 71;
+  --c-peligro: 255 107 129;
+  --c-whatsapp: 21 112 63;
+  --arena-playa: #3a2647;
+  color-scheme: dark;
+}
+/* rellenos de color y zonas oscuras: el texto encima no se invierte */
+[data-tema="noche"] [class~="bg-sol"],
+[data-tema="noche"] [class~="bg-copihue"],
+[data-tema="noche"] [class~="bg-copihue-oscuro"],
+[data-tema="noche"] [class~="bg-cochayuyo"],
+[data-tema="noche"] [class~="bg-whatsapp"],
+[data-tema="noche"] [class~="bg-ok"],
+[data-tema="noche"] [class~="bg-peligro"],
+[data-tema="noche"] [class*=" bg-sol/"],
+[data-tema="noche"] [class*=" bg-copihue/"],
+[data-tema="noche"] [class*=" bg-cochayuyo/"],
+[data-tema="noche"] .zona-oscura {
+  --c-arena: 230 236 245;
+  --c-arena-profunda: 201 212 226;
+  --c-espuma: 244 247 251;
+  --c-duna: 58 74 94;
+  --c-tinta: 10 20 36;
+  --c-cochayuyo: 27 58 74;
+  --c-copihue: 192 57 43;
+  --c-copihue-oscuro: 240 122 108;
+  --c-sol: 233 184 90;
+  --c-agua: 111 168 214;
+  --c-quila: 143 175 106;
+  --c-roca: 63 78 96;
+  --c-linea: 159 178 200;
+  --c-ok: 95 208 138;
+  --c-aviso: 242 180 90;
+  --c-peligro: 255 123 123;
+  --c-whatsapp: 21 112 63;
+}
+[data-tema="neon"] [class~="bg-sol"],
+[data-tema="neon"] [class~="bg-copihue"],
+[data-tema="neon"] [class~="bg-copihue-oscuro"],
+[data-tema="neon"] [class~="bg-cochayuyo"],
+[data-tema="neon"] [class~="bg-whatsapp"],
+[data-tema="neon"] [class~="bg-ok"],
+[data-tema="neon"] [class~="bg-peligro"],
+[data-tema="neon"] [class*=" bg-sol/"],
+[data-tema="neon"] [class*=" bg-copihue/"],
+[data-tema="neon"] [class*=" bg-cochayuyo/"],
+[data-tema="neon"] .zona-oscura {
+  --c-arena: 247 235 255;
+  --c-arena-profunda: 228 210 245;
+  --c-espuma: 255 247 255;
+  --c-duna: 74 42 96;
+  --c-tinta: 18 6 42;
+  --c-cochayuyo: 58 20 96;
+  --c-copihue: 200 26 106;
+  --c-copihue-oscuro: 255 95 162;
+  --c-sol: 45 226 230;
+  --c-agua: 0 194 209;
+  --c-quila: 180 240 106;
+  --c-roca: 74 58 96;
+  --c-linea: 185 163 214;
+  --c-ok: 61 220 151;
+  --c-aviso: 255 181 71;
+  --c-peligro: 255 107 129;
+  --c-whatsapp: 21 112 63;
+}
+/* papel (comprobantes, tarjetas blancas, notas): es un objeto, sigue con tinta de día */
+[data-tema="noche"] [class~="bg-white"],
+[data-tema="noche"] [class*="bg-[#f"],
+[data-tema="noche"] [class*="bg-[#e"],
+[data-tema="noche"] .ticket-cuerpo,
+[data-tema="noche"] .ticket-talon,
+[data-tema="noche"] .ticket-cuerpo-v,
+[data-tema="noche"] .ticket-talon-v,
+[data-tema="noche"] .papel,
+[data-tema="neon"] [class~="bg-white"],
+[data-tema="neon"] [class*="bg-[#f"],
+[data-tema="neon"] [class*="bg-[#e"],
+[data-tema="neon"] .ticket-cuerpo,
+[data-tema="neon"] .ticket-talon,
+[data-tema="neon"] .ticket-cuerpo-v,
+[data-tema="neon"] .ticket-talon-v,
+[data-tema="noche"] .carne-perforado,
+[data-tema="neon"] .carne-perforado,
+[data-tema="neon"] .papel {
+  --c-arena: 230 236 233;
+  --c-arena-profunda: 211 221 216;
+  --c-espuma: 247 249 247;
+  --c-duna: 227 207 166;
+  --c-tinta: 15 42 48;
+  --c-cochayuyo: 31 74 61;
+  --c-copihue: 201 58 47;
+  --c-copihue-oscuro: 169 43 34;
+  --c-sol: 244 182 63;
+  --c-agua: 47 111 126;
+  --c-quila: 111 143 58;
+  --c-roca: 70 87 91;
+  --c-linea: 188 201 196;
+  --c-ok: 36 104 63;
+  --c-aviso: 138 82 0;
+  --c-peligro: 168 42 42;
+  --c-whatsapp: 21 112 63;
 }
 
 html {
@@ -89,12 +267,91 @@ select {
   }
 }
 
+/* Rellenos claros (amarillo) y papel: fijan también el COLOR del texto. Los elementos que no declaran
+   color heredan el claro del sitio oscuro; :where() deja la prioridad en cero, así cualquier clase
+   text-* del propio elemento sigue mandando. */
+:where([data-tema="noche"], [data-tema="neon"]) :where([class~="bg-sol"], [class*=" bg-sol/"], [class~="bg-white"], [class*="bg-[#f"], [class*="bg-[#e"], .ticket-cuerpo, .ticket-talon, .ticket-cuerpo-v, .ticket-talon-v, .papel, .carne-perforado:not([class*="text-[#"])) {
+  color: rgb(var(--c-tinta));
+}
+/* Colores que se usan como relleno Y como texto: en los temas oscuros el relleno sigue oscuro, pero
+   como texto sobre el fondo oscuro necesitan una versión clara. Dentro de papeles y rellenos vuelven
+   al color de siempre (--tx-* se redefine ahí). */
+:root { --tx-cochayuyo: var(--c-cochayuyo); --tx-copihue: var(--c-copihue); --tx-whatsapp: var(--c-whatsapp); }
+[data-tema="noche"] { --tx-cochayuyo: 122 205 178; --tx-copihue: 255 140 124; --tx-whatsapp: 96 210 140; }
+[data-tema="neon"] { --tx-cochayuyo: 120 230 200; --tx-copihue: 255 130 190; --tx-whatsapp: 96 220 150; }
+:where([data-tema="noche"], [data-tema="neon"]) :where([class~="bg-sol"], [class*=" bg-sol/"], [class~="bg-white"], [class*="bg-[#f"], [class*="bg-[#e"], .ticket-cuerpo, .ticket-talon, .ticket-cuerpo-v, .ticket-talon-v, .papel, .carne-perforado, .zona-oscura) {
+  --tx-cochayuyo: 31 74 61; --tx-copihue: 201 58 47; --tx-whatsapp: 21 112 63;
+}
+[data-tema="noche"] .text-cochayuyo, [data-tema="neon"] .text-cochayuyo { color: rgb(var(--tx-cochayuyo)); }
+[data-tema="noche"] .text-copihue, [data-tema="neon"] .text-copihue { color: rgb(var(--tx-copihue)); }
+[data-tema="noche"] .text-whatsapp, [data-tema="neon"] .text-whatsapp { color: rgb(var(--tx-whatsapp)); }
+
+/* pizarra chica del pie ("Hoy en el agua"): pizarra del color de la luz de cada tema */
+:root { --pizarra-pie: #24322e; }
+[data-tema="atardecer"] { --pizarra-pie: #33232f; }
+[data-tema="noche"] { --pizarra-pie: #182436; }
+[data-tema="neon"] { --pizarra-pie: #221238; }
+/* "Reglas claras" (membresía): en neón el rosado entero gritaba; va en violeta profundo */
+[data-tema="neon"] .seccion-reglas { background-color: #3a1560; }
+/* cielo sobre el titular: el mismo tono que el velo de la portada en cada tema (lib/luzPortada VELO) */
+:root { --velo: 0 43 90; --velo-2: 0 55 111; }
+[data-tema="atardecer"] { --velo: 44 20 72; --velo-2: 58 26 86; }
+[data-tema="noche"] { --velo: 4 10 30; --velo-2: 7 15 40; }
+[data-tema="neon"] { --velo: 22 4 52; --velo-2: 30 7 66; }
+/* fotos fijas (img quieta: el filtro se aplica una vez) y velo sobre fotos animadas */
+[data-tema="atardecer"] .foto-luz { filter: sepia(0.3) saturate(1.2) hue-rotate(-12deg) brightness(0.95); }
+[data-tema="noche"] .foto-luz { filter: brightness(0.55) saturate(0.6) hue-rotate(10deg); }
+[data-tema="neon"] .foto-luz { filter: brightness(0.65) saturate(1.3) hue-rotate(-35deg); }
+[data-tema="noche"] .foto-luz-suave { filter: brightness(0.82) saturate(0.85); }
+[data-tema="neon"] .foto-luz-suave { filter: brightness(0.86) saturate(0.95); }
+.luz-foto { transition: background 0.7s ease; }
+[data-tema="atardecer"] .luz-foto { background: linear-gradient(180deg, rgba(255,120,40,0.22), rgba(150,50,90,0.2)); }
+[data-tema="noche"] .luz-foto { background: linear-gradient(180deg, rgba(4,12,40,0.62), rgba(8,20,60,0.5)); }
+[data-tema="neon"] .luz-foto { background: linear-gradient(180deg, rgba(80,10,130,0.45), rgba(220,30,140,0.22)); }
+/* fotos de cosas de playa: con la luz del momento (filtro fijo sobre un grupo quieto: barato) */
+[data-tema="atardecer"] .detalles-playa { filter: sepia(0.25) saturate(1.15) brightness(0.96); }
+[data-tema="noche"] .detalles-playa { filter: brightness(0.5) saturate(0.6) hue-rotate(-8deg); }
+[data-tema="neon"] .detalles-playa { filter: brightness(0.62) saturate(1.2) hue-rotate(-25deg); }
 .sombra-palmera {
   /* La palmera está a la derecha, fuera de la pantalla: la sombra se mece desde el tronco */
   transform-origin: 95% 98%;
   animation: sombra-mece 9s ease-in-out infinite alternate;
   will-change: transform;
 }
+/* Pictogramas de tablas y del monigote (catálogo, tarjetas y ficha): tinta del tema; en neón, el
+   rosado del botón Reservar */
+:root { --c-pictograma: var(--c-tinta); }
+[data-tema="neon"] { --c-pictograma: var(--c-copihue); }
+/* Encabezado del catálogo: la tabla bajo el cursor toma el color de Reservar. En neón ya son todas
+   rosadas: las demás quedan más transparentes y la del cursor, entera */
+.quiver-icono { color: rgb(var(--c-pictograma)); }
+.quiver-icono:hover, .quiver-icono:focus-visible { color: rgb(var(--c-copihue)); }
+[data-tema="neon"] .quiver-icono { opacity: 0.5; }
+/* tarjetas y ficha (TuYLaTabla): el monigote y la tabla igual de transparentes; las marcas de tu
+   altura (línea y rayado rojos) quedan enteras encima */
+[data-tema="neon"] .pictograma { fill-opacity: 0.5; }
+[data-tema="neon"] .quiver-icono:hover, [data-tema="neon"] .quiver-icono:focus-visible { opacity: 1; }
+/* Números del plano de la playa (AntesDeIr): colores propios por tema, siempre ficha oscura con número
+   brillante (con los colores del tema, de noche quedaba ficha clara con número amarillo) */
+.marcador-playa {
+  --mk-bg: 15 42 48; --mk-tx: 244 182 63; --mk-borde: 247 249 247; --mk-brillo: 15 42 48;
+  background-color: rgb(var(--mk-bg));
+  color: rgb(var(--mk-tx));
+  border-color: rgb(var(--mk-borde));
+  box-shadow: 0 2px 8px rgb(var(--mk-brillo) / 0.45);
+}
+[data-tema="atardecer"] .marcador-playa { --mk-bg: 58 28 46; --mk-tx: 255 196 107; --mk-borde: 253 244 236; --mk-brillo: 58 28 46; }
+[data-tema="noche"] .marcador-playa { --mk-bg: 8 16 34; --mk-tx: 250 220 140; --mk-borde: 227 234 244; --mk-brillo: 0 0 0; }
+[data-tema="neon"] .marcador-playa { --mk-bg: 18 6 42; --mk-tx: 45 226 230; --mk-borde: 255 90 180; --mk-brillo: 255 90 180; }
+/* Espuma de la orilla sobre la ola: con la misma luz que la espuma de la foto (lib/luzPortada,
+   LUCES_OLA.frente); blanca de mediodía brillaba sola de noche */
+[data-tema="atardecer"] .espuma-orilla { filter: sepia(0.45) saturate(1.5) hue-rotate(-18deg) brightness(0.97); }
+[data-tema="noche"] .espuma-orilla { filter: brightness(0.66) sepia(0.35) hue-rotate(180deg) saturate(1.3); }
+[data-tema="neon"] .espuma-orilla { filter: brightness(0.88) sepia(0.45) hue-rotate(235deg) saturate(1.7); }
+/* En los temas oscuros el multiply no alcanza la arena (queda dentro de su capa) y la sombra se veía
+   del color de la imagen: ahí va negra, que sobre cualquier fondo se lee como sombra */
+[data-tema="noche"] .sombra-palmera,
+[data-tema="neon"] .sombra-palmera { filter: brightness(0); }
 .sombra-palmera-2 {
   /* La otra palmera (imagen en espejo: su tronco sale por la izquierda), a otro ritmo */
   transform-origin: 5% 98%;
@@ -227,6 +484,11 @@ select {
 }
 .paso-ola__capa svg {
   animation: deriva-ola 2.6s linear infinite;
+}
+/* Tapando mientras la página nueva termina de cargar y dibujarse: quieta arriba, la cresta sigue
+   deslizándose (con 'both' de la subida, pero explícito: sin animación volvería abajo) */
+.paso-ola--cubierta .paso-ola__capa {
+  transform: translate3d(0, -80px, 0);
 }
 @keyframes ola-entra {
   from {

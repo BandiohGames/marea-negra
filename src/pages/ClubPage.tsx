@@ -56,7 +56,7 @@ export default function ClubPage() {
   return (
     <div>
       {/* Cabecera */}
-      <section className="relative isolate overflow-hidden bg-[linear-gradient(180deg,#002b5a_0%,#00376f_100%)] text-[#fff4e0]">
+      <section className="relative isolate overflow-hidden bg-[linear-gradient(180deg,rgb(var(--velo))_0%,rgb(var(--velo-2))_100%)] text-[#fff4e0]">
         <div className="mx-auto max-w-6xl px-4 pb-14 pt-8 md:pb-20">
           <p className="ancho-condensado text-[0.9375rem] font-bold uppercase tracking-[0.22em]">{t('Membresía Quila')}</p>
           <h1 className="font-retro mt-3 max-w-3xl text-[2.75rem] leading-[1.02] [text-shadow:0_3px_0_rgba(15,42,48,0.18)] sm:text-[3.75rem]">
@@ -261,11 +261,11 @@ export default function ClubPage() {
       </section>
 
       {/* Reglas claras */}
-      <section className="bg-copihue text-[#fff4e0]" aria-labelledby="t-reglas">
+      <section className="seccion-reglas bg-copihue text-[#fff4e0]" aria-labelledby="t-reglas">
         <div className="mx-auto grid max-w-6xl gap-8 px-4 py-14 md:grid-cols-2 md:py-20">
           <div>
             <h2 id="t-reglas" className="font-display text-[1.875rem] font-extrabold leading-tight">{t('Reglas claras')}</h2>
-            <p className="mt-3 text-[#fff4e0]/85">{t('Para que el club funcione para todos, miembros y quienes arriendan por día.')}</p>
+            <p className="mt-3 text-[#fff4e0]">{t('Para que el club funcione para todos, miembros y quienes arriendan por día.')}</p>
           </div>
           <ul className="space-y-4">
             {[
@@ -276,7 +276,7 @@ export default function ClubPage() {
             ].map(([titulo, texto]) => (
               <li key={titulo} className="border-l-4 border-sol pl-4">
                 <p className="font-bold">{t(titulo)}</p>
-                <p className="text-[0.9375rem] text-[#fff4e0]/85">{t(texto)}</p>
+                <p className="text-[0.9375rem] text-[#fff4e0]">{t(texto)}</p>
               </li>
             ))}
           </ul>

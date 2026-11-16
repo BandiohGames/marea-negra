@@ -370,17 +370,17 @@ function mejorDia(dias: DiaPronostico[], nivel: NivelVeredicto): number | null {
   return max < 0 ? null : puntos.indexOf(max);
 }
 
-/** Sombras de dos palmeras (fuera de la pantalla) que caen SOLO sobre la pizarra: recortadas por el
- *  marco, así se leen proyectadas sobre ella. Grandes y algo más marcadas para notarse en la tiza.
+/** Sombras de dos palmeras (fuera de la pantalla) sobre la pizarra y la arena que la rodea: van en
+ *  un contenedor del mismo tamaño que el marco pero SIN recorte, así siguen por la arena.
  *  Se mecen con una animación de transform (barata). Van encima del pizarrón (z-10), sin tapar clics. */
-function SombrasEnPizarra() {
+function SombrasPalmeras() {
   const base = 'pointer-events-none absolute z-10 select-none mix-blend-multiply';
   return (
     <>
       <img src="/fotos/recortes/sombra-palmera.webp" alt="" aria-hidden="true" decoding="async"
-        className={`sombra-palmera ${base} -right-[16%] -top-[22%] w-[62%] opacity-[0.5]`} />
+        className={`sombra-palmera ${base} -right-[16%] -top-[22%] w-[62%] max-w-none opacity-[0.5]`} />
       <img src="/fotos/recortes/sombra-palmera-2.webp" alt="" aria-hidden="true" decoding="async"
-        className={`sombra-palmera sombra-palmera-2 ${base} -left-[14%] -top-[12%] w-[52%] opacity-[0.42]`} />
+        className={`sombra-palmera sombra-palmera-2 ${base} -left-[14%] -top-[12%] w-[52%] max-w-none opacity-[0.42]`} />
     </>
   );
 }
@@ -444,8 +444,12 @@ export function PizarraDelDia() {
       {/* Marco de madera */}
       {/* La pizarra se abre más que el resto de la página: llega casi a los bordes */}
       <div className="mx-auto mt-6 max-w-[104rem] px-2 sm:px-4 lg:px-6">
+      {/* en celular/tablet la pizarra es tan alta que la sombra subiría hasta el buscador: ahí se
+          recorta al marco, como antes */}
+      <div className="relative overflow-hidden rounded-[10px] lg:overflow-visible">
+      {/* sobre la pizarra y la arena: fuera del marco (que recorta), en una caja de su mismo tamaño */}
+      <SombrasPalmeras />
       <div className="relative overflow-hidden rounded-[10px] p-2.5 sm:p-4" style={MADERA}>
-        <SombrasEnPizarra />
         <div className="relative rounded-[6px] p-3 shadow-[0_0_0_2px_rgba(28,16,8,0.55),0_1px_0_3px_rgba(255,230,200,0.12),inset_0_4px_16px_rgba(0,0,0,0.7),inset_0_-1px_6px_rgba(0,0,0,0.35)] sm:p-6 md:px-8 md:py-6" style={{ ...SUPERFICIE, color: TIZA }}>
           {/* Desde lg: a la izquierda los días, la ventana, los datos, el veredicto y la nota; a la
               derecha la tabla del día a todo el alto (antes empezaba bajo los días y alargaba todo) */}
@@ -588,6 +592,7 @@ export function PizarraDelDia() {
             {estrella !== null && <> {t('La estrella marca el mejor día.')}</>}
           </p>
         </div>
+      </div>
       </div>
       </div>
     </section>

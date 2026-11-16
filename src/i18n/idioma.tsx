@@ -85,7 +85,7 @@ export function ProveedorIdioma({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    document.documentElement.lang = idioma === 'pt' ? 'pt-BR' : idioma === 'en' ? 'en' : 'es-CL';
+    document.documentElement.lang = idioma === 'pt' ? 'pt-BR' : idioma === 'en' ? 'en' : 'es';
   }, [idioma]);
 
   const valor = useMemo<ContextoIdioma>(() => {

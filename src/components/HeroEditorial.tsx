@@ -60,7 +60,7 @@ export function HeroEditorial() {
       </div>
       {/* ===== Portada con una foto real de playa: cielo, mar y arena. El rack queda clavado en la
           arena de la foto. Arriba, el cielo se continúa con el mismo azul profundo de la foto. ===== */}
-      <div className="relative isolate bg-[linear-gradient(180deg,#002b5a_0%,#00376f_100%)]">
+      <div className="relative isolate" style={{ background: 'linear-gradient(180deg, rgb(var(--velo)) 0%, rgb(var(--velo-2)) 100%)' }}>
         {/* Titular y texto en crema sobre el azul profundo del cielo */}
         <div className="mx-auto max-w-5xl px-4 pb-14 pt-14 text-center md:pb-24 md:pt-20">
           <p className="ancho-condensado text-[0.9375rem] font-bold uppercase tracking-[0.22em] text-[#fff4e0]">
@@ -79,7 +79,7 @@ export function HeroEditorial() {
             <Link to="/tablas" className={`${btnPrimario} whitespace-nowrap`}>{t('Explorar quiver en arriendo')}</Link>
             <Link
               to="/escuela"
-              className="inline-flex min-h-12 items-center justify-center whitespace-nowrap rounded-md border-2 border-[#fff4e0] bg-[#002b5a]/60 px-6 text-[0.9375rem] font-bold text-[#fff4e0] transition-colors hover:bg-[#fff4e0] hover:text-tinta"
+              className="inline-flex min-h-12 items-center justify-center whitespace-nowrap rounded-md border-2 border-[#fff4e0] bg-[rgb(var(--velo)/0.6)] px-6 text-[0.9375rem] font-bold text-[#fff4e0] transition-colors hover:bg-[#fff4e0] hover:text-tinta"
             >
               {t('Ver programas de escuela')}
             </Link>

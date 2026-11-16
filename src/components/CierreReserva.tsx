@@ -51,7 +51,7 @@ export function CierreReserva() {
 
   return (
     <section
-      className="overflow-hidden text-tinta shadow-[inset_0_10px_14px_-10px_rgba(60,40,20,0.45)]"
+      className="papel foto-luz-suave overflow-hidden text-tinta shadow-[inset_0_10px_14px_-10px_rgba(60,40,20,0.45)]"
       style={{
         // El mostrador del local: madera clara real (foto CC0), con un velo crema para que el texto se lea
         backgroundColor: '#e9dcc6',

@@ -152,7 +152,7 @@ function Cuerpo({ tabla, color, clipId, realista = false }: { tabla: Tabla; colo
           <line x1={cx} y1={0} x2={cx} y2={L} stroke={trazo} strokeWidth={1} vectorEffect="non-scaling-stroke" opacity={0.55} />
         )}
       </g>
-      <path d={d} fill="none" stroke={realista ? 'rgba(15,42,48,0.7)' : '#0F2A30'} strokeWidth={realista ? 1.2 : 1.5} vectorEffect="non-scaling-stroke" />
+      <path d={d} fill="none" style={{ stroke: realista ? 'rgb(var(--c-tinta) / 0.7)' : 'rgb(var(--c-tinta))' }} strokeWidth={realista ? 1.2 : 1.5} vectorEffect="non-scaling-stroke" />
     </>
   );
 }
@@ -205,7 +205,7 @@ export function SiluetaVertical({ tabla, escala, resaltada = false, className = 
         // Los trazos van detrás de la tabla, así que solo asoma su mitad exterior y la tabla
         // conserva su tamaño y su color.
         <g fill="none" strokeLinejoin="round" vectorEffect="non-scaling-stroke">
-          <path d={d} stroke="#0F2A30" strokeWidth={11} vectorEffect="non-scaling-stroke" />
+          <path d={d} style={{ stroke: 'rgb(var(--c-tinta))' }} strokeWidth={11} vectorEffect="non-scaling-stroke" />
           <path d={d} stroke="#F7F9F7" strokeWidth={6} vectorEffect="non-scaling-stroke" />
         </g>
       )}
@@ -268,7 +268,7 @@ function Persona({ h }: { h: number }) {
   const s = h / (AIGA.abajo - AIGA.arriba);
   const cx = (AIGA.izq + AIGA.der) / 2;
   return (
-    <g transform={`scale(${s}) translate(${-cx} ${-AIGA.abajo})`} fill="#0F2A30">
+    <g className="pictograma" transform={`scale(${s}) translate(${-cx} ${-AIGA.abajo})`} style={{ fill: 'rgb(var(--c-pictograma))' }}>
       <path d={AIGA_CUERPO} />
       <ellipse cx={AIGA.cabeza.cx} cy={AIGA.cabeza.cy} rx={AIGA.cabeza.rx} ry={AIGA.cabeza.ry} />
     </g>
@@ -280,7 +280,6 @@ function Persona({ h }: { h: number }) {
  * La escala es fija para que en el catálogo todas las tarjetas se comparen entre sí.
  */
 export function TuYLaTabla({ tabla, estatura, pxPorCm, className = '' }: { tabla: Tabla; estatura: number; pxPorCm: number; className?: string }) {
-  const id = useId();
   const idRecorte = useId();
   const L = tabla.largoCm;
   const W = tabla.anchoCm;
@@ -335,7 +334,8 @@ export function TuYLaTabla({ tabla, estatura, pxPorCm, className = '' }: { tabla
             </g>
           </>
         )}
-        <Cuerpo tabla={tabla} color={colorDe(tabla)} clipId={id} />
+        {/* Pictograma igual que la persona: plana, sin contorno y del mismo color (sigue al tema) */}
+        <path className="pictograma" d={contorno(tabla)} style={{ fill: 'rgb(var(--c-pictograma))' }} />
         {sobra && (
           <>
             <defs>
@@ -351,7 +351,6 @@ export function TuYLaTabla({ tabla, estatura, pxPorCm, className = '' }: { tabla
             </defs>
             {/* El pedazo de tabla que queda por encima de ti */}
             <rect x={-1} y={-1} width={W + 2} height={yTu + 1} fill={`url(#${idRecorte}-r)`} clipPath={`url(#${idRecorte})`} />
-            <path d={contorno(tabla)} fill="none" stroke="#0F2A30" strokeWidth={1.5} vectorEffect="non-scaling-stroke" />
           </>
         )}
         {/* Tu altura sobre la tabla: línea firme */}

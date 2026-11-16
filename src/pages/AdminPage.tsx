@@ -1,4 +1,5 @@
 import { useMemo, useState, type FormEvent } from 'react';
+import { useForzarDia } from '../lib/tema';
 import { Link, useSearchParams } from 'react-router-dom';
 import { CalendarDays, ClipboardList, LayoutDashboard, LogOut, QrCode, Waves } from 'lucide-react';
 import { datosPanel } from '../lib/simulacion';
@@ -78,6 +79,7 @@ const VISTAS = [
 type Vista = (typeof VISTAS)[number]['id'];
 
 export default function AdminPage() {
+  useForzarDia();
   const { t, locale } = useIdioma();
   fijarLocalePanel(locale);
   const [dentro, setDentro] = useState(sesionActiva);

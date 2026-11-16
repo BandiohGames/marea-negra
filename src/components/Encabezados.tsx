@@ -3,7 +3,17 @@ import { Link } from 'react-router-dom';
 import { TABLAS } from '../data';
 import { useIdioma } from '../i18n/idioma';
 import { formatoLargo, useUnidades } from '../lib/estatura';
-import { SiluetaVertical } from './Silueta';
+import { contorno } from './Silueta';
+import type { Tabla } from '../data';
+
+/** Tabla de pie como pictograma: plana, sin contorno, del color de los pictogramas del tema. */
+function TablaIcono({ tabla, escala }: { tabla: Tabla; escala: number }) {
+  return (
+    <svg viewBox={`0 0 ${tabla.anchoCm} ${tabla.largoCm}`} width={tabla.anchoCm * escala} height={tabla.largoCm * escala} className="block" aria-hidden="true" focusable="false">
+      <path d={contorno(tabla)} style={{ fill: 'currentColor' }} />
+    </svg>
+  );
+}
 
 // Encabezados propios de las páginas interiores (antes los tres usaban la misma foto difuminada).
 
@@ -18,10 +28,12 @@ export function QuiverDePie() {
       {/* pt-3: al pasar el cursor la tabla sube 6 px; sin ese aire, las más largas se cortaban arriba
           (el contenedor con scroll horizontal también recorta en vertical) */}
       <div className="-mx-4 overflow-x-auto px-4 pt-3 [scrollbar-width:thin]">
+        {/* Pictogramas, como la comparación de cada tarjeta: las tablas a la misma escala y del mismo
+            color. Al pasar el cursor, la tabla toma el color de Reservar (index.css, .quiver-icono) */}
         <div className="flex min-w-max items-end justify-center gap-2 border-b-[3px] border-[#d9c7b0] pb-0.5 sm:gap-3">
           {ordenadas.map((tb) => (
-            <Link key={tb.slug} to={`/tablas/${tb.slug}`} aria-label={tb.nombre} title={tb.nombre} className="block transition-transform hover:-translate-y-1.5">
-              <SiluetaVertical tabla={tb} escala={0.5} />
+            <Link key={tb.slug} to={`/tablas/${tb.slug}`} aria-label={tb.nombre} title={tb.nombre} className="quiver-icono block transition-[transform,color,opacity] hover:-translate-y-1.5">
+              <TablaIcono tabla={tb} escala={0.5} />
             </Link>
           ))}
         </div>

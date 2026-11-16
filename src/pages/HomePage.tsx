@@ -95,7 +95,7 @@ const ARENA_PLAYA = GEOMETRIA.arena;
  *  Pocas y chicas, en grupitos con piedras. Solo desde tablet (los de arriba, desde xl). */
 const DETALLES: { src: string; clase: string; ancho: number; giro: number }[] = [
   // arriba, junto al buscador y al título (solo en pantallas anchas: ahí sobra margen)
-  { src: 'galleta-mar', clase: 'hidden xl:block left-[2.5vw] top-[40px]', ancho: 66, giro: 12 },
+  { src: 'concha-rayada', clase: 'hidden xl:block left-[3vw] top-[52px]', ancho: 34, giro: -38 },
   { src: 'piedra-2', clase: 'hidden xl:block left-[8.5vw] top-[96px]', ancho: 18, giro: 0 },
   { src: 'piedra-4', clase: 'hidden xl:block left-[1.5vw] top-[132px]', ancho: 13, giro: 40 },
   { src: 'estrellita-1', clase: 'hidden xl:block right-[8vw] top-[34px]', ancho: 30, giro: 18 },
@@ -106,12 +106,12 @@ const DETALLES: { src: string; clase: string; ancho: number; giro: number }[] = 
   { src: 'piedra-3', clase: 'left-[12.5vw] bottom-[44px]', ancho: 15, giro: 0 },
   { src: 'concha-rayada', clase: 'left-[19vw] bottom-[24px]', ancho: 38, giro: 62 },
   { src: 'concha-naranja', clase: 'right-[22vw] bottom-[34px]', ancho: 30, giro: -28 },
-  { src: 'estrellita-2', clase: 'right-[15vw] bottom-[54px]', ancho: 26, giro: 8 },
+  { src: 'estrellita-1', clase: 'right-[15vw] bottom-[54px]', ancho: 24, giro: 47 },
   { src: 'chancla', clase: 'right-[6vw] bottom-[4px]', ancho: 50, giro: 72 },
 ];
 function DetallesPlaya() {
   return (
-    <div className="pointer-events-none absolute inset-0 z-0 hidden select-none md:block" aria-hidden="true">
+    <div className="detalles-playa pointer-events-none absolute inset-0 z-0 hidden select-none md:block" aria-hidden="true">
       {DETALLES.map((x) => (
         <img
           key={x.src + x.clase}
@@ -171,7 +171,7 @@ export default function HomePage() {
           deshace en la espuma de la foto (la orilla). El borde de ola verde de la escuela va montado
           sobre la foto, así la foto queda siempre bajo el agua. */}
       <OlaSurfista colorArriba={ARENA_PLAYA}>
-        <DivisorOla color="#1F4A3D" />
+        <DivisorOla />
       </OlaSurfista>
 
       {/* Escuela */}

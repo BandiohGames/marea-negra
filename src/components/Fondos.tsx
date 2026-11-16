@@ -168,10 +168,18 @@ function BordeEspuma({ color, orilla = false }: { color: string; orilla?: boolea
       {orilla ? (
         // Orilla: una sola imagen con la arena (borde nítido) y, pegada a su borde, espuma REAL sacada
         // de la misma foto de la ola, que se rompe en burbujas y gotas sobre la ola (ver CREDITOS.md)
-        <image href="/fotos/fondos/espuma-orilla.webp" x="0" y="0" width={ANCHO_ESPUMA} height="190" preserveAspectRatio="none" />
+        // La arena va aparte (máscara + color del tema) para que empalme con la arena de la página en
+        // cualquier luz; encima, la espuma sola
+        <>
+          <mask id={`${id}-arena`} maskUnits="userSpaceOnUse" x="0" y="0" width={ANCHO_ESPUMA} height="190">
+            <image href="/fotos/fondos/espuma-orilla-arena.webp" x="0" y="0" width={ANCHO_ESPUMA} height="190" preserveAspectRatio="none" />
+          </mask>
+          <rect x="0" y="0" width={ANCHO_ESPUMA} height="190" mask={`url(#${id}-arena)`} style={{ fill: color }} />
+          <image className="espuma-orilla" href="/fotos/fondos/espuma-orilla-espuma.webp" x="0" y="0" width={ANCHO_ESPUMA} height="190" preserveAspectRatio="none" />
+        </>
       ) : (
         /* Cuerpo de espuma: el color de la página con borde de burbujas */
-        <g fill={color} filter={`url(#${id}-suave)`}>
+        <g style={{ fill: color }} filter={`url(#${id}-suave)`}>
           <path d={ESPUMA.d} />
           {ESPUMA.burbujas.map((b, i) => (
             <circle key={i} cx={b.x} cy={b.y} r={b.r} />

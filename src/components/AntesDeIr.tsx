@@ -28,7 +28,9 @@ export function FotoPlaya({ leyenda, puntos, leyendaDerecha = false }: { leyenda
   const { t } = useIdioma();
   return (
     <figure className="m-0">
-      <div className="relative overflow-hidden rounded-2xl bg-arena">
+      {/* z-[36]: por encima de la capa de luz del tema (CapaLuz, z-35) y por debajo del menú (z-40):
+          la foto se ve tal cual en todos los temas */}
+      <div className="relative z-[36] overflow-hidden rounded-2xl bg-arena">
         <img
           src="/fotos/playa-ferrugem.jpg"
           width={1632}
@@ -41,7 +43,7 @@ export function FotoPlaya({ leyenda, puntos, leyendaDerecha = false }: { leyenda
         {PUNTOS.filter((p) => !puntos || puntos.includes(p.n)).map((p) => (
           <span
             key={p.n}
-            className="absolute flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-espuma bg-tinta text-[0.9375rem] font-black text-sol shadow-[0_2px_8px_rgba(15,42,48,0.45)]"
+            className="absolute flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center marcador-playa rounded-full border-2 text-[0.9375rem] font-black"
             style={{ left: `${p.x}%`, top: `${p.y}%` }}
             aria-hidden="true"
           >
@@ -85,7 +87,7 @@ export function AntesDeIr() {
           <ol className="space-y-4">
             {PUNTOS.map((p) => (
               <li key={p.n} className="grid grid-cols-[auto_1fr] gap-x-3">
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-tinta text-[0.875rem] font-black text-sol" aria-hidden="true">{p.n}</span>
+                <span className="flex h-8 w-8 items-center justify-center marcador-playa rounded-full text-[0.875rem] font-black" aria-hidden="true">{p.n}</span>
                 <div>
                   <p className="font-bold leading-tight">{t(p.titulo)}</p>
                   <p className="text-[0.9375rem] text-roca">{t(p.texto)}</p>

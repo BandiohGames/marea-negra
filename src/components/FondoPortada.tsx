@@ -1,12 +1,14 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useAnimaciones } from '../lib/animaciones';
+import { useTema } from '../lib/tema';
+import { ASTRO, VELO, VELO_FUERZA, iluminar, type TipoCapa } from '../lib/luzPortada';
 
 // Fondo de la portada: «recortes de revista». La foto de la playa (Seychelles, CC0) cortada en
 // piezas de papel (cielo, franjas de mar, arena, orilla) y dos palmeras reales, todo dibujado en un
 // solo <canvas> con oleaje y hojas que se mecen.
 
 /** Geometría del escenario: alto, dónde está la orilla y el horizonte (en % del alto) y la arena. */
-export const GEOMETRIA = { alto: 'max(66.67vw, 640px)', orilla: 0.75, horizonte: 47, arena: '#e3d3c8' };
+export const GEOMETRIA = { alto: 'max(66.67vw, 640px)', orilla: 0.75, horizonte: 47, arena: 'var(--arena-playa)' }; // color por tema (index.css)
 
 /** Quieto si el sistema pide menos movimiento, hay ahorro de datos o las animaciones están apagadas. */
 function useQuieto() {
@@ -150,6 +152,8 @@ export function Parallax({ capas, quieto, arena, fondo, horizonte, palmeras }: {
   // Animación en bucle (nubes que derivan, mar y espuma que van y vienen), sin seguir al mouse ni
   // al scroll; se pausa si la portada no se ve, la ventana no tiene el foco o la pestaña está oculta.
   const lienzo = useRef<HTMLCanvasElement>(null);
+  // La luz del tema se hornea en cada pieza (ver lib/luzPortada): cambiar de tema rehace las piezas
+  const [tema] = useTema();
   // Al volver a la portada se pinta al instante el último cuadro (sin fundido desde el papel kraft)
   const [listo, setListo] = useState(() => !!instantanea);
   useLayoutEffect(() => {
@@ -179,15 +183,16 @@ export function Parallax({ capas, quieto, arena, fondo, horizonte, palmeras }: {
       // Velo del cielo (el mismo de la foto fija): oscurece la parte alta y se apaga en el horizonte
       velo = ctx.createLinearGradient(0, 0, 0, H);
       const hz = horizonte / 100;
-      velo.addColorStop(0, 'rgba(0,43,90,0.95)');
-      velo.addColorStop(hz * 0.42, 'rgba(0,43,90,0.8)');
-      velo.addColorStop(hz * 0.7, 'rgba(0,43,90,0.45)');
-      velo.addColorStop(hz * 0.89, 'rgba(0,43,90,0.12)');
-      velo.addColorStop(hz, 'rgba(0,43,90,0)');
+      const v = VELO[tema], k = VELO_FUERZA[tema];
+      velo.addColorStop(0, `rgba(${v},${0.95 * k})`);
+      velo.addColorStop(hz * 0.42, `rgba(${v},${0.8 * k})`);
+      velo.addColorStop(hz * 0.7, `rgba(${v},${0.45 * k})`);
+      velo.addColorStop(hz * 0.89, `rgba(${v},${0.12 * k})`);
+      velo.addColorStop(hz, `rgba(${v},0)`);
       // Fundido de arriba al azul del cielo (va dentro del lienzo, bajo las palmeras)
       fundido = ctx.createLinearGradient(0, 0, 0, H * 0.16);
-      fundido.addColorStop(0, 'rgba(0,43,90,1)');
-      fundido.addColorStop(1, 'rgba(0,43,90,0)');
+      fundido.addColorStop(0, `rgba(${VELO[tema]},1)`);
+      fundido.addColorStop(1, `rgba(${VELO[tema]},0)`);
     };
     let fundido: CanvasGradient | null = null;
     const ponerVelo = () => {
@@ -206,6 +211,19 @@ export function Parallax({ capas, quieto, arena, fondo, horizonte, palmeras }: {
     };
     const hornear = () => {
       const { ew, eh } = geometria();
+      // Luz del tema sobre una pieza ya dibujada: el astro y el horizonte en coordenadas de la pieza
+      const A = ASTRO[tema];
+      const luz = (o: HTMLCanvasElement, c: Capa, i: number, lw: number, ox: number) => {
+        const tipo: TipoCapa | null = c.src.includes('cielo') ? 'cielo' : c.src.includes('/mar') ? 'mar' : c.src.includes('orilla') ? 'orilla' : c.src.includes('arena') ? 'arena' : null;
+        if (!tipo) return;
+        iluminar(o, tema, tipo, {
+          astroX: ox + ((A.x - (c.izq ?? 0)) / (c.ancho ?? 100)) * lw,
+          astroY: ((A.y - c.top) / 100) * eh,
+          horizonteY: ((horizonte - c.top) / 100) * eh,
+          radio: (A.r / 100) * ew,
+          semilla: 7 + i * 13,
+        });
+      };
       horneadas = capas.map((c, i) => {
         const im = imgs[i];
         if (!im.complete || !im.naturalWidth) return null;
@@ -227,11 +245,13 @@ export function Parallax({ capas, quieto, arena, fondo, horizonte, palmeras }: {
           oc.scale(-1, 1);
           oc.drawImage(im, 0, 0, Math.ceil(lw), Math.ceil(lh));
           oc.restore();
+          luz(o, c, i, lw, 0);
           return { cv: o, dx: 0, dy: 0 };
         }
         oc.translate(bw / 2, bh / 2);
         if (rad) oc.rotate(rad);
         oc.drawImage(im, -lw / 2, -lh / 2, lw, lh);
+        luz(o, c, i, lw, (bw - lw) / 2);
         return { cv: o, dx: (lw - bw) / 2, dy: (lh - bh) / 2 };
       });
       // Palmera: cada pieza (tronco, hojas, centro) ya escalada al tamaño en que se dibuja
@@ -244,6 +264,7 @@ export function Parallax({ capas, quieto, arena, fondo, horizonte, palmeras }: {
             o.width = Math.max(1, Math.round(sw * sc)); o.height = Math.max(1, Math.round(sh * sc));
             const oc = o.getContext('2d');
             if (oc) { oc.imageSmoothingQuality = 'high'; oc.drawImage(src, sx, sy, sw, sh, 0, 0, o.width, o.height); }
+            iluminar(o, tema, 'palma', { astroX: 0, astroY: 0, horizonteY: 0, radio: 1, semilla: 1 });
             return o;
           };
           return { sc, piezas: PALMA[ancho].piezas.map(([, ax, aw, ah]) => esc(palmaAtlas!, ax, 0, aw, ah)) };
@@ -449,15 +470,15 @@ export function Parallax({ capas, quieto, arena, fondo, horizonte, palmeras }: {
       window.removeEventListener('blur', foco);
       document.removeEventListener('visibilitychange', foco);
     };
-  }, [quieto, capas, fondo, horizonte, palmeras]);
+  }, [quieto, capas, fondo, horizonte, palmeras, tema]);
 
   return (
-    <div className="absolute inset-0 overflow-hidden" style={{ background: '#002b5a' }}>
+    <div className="absolute inset-0 overflow-hidden" style={{ background: 'rgb(var(--velo))' }}>
       {/* Mientras cargan las capas se ve la foto fija; el lienzo aparece cuando ya tiene la escena */}
       {!listo && <div className="absolute inset-0" style={{ background: `linear-gradient(180deg, #002b5a 0%, #0b4d7a ${horizonte}%, #6fb4bf ${horizonte + 6}%, ${arena} ${horizonte + 22}%)` }} />}
       <canvas ref={lienzo} className={`absolute inset-0 h-full w-full transition-opacity ${instantanea ? 'duration-0' : 'duration-500'} ${listo ? 'opacity-100' : 'opacity-0'}`} aria-hidden="true" />
       {/* Fundido fijo abajo (a la arena); el de arriba lo dibuja el lienzo */}
-      {!listo && <div className="absolute inset-x-0 top-0 h-[16%] bg-gradient-to-b from-[#002b5a] to-transparent" />}
+      {!listo && <div className="absolute inset-x-0 top-0 h-[16%] bg-gradient-to-b from-[rgb(var(--velo))] to-transparent" />}
       <div className="absolute inset-x-0 bottom-0 h-[10%]" style={{ background: `linear-gradient(to top, ${arena}, transparent)` }} />
     </div>
   );

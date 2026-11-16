@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useForzarDia } from '../lib/tema';
 import { Link, useSearchParams } from 'react-router-dom';
 import { CalendarCheck, Delete, LayoutGrid, LogOut, PackageCheck, ScanLine } from 'lucide-react';
 import { datosPanel, type UnidadPanel } from '../lib/simulacion';
@@ -79,6 +80,7 @@ function Pin({ onEntrar }: { onEntrar: () => void }) {
 }
 
 export default function MostradorPage() {
+  useForzarDia();
   const { t } = useIdioma();
   const [dentro, setDentro] = useState(leerSesion);
   const [params, setParams] = useSearchParams();

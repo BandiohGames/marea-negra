@@ -1,10 +1,11 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { Suspense, useContext, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { useUnidades } from '../lib/estatura';
 import { cardinal, usePronostico } from '../lib/pronostico';
 import { Link, NavLink, UNSAFE_LocationContext, useLocation, useNavigationType, useOutlet } from 'react-router-dom';
-import { CircleUserRound, Menu, Moon, ShoppingBag, Sparkles, Sun, Sunset, Volume2, VolumeX, X } from 'lucide-react';
-import { LUZ, TEMAS, useTema, type Tema } from '../lib/tema';
-import { useSonido } from '../lib/sonido';
+import { CircleUserRound, Menu, Moon, ShoppingBag, Sparkles, Sun, Sunset, Volume1, Volume2, VolumeX, X } from 'lucide-react';
+import { LUZ, MUESTRA, TEMAS, useTema, type Tema } from '../lib/tema';
+import { sonarPasoOla, useSonido, useVolumen } from '../lib/sonido';
+import { useTituloPagina } from '../lib/tituloPagina';
 import { enlaceWhatsApp } from '../lib/whatsapp';
 import { CONDICIONES, NEGOCIO } from '../data';
 import { useAbiertoAhora } from '../lib/horario';
@@ -35,8 +36,27 @@ const irAlInicioOAncla = (hash: string, suave = false) => {
 // Sin movimiento: el sistema lo pide o la persona pausó las animaciones (botón de la barra)
 const sinMovimiento = () => typeof window !== 'undefined' && (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !animacionesActivas());
 
-const ENTRA_MS = 460; // la ola sube y cubre (animación de 440 ms)
-const SALE_MS = 700; // la ola sigue de largo y deja ver la página nueva
+// La ola sube y cubre (animación CSS de 440 ms; se espera su fin real, con este tope por si el
+// navegador no avisa), espera tapando hasta que la página nueva está dibujada (con tope) y sigue de largo.
+const ENTRA_TOPE_MS = 700;
+const CUBIERTA_TOPE_MS = 1600;
+const SALE_MS = 640;
+
+/** Avisa cuando su Suspense terminó de cargar y React dibujó la página (va dentro del mismo límite). */
+function AvisoListo({ ruta, alListo }: { ruta: string; alListo: (ruta: string) => void }) {
+  useEffect(() => { alListo(ruta); }, [ruta, alListo]);
+  return null;
+}
+/** Espera a que las imágenes que ya se ven en pantalla estén decodificadas (con tope). */
+function imagenesVisibles(tope: number) {
+  const alto = window.innerHeight;
+  const imgs = Array.from(document.querySelectorAll<HTMLImageElement>('main img')).filter((im) => {
+    const r = im.getBoundingClientRect();
+    return r.bottom > 0 && r.top < alto && r.width > 0 && im.loading !== 'lazy';
+  });
+  const todas = Promise.all(imgs.map((im) => (im.complete ? Promise.resolve() : im.decode().catch(() => undefined))));
+  return Promise.race([todas, new Promise((ok) => window.setTimeout(ok, tope))]);
+}
 
 /** Borde de ola para la transición (dos crestas por ancho, se desliza en horizontal). */
 function BordeOla({ abajo = false, color }: { abajo?: boolean; color: string }) {
@@ -62,7 +82,8 @@ function TransicionOla() {
   const tipoNavegacion = useNavigationType();
   const outlet = useOutlet();
   const [rutaMostrada, setRutaMostrada] = useState(pathname);
-  const [fase, setFase] = useState<'quieta' | 'entra' | 'sale'>('quieta');
+  const [fase, setFase] = useState<'quieta' | 'entra' | 'cubierta' | 'sale'>('quieta');
+  const contextoVivo = useContext(UNSAFE_LocationContext);
   // Último contenido vivo de la página que se está mostrando (y su ubicación): es lo que se ve
   // mientras sube la ola. La ubicación se congela para que esa página no lea la dirección nueva
   // (si no, por ejemplo, "Ingresar" perdía su ?volver= y redirigía a otro lado).
@@ -80,19 +101,46 @@ function TransicionOla() {
       irAlInicioOAncla(ubicacion.hash);
       return;
     }
+    // si ya estaba tapando (clic durante la transición), no vuelve a subir: cambia ahí mismo
+    if (fase === 'cubierta' || fase === 'sale') {
+      cubrir.current();
+      return;
+    }
     setFase('entra');
-    const cubre = window.setTimeout(() => {
-      setRutaMostrada(pathname);
-      irAlInicioOAncla(ubicacion.hash);
-      setFase('sale');
-    }, ENTRA_MS);
-    const termina = window.setTimeout(() => setFase('quieta'), ENTRA_MS + SALE_MS);
-    return () => {
-      window.clearTimeout(cubre);
-      window.clearTimeout(termina);
-    };
+    sonarPasoOla();
+    const tope = window.setTimeout(() => cubrir.current(), ENTRA_TOPE_MS);
+    return () => window.clearTimeout(tope);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname]);
+
+  // La ola cubre: se cambia la página por debajo y se espera a que esté lista antes de destapar
+  const cubrir = useRef(() => {});
+  cubrir.current = () => {
+    // una sola vez por cambio (avisan el fin de la animación y el tope)
+    if (fase !== 'entra' && pathname === rutaMostrada) return;
+    setRutaMostrada(pathname);
+    irAlInicioOAncla(ubicacion.hash);
+    setFase('cubierta');
+  };
+  const [lista, setLista] = useState('');
+  useEffect(() => {
+    if (fase !== 'cubierta') return;
+    let vivo = true;
+    const destapar = () => { if (vivo) setFase('sale'); };
+    const tope = window.setTimeout(destapar, CUBIERTA_TOPE_MS);
+    if (lista === rutaMostrada) {
+      // dos cuadros para que el navegador pinte la página nueva, y sus imágenes a la vista
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        void imagenesVisibles(450).then(() => requestAnimationFrame(destapar));
+      }));
+    }
+    return () => { vivo = false; window.clearTimeout(tope); };
+  }, [fase, lista, rutaMostrada]);
+  useEffect(() => {
+    if (fase !== 'sale') return;
+    const fin = window.setTimeout(() => setFase('quieta'), SALE_MS + 40);
+    return () => window.clearTimeout(fin);
+  }, [fase]);
 
   // Ancla dentro de la misma página (por ejemplo, desde el pie en el inicio): baja suave hasta ella
   useEffect(() => {
@@ -100,21 +148,32 @@ function TransicionOla() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ubicacion.hash, ubicacion.key]);
 
-  // Si la ruta mostrada es la actual se usa el contenido vivo; si no, el último de la página anterior.
-  const contenido =
-    pathname === rutaMostrada ? (
-      outlet
-    ) : (
-      <UNSAFE_LocationContext.Provider value={{ location: ubicacionVieja.current, navigationType: tipoNavegacion }}>
-        {ultimo.current}
-      </UNSAFE_LocationContext.Provider>
-    );
+  // Si la ruta mostrada es la actual se usa el contenido vivo; si no, el último de la página anterior
+  // con su ubicación congelada. El envoltorio es SIEMPRE el mismo (solo cambia su valor): si cambiara,
+  // React volvía a montar la página vieja al hacer clic y se veía un destello (la portada se redibujaba).
+  const vigente = pathname === rutaMostrada;
+  const contenido = (
+    <UNSAFE_LocationContext.Provider value={vigente ? contextoVivo : { location: ubicacionVieja.current, navigationType: tipoNavegacion }}>
+      {/* mientras carga la página nueva (rutas en trozos aparte) la ola la tapa; avisa al estar lista */}
+      <Suspense fallback={<div className="min-h-[60vh]" aria-busy="true" />}>
+        <AvisoListo key={rutaMostrada} ruta={rutaMostrada} alListo={setLista} />
+        {vigente ? outlet : ultimo.current}
+      </Suspense>
+    </UNSAFE_LocationContext.Provider>
+  );
 
   return (
     <>
       {contenido}
       {fase !== 'quieta' && (
-        <div className={`paso-ola no-imprimir ${fase === 'entra' ? 'paso-ola--entra' : 'paso-ola--sale'}`} aria-hidden="true">
+        <div
+          className={`paso-ola no-imprimir paso-ola--${fase}`}
+          aria-hidden="true"
+          onAnimationEnd={(e) => {
+            // fin real de la subida de la capa delantera (no las crestas, que se deslizan en bucle)
+            if (fase === 'entra' && e.animationName === 'ola-entra' && (e.target as HTMLElement).classList.contains('paso-ola__capa--delante')) cubrir.current();
+          }}
+        >
           {/* Espuma detrás (asoma como cresta al subir y queda como estela al irse) y mar delante */}
           <div className="paso-ola__capa paso-ola__capa--atras">
             <BordeOla color="#F7F9F7" />
@@ -271,7 +330,7 @@ export function MenuMoneda({ claro = false }: { claro?: boolean }) {
           role="listbox"
           aria-label={t('Moneda')}
           onKeyDown={teclas}
-          className={`aviso-entra absolute z-50 mt-2 w-[17rem] overflow-hidden rounded-2xl border border-arena/15 bg-tinta p-1.5 text-arena shadow-[0_14px_40px_rgba(15,42,48,0.35)] right-0`}
+          className={`zona-oscura aviso-entra absolute z-50 mt-2 w-[17rem] overflow-hidden rounded-2xl border border-arena/15 bg-tinta p-1.5 text-arena shadow-[0_14px_40px_rgba(15,42,48,0.35)] right-0`}
         >
           {MONEDAS.map((m, i) => {
             const elegida = m.valor === moneda;
@@ -312,7 +371,8 @@ export function SelectoresUtiles({ claro = false }: { claro?: boolean }) {
     { valor: 'en', etiqueta: 'EN', nombre: 'English' },
   ];
   return (
-    <div className="flex items-center gap-4">
+    // en el menú del celular (claro) la fila no cabe entera: pasa a dos líneas en vez de perder botones
+    <div className={`flex items-center ${claro ? 'flex-wrap gap-x-3 gap-y-2' : 'gap-4'}`}>
       <div role="group" aria-label={t('Idioma')} className="flex items-center">
         {idiomas.map((o, i) => (
           <span key={o.valor} className="flex items-center">
@@ -332,9 +392,12 @@ export function SelectoresUtiles({ claro = false }: { claro?: boolean }) {
         ))}
       </div>
       <MenuMoneda claro={claro} />
-      <MenuTema claro={claro} />
-      <BotonSonido claro={claro} />
-      <BotonAnimaciones claro={claro} />
+      {/* luz, sonido y animaciones van juntos: si la fila se parte, bajan los tres */}
+      <div className={`flex items-center ${claro ? 'gap-3' : 'gap-4'}`}>
+        <MenuTema claro={claro} />
+        <BotonSonido claro={claro} />
+        <BotonAnimaciones claro={claro} />
+      </div>
     </div>
   );
 }
@@ -371,7 +434,7 @@ function MenuTema({ claro = false }: { claro?: boolean }) {
         </span>
       </button>
       {abierto && (
-        <div role="group" aria-label={t('Iluminación')} className="aviso-entra absolute right-0 z-50 mt-2 w-52 rounded-2xl border border-arena/15 bg-tinta p-1.5 text-arena shadow-[0_14px_40px_rgba(15,42,48,0.35)]">
+        <div role="group" aria-label={t('Iluminación')} className="zona-oscura aviso-entra absolute right-0 z-50 mt-2 w-52 rounded-2xl border border-arena/15 bg-tinta p-1.5 text-arena shadow-[0_14px_40px_rgba(15,42,48,0.35)]">
           {TEMAS.map((x) => {
             const I = ICONO_TEMA[x];
             return (
@@ -384,8 +447,8 @@ function MenuTema({ claro = false }: { claro?: boolean }) {
               >
                 {/* muestra de la luz: el color de la capa sobre la arena */}
                 <span className="relative h-6 w-6 shrink-0 overflow-hidden rounded-full bg-[#e6ece9] ring-1 ring-arena/30" aria-hidden="true">
-                  <span className="absolute inset-0" style={{ background: x === 'dia' ? 'linear-gradient(180deg,#bfe3f2,#f4ecdf)' : LUZ[x] }} />
-                  <I size={13} strokeWidth={2.4} className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-tinta" />
+                  <span className="absolute inset-0" style={{ background: MUESTRA[x] }} />
+                  <I size={13} strokeWidth={2.4} className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 ${x === 'dia' ? 'text-[#0F2A30]' : 'text-white'}`} />
                 </span>
                 <span className="flex-1">{t(NOMBRE_TEMA[x])}</span>
                 {tema === x && <svg aria-hidden="true" viewBox="0 0 16 16" className="h-4 w-4 text-sol"><path d="M3 8.5 6.5 12 13 4.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>}
@@ -404,30 +467,148 @@ function CapaLuz() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-[55] transition-opacity duration-700"
+      // z-35: sobre el contenido, bajo el menú (z-40, ya tiene los colores del tema). Las fotos que
+      // deben verse tal cual (FotoPlaya) suben a z-36
+      className="pointer-events-none fixed inset-0 z-[35] transition-opacity duration-700"
       style={{ background: LUZ[tema] === 'none' ? 'transparent' : LUZ[tema], opacity: tema === 'dia' ? 0 : 1 }}
     />
   );
 }
 
-/** Sonido ambiente de playa (olas y gaviotas). Apagado por defecto; la elección se guarda. */
+/** Sonido ambiente de playa (olas y gaviotas). Apagado por defecto; la elección y el nivel se guardan.
+ *  El botón abre una barra vertical que cuelga de él: se arrastra con el dedo o el mouse (toda la
+ *  columna es zona de toque, no solo la perilla), con flechas del teclado, o se toca un punto.
+ *  En escritorio también se abre al pasar el mouse. Abrirlo con el sonido apagado lo enciende. */
 function BotonSonido({ claro = false }: { claro?: boolean }) {
   const { t } = useIdioma();
   const [encendido, cambiar] = useSonido();
-  const Icono = encendido ? Volume2 : VolumeX;
+  const [volumen, cambiarVol] = useVolumen();
+  const [abierto, setAbierto] = useState(false);
+  const caja = useRef<HTMLDivElement>(null);
+  const riel = useRef<HTMLDivElement>(null);
+  const cierre = useRef<number>(0);
+  const tipo = useRef('');
+  const circulo = useRef<HTMLSpanElement>(null);
+  // La barra es el mismo botón que se alarga: una pastilla del color del círculo que lo envuelve
+  // (MARGEN px alrededor) y baja desde él. Va fija a la pantalla para que ningún contenedor con
+  // scroll la recorte (el menú del celular); si abajo no cabe, se alarga hacia arriba.
+  const MARGEN = 3;
+  const [pos, setPos] = useState<{ x: number; y: number; ancho: number; arriba: boolean } | null>(null);
+  useLayoutEffect(() => {
+    if (!abierto) return;
+    const ubicar = () => {
+      const r = circulo.current?.getBoundingClientRect();
+      if (!r) return;
+      const ALTO = 200;
+      const arriba = r.bottom + ALTO > window.innerHeight - 8 && r.top - ALTO > 8;
+      setPos({ x: r.left + r.width / 2, y: arriba ? r.bottom + MARGEN : r.top - MARGEN, ancho: r.width + MARGEN * 2, arriba });
+    };
+    ubicar();
+    window.addEventListener('scroll', ubicar, true);
+    window.addEventListener('resize', ubicar);
+    return () => { window.removeEventListener('scroll', ubicar, true); window.removeEventListener('resize', ubicar); };
+  }, [abierto]);
+  const nivel = encendido ? volumen : 0;
+  const Icono = nivel === 0 ? VolumeX : nivel < 0.5 ? Volume1 : Volume2;
+  useEffect(() => {
+    if (!abierto) return;
+    const fuera = (e: PointerEvent) => { if (!caja.current?.contains(e.target as Node)) setAbierto(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setAbierto(false); };
+    document.addEventListener('pointerdown', fuera);
+    document.addEventListener('keydown', esc);
+    return () => { document.removeEventListener('pointerdown', fuera); document.removeEventListener('keydown', esc); };
+  }, [abierto]);
+  const fijar = (v: number) => {
+    const x = Math.round(Math.min(1, Math.max(0, v)) * 100) / 100;
+    if (x === 0) { cambiar(false); return; }
+    cambiarVol(x);
+    if (!encendido) cambiar(true);
+  };
+  const desdePuntero = (y: number) => {
+    const r = riel.current?.getBoundingClientRect();
+    if (r) fijar(1 - (y - r.top) / r.height);
+  };
+  const raton = (e: React.PointerEvent) => e.pointerType === 'mouse';
   return (
-    <button
-      type="button"
-      aria-pressed={encendido}
-      aria-label={t('Sonido de playa')}
-      title={encendido ? t('Apagar el sonido de playa') : t('Escuchar el sonido de playa')}
-      onClick={() => cambiar(!encendido)}
-      className={`flex min-h-11 items-center rounded-full px-1.5 ${claro ? 'text-tinta hover:bg-arena-profunda' : 'text-arena/80 hover:text-arena'}`}
+    <div
+      ref={caja}
+      className="relative"
+      onPointerEnter={(e) => { if (raton(e)) { window.clearTimeout(cierre.current); setAbierto(true); } }}
+      onPointerLeave={(e) => { if (raton(e)) cierre.current = window.setTimeout(() => setAbierto(false), 60); }}
     >
-      <span className={`flex h-7 w-7 items-center justify-center rounded-full ${encendido ? (claro ? 'bg-tinta text-arena' : 'bg-arena/15') : claro ? 'bg-tinta/10' : 'bg-arena/10'}`} aria-hidden="true">
-        <Icono size={15} strokeWidth={2.2} />
-      </span>
-    </button>
+      <button
+
+        type="button"
+        aria-expanded={abierto}
+        aria-label={`${t('Sonido de playa')}: ${nivel === 0 ? t('apagado') : `${Math.round(nivel * 100)} %`}`}
+        title={t('Sonido de playa')}
+        onPointerDown={(e) => { tipo.current = e.pointerType; }}
+        onClick={() => {
+          // con mouse la barra ya está abierta (hover): el clic enciende o silencia, como siempre.
+          // Con el dedo (o teclado), el toque abre o cierra la barra; si estaba en silencio, suena.
+          if (tipo.current === 'mouse') { cambiar(!encendido); return; }
+          if (!abierto && !encendido) cambiar(true);
+          setAbierto(!abierto);
+        }}
+        // abierta, el botón queda por encima de la pastilla (que dibuja su fondo) y se funden
+        className={`relative flex min-h-11 items-center rounded-full px-1.5 ${abierto ? 'z-[61]' : ''} ${claro ? `text-tinta ${abierto ? '' : 'hover:bg-arena-profunda'}` : 'text-arena/80 hover:text-arena'}`}
+      >
+        <span
+          ref={circulo}
+          className={`flex h-7 w-7 items-center justify-center rounded-full ${abierto ? (claro ? 'text-arena' : 'text-arena') : encendido ? (claro ? 'bg-tinta text-arena' : 'bg-arena/15') : claro ? 'bg-tinta/10' : 'bg-arena/10'}`}
+          aria-hidden="true"
+        >
+          <Icono size={15} strokeWidth={2.2} />
+        </span>
+      </button>
+      {abierto && pos && (
+        <div
+          className={`zona-oscura fixed z-[60] flex items-center gap-0.5 rounded-full pb-1 text-arena shadow-[0_12px_28px_rgba(10,25,30,0.35)] ${pos.arriba ? 'flex-col-reverse pb-0 pt-1' : 'flex-col'}`}
+          style={{
+            left: pos.x,
+            top: pos.y,
+            width: pos.ancho,
+            transform: `translateX(-50%)${pos.arriba ? ' translateY(-100%)' : ''}`,
+            // en la barra oscura: el mismo tono del círculo encendido, pero opaco; en el menú claro, tinta
+            background: claro ? 'rgb(var(--c-tinta))' : 'color-mix(in srgb, rgb(var(--c-arena)) 15%, rgb(var(--c-tinta)))',
+          }}
+        >
+          {/* el hueco donde queda el botón (va por encima) */}
+          <span className="block shrink-0" style={{ height: pos.ancho }} aria-hidden="true" />
+            <span className="text-[0.625rem] font-bold tabular-nums text-arena/75" aria-hidden="true">{Math.round(nivel * 100)}</span>
+            <div
+              ref={riel}
+              role="slider"
+              tabIndex={0}
+              aria-orientation="vertical"
+              aria-label={t('Volumen')}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.round(nivel * 100)}
+              aria-valuetext={nivel === 0 ? t('apagado') : `${Math.round(nivel * 100)} %`}
+              onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); desdePuntero(e.clientY); }}
+              onPointerMove={(e) => { if (e.currentTarget.hasPointerCapture(e.pointerId)) desdePuntero(e.clientY); }}
+              onKeyDown={(e) => {
+                const paso = { ArrowUp: 0.05, ArrowRight: 0.05, ArrowDown: -0.05, ArrowLeft: -0.05, PageUp: 0.2, PageDown: -0.2 }[e.key];
+                if (paso !== undefined) { e.preventDefault(); fijar(nivel + paso); }
+                else if (e.key === 'Home') { e.preventDefault(); fijar(0); }
+                else if (e.key === 'End') { e.preventDefault(); fijar(1); }
+              }}
+              // la zona de toque es toda la columna (44 px de ancho); el riel visible es angosto
+              className="relative flex h-28 w-full cursor-pointer touch-none justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-sol"
+            >
+              <span className="absolute inset-y-2 w-1.5 rounded-full bg-arena/20" aria-hidden="true" />
+              <span className="absolute bottom-2 w-1.5 rounded-full bg-sol" style={{ height: `calc((100% - 1rem) * ${nivel})` }} aria-hidden="true" />
+              <span
+                className="absolute h-3.5 w-3.5 -translate-y-1/2 rounded-full bg-sol shadow-[0_1px_3px_rgba(0,0,0,0.4)]"
+                style={{ top: `calc(0.5rem + (100% - 1rem) * ${1 - nivel})` }}
+                aria-hidden="true"
+              />
+            </div>
+            {/* sin botón de silenciar aquí: el botón de arriba ya lo hace (y bajar la barra a 0 también) */}
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -461,19 +642,61 @@ function BarraCondiciones() {
   // Mismo pronóstico que la pizarra (Open-Meteo, guardado una hora); sin conexión, datos de ejemplo
   const hoy = usePronostico().dias[0];
   const m = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(hoy.olasM);
+  const datos = [
+    { id: 'ciudad', texto: t(NEGOCIO.ciudad) },
+    { id: 'agua', texto: `${t('Agua')} ${hoy.aguaC} °C` },
+    { id: 'lycra', texto: `${t('Lycra')} ${t(CONDICIONES.traje)}` },
+    { id: 'swell', texto: `Swell ${cardinal(hoy.olasDir, idioma)} ${m} m · ${hoy.periodoS} s` },
+    { id: 'horario', texto: `${t('Abierto')} ${CONDICIONES.horario}` },
+  ];
+  const PRIORIDAD = ['lycra', 'swell', 'agua', 'ciudad']; // orden en que se esconden
+  const fila = useRef<HTMLDivElement>(null);
+  const [ocultos, setOcultos] = useState<Set<string>>(() => new Set(['lycra']));
+  const clave = datos.map((d) => d.texto).join('|');
+  useLayoutEffect(() => {
+    const el = fila.current;
+    if (!el) return;
+    const medir = () => {
+      // ancho de cada dato a tamaño natural (todos se miden, también los ocultos)
+      const gap = 20;
+      const anchos = new Map<string, number>();
+      el.querySelectorAll<HTMLElement>('[data-dato]').forEach((n) => {
+        const antes = n.className;
+        n.className = 'shrink-0';
+        anchos.set(n.dataset.dato!, n.getBoundingClientRect().width);
+        n.className = antes;
+      });
+      const disponible = el.getBoundingClientRect().width;
+      const visibles = new Set(datos.map((d) => d.id));
+      const total = () => [...visibles].reduce((s2, id) => s2 + (anchos.get(id) ?? 0), 0) + gap * (visibles.size - 1);
+      const fuera = new Set<string>();
+      for (const id of PRIORIDAD) {
+        if (total() <= disponible) break;
+        visibles.delete(id);
+        fuera.add(id);
+      }
+      setOcultos((prev) => (prev.size === fuera.size && [...fuera].every((x) => prev.has(x)) ? prev : fuera));
+    };
+    medir();
+    const ro = new ResizeObserver(medir);
+    ro.observe(el);
+    return () => ro.disconnect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [clave]);
   return (
-    <div className="hidden bg-tinta text-arena md:block">
+    <div className="zona-oscura hidden bg-tinta text-arena md:block">
       <div className="mx-auto flex max-w-6xl flex-nowrap items-center justify-between gap-x-6 px-4 py-1 text-[0.8125rem] font-semibold">
-        {/* Una sola fila: si falta espacio se ocultan datos de la izquierda, nunca los selectores */}
-        <div className="flex min-w-0 flex-1 gap-x-5 overflow-hidden whitespace-nowrap">
-          <span>{t(NEGOCIO.ciudad)}</span>
-          <span>{t('Agua')} {hoy.aguaC} °C</span>
-          <span className="hidden 2xl:inline">{t('Lycra')} {t(CONDICIONES.traje)}</span>
-          <span className="hidden lg:inline">Swell {cardinal(hoy.olasDir, idioma)} {m} m · {hoy.periodoS} s</span>
-          <span>{t('Abierto')} {CONDICIONES.horario}</span>
+        {/* Una sola fila. Si falta espacio se ocultan datos ENTEROS, por prioridad (nunca uno cortado
+            a la mitad ni los selectores): primero la lycra, después el swell, el agua y la ciudad. El
+            horario es lo último que se va. */}
+        <div ref={fila} className="flex min-w-0 flex-1 gap-x-5 overflow-hidden whitespace-nowrap">
+          {datos.map((d, i) => (
+            <span key={d.id} data-dato={d.id} className={ocultos.has(d.id) ? 'hidden' : 'shrink-0'} style={{ order: i }}>{d.texto}</span>
+          ))}
           <span className="sr-only">{t('Datos de ejemplo')}</span>
         </div>
-        <div className="shrink-0">
+        {/* pr-1: el último botón queda centrado con el carrito / menú de la barra de abajo */}
+        <div className="shrink-0 pr-1">
           <SelectoresUtiles />
         </div>
       </div>
@@ -644,9 +867,9 @@ function PieDePagina() {
   );
 
   return (
-    <footer className="overflow-hidden bg-tinta text-arena">
+    <footer className="zona-oscura overflow-hidden bg-tinta text-arena">
       {/* Franja de pizarra: lo último que mira alguien antes de decidir si viene hoy */}
-      <div className="border-b-4 border-[#6b4529] bg-[#24322e]">
+      <div className="border-b-4 border-[#6b4529]" style={{ background: 'var(--pizarra-pie)' }}>
         <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-5 font-['Patrick_Hand',cursive] text-[1.1875rem] leading-snug text-[#f2efe6] md:flex-row md:items-center md:justify-between">
           <p className="flex flex-wrap items-center gap-x-5 gap-y-1">
             <span className="font-['Cabin_Sketch',cursive] text-[1.375rem] font-bold text-[#f2efe6]">{t('Hoy en el agua')}</span>
@@ -739,10 +962,11 @@ function WhatsAppFlotante() {
       document.querySelectorAll('[data-whatsapp]').forEach((el) => obs.observe(el));
     };
     observar();
-    // Con la transición de ola, la página nueva aparece un poco después del cambio de ruta.
-    const despues = window.setTimeout(observar, ENTRA_MS + 50);
+    // Con la transición de ola, la página nueva aparece un poco después del cambio de ruta (cuánto
+    // depende de lo que tarde en cargar): se vuelve a mirar al cubrir y al destapar a más tardar.
+    const despues = [520, 1200, ENTRA_TOPE_MS + CUBIERTA_TOPE_MS + 50].map((ms) => window.setTimeout(observar, ms));
     return () => {
-      window.clearTimeout(despues);
+      despues.forEach((t) => window.clearTimeout(t));
       obs.disconnect();
     };
   }, [pathname]);
@@ -767,6 +991,7 @@ function WhatsAppFlotante() {
 
 export default function Layout() {
   const { t } = useIdioma();
+  useTituloPagina();
   return (
     <div className="flex min-h-dvh flex-col bg-arena text-tinta">
       <a
