@@ -2,14 +2,14 @@ import { useState, type FormEvent } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { btnPrimario, campo, Titulo } from '../components/ui';
 import { useIdioma } from '../i18n/idioma';
-import { CUPON_BIENVENIDA, ingresar, OLAS_BIENVENIDA, OLAS_POR_DESCUENTO, registrar, useCuenta } from '../lib/cuentas';
-import { Isotipo } from '../components/Logo';
+import { ingresar, OLAS_BIENVENIDA, registrar, useCuenta } from '../lib/cuentas';
+import { CarneCliente } from '../components/CarneCliente';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 // Ingresar o crear cuenta. Es opcional: arrendar y tomar clases funciona igual sin cuenta.
 export default function IngresarPage() {
-  const { t, precio } = useIdioma();
+  const { t } = useIdioma();
   const cuenta = useCuenta();
   const navigate = useNavigate();
   const [params] = useSearchParams();
@@ -115,48 +115,8 @@ export default function IngresarPage() {
             nombre mientras lo escribes, las Olas de bienvenida y el cupón de la primera reserva. */}
         <aside className="lg:sticky lg:top-36" aria-label={t('Con tu cuenta')}>
           <p className="ancho-condensado text-[0.8125rem] font-bold uppercase tracking-[0.18em] text-roca">{t('Lo que te llevas al crearla')}</p>
-          <div className="mt-3 [filter:drop-shadow(0_2px_1px_rgba(15,42,48,0.18))_drop-shadow(0_20px_26px_rgba(15,42,48,0.28))]">
-            <div
-              className="carne-perforado relative overflow-hidden rounded-2xl text-tinta"
-              style={{
-                background: 'linear-gradient(115deg, transparent 38%, rgba(255,255,255,0.55) 46%, transparent 54%), linear-gradient(160deg, #fffdf7 0%, #f6efe2 60%, #efe4d1 100%)',
-                boxShadow: 'inset 0 0 0 1px rgba(15,42,48,0.12)',
-              }}
-            >
-              <div className="pointer-events-none absolute -right-14 -top-10 opacity-[0.045]" aria-hidden="true"><Isotipo size={230} /></div>
-              <div className="relative flex items-center justify-between px-5 pb-2 pt-8">
-                <span className="flex items-center gap-2.5 text-cochayuyo">
-                  <Isotipo size={26} />
-                  <span className="leading-tight">
-                    <span className="block font-display text-[0.9375rem] font-extrabold">Quila Surf Club</span>
-                    <span className="ancho-condensado block text-[0.6875rem] font-bold uppercase tracking-[0.18em] opacity-80">{t('Cuenta de cliente')}</span>
-                  </span>
-                </span>
-                <span className="rounded-full border border-cochayuyo/40 px-2.5 py-0.5 font-mono text-[0.75rem] font-bold tracking-[0.18em] text-cochayuyo">{t('GRATIS')}</span>
-              </div>
-              <div className="relative px-5 pt-2">
-                <h2 className="font-display text-[1.75rem] font-extrabold leading-none">{t('Cuenta Quila')}</h2>
-                <p className="mt-1 text-[0.9375rem] text-roca">{t('Tus reservas, en un solo lugar.')}</p>
-                <p className="mt-4 flex items-baseline gap-2">
-                  <span className="font-display text-[2.5rem] font-extrabold leading-none tabular-nums">{OLAS_BIENVENIDA}</span>
-                  <span className="text-roca">{t('Olas de regalo')}</span>
-                </p>
-                <p className="mt-1 text-[0.8125rem] text-roca">{t('Valen {precio} de descuento; cada reserva suma más.').replace('{precio}', precio((OLAS_BIENVENIDA / OLAS_POR_DESCUENTO) * 10))}</p>
-                <p className="mt-3 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[0.875rem]">
-                  <span className="rounded border border-dashed border-tinta/35 px-1.5 py-0.5 font-mono text-[0.8125rem] font-bold tracking-[0.1em]">{CUPON_BIENVENIDA}</span>
-                  <span><span className="font-bold text-copihue-oscuro">−10 %</span> {t('en tu primera reserva')}</span>
-                </p>
-              </div>
-              <div className={`relative mx-5 mb-5 mt-4 border-t border-tinta/15 pt-2.5 font-mono uppercase`} style={{ containerType: 'inline-size' }}>
-                {(() => {
-                  const n = nombre.trim() || t('Tu nombre aquí');
-                  return (
-                    <p className="font-bold leading-tight tracking-[0.08em] [overflow-wrap:anywhere]" style={{ fontSize: `clamp(0.625rem, calc(100cqi / ${(Math.max(n.length, 1) * 0.7).toFixed(2)}), 0.9375rem)` }}>{n}</p>
-                  );
-                })()}
-                <p className="mt-0.5 text-[0.75rem] tracking-[0.12em] text-roca">{t('Cliente desde {anio}').replace('{anio}', String(new Date().getFullYear()))}</p>
-              </div>
-            </div>
+          <div className="mt-3">
+            <CarneCliente nombre={nombre} olas={OLAS_BIENVENIDA} desde={new Date().getFullYear()} />
           </div>
 
           <ul className="mt-6 space-y-2 px-1 text-[0.9375rem]">

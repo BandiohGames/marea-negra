@@ -1093,4 +1093,6 @@ export const PT: Record<string, string> = {
   "Olas de regalo": "Ondas de presente",
   "Valen {precio} de descuento; cada reserva suma más.": "Valem {precio} de desconto; cada reserva soma mais.",
   "en tu primera reserva": "na sua primeira reserva",
+  "Clase": "Aula",
+  "Tu próximo comprobante": "Seu próximo comprovante",
 };

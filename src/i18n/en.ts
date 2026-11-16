@@ -1076,4 +1076,6 @@ export const EN: Record<string, string> = {
   "Olas de regalo": "Waves as a gift",
   "Valen {precio} de descuento; cada reserva suma más.": "Worth {precio} off; every booking adds more.",
   "en tu primera reserva": "on your first booking",
+  "Clase": "Lesson",
+  "Tu próximo comprobante": "Your next receipt",
 };
