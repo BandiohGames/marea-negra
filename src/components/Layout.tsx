@@ -384,23 +384,33 @@ function BarraCondiciones() {
   );
 }
 
-// Acceso a la cuenta (opcional: se puede reservar sin cuenta). Con sesión, muestra la inicial.
+// Acceso a la cuenta (opcional: se puede reservar sin cuenta). Con sesión, muestra la inicial y,
+// desde tablet, el saldo de Olas en la misma pastilla (en celular no cabe junto al logo, el carrito y el menú).
 function IconoCuenta() {
   const { t } = useIdioma();
   const cuenta = useCuenta();
+  if (!cuenta) {
+    return (
+      <Link to="/cuenta/ingresar" aria-label={t('Ingresar')} className="inline-flex h-12 w-12 items-center justify-center rounded-full text-tinta hover:bg-arena-profunda">
+        <CircleUserRound size={23} strokeWidth={1.9} aria-hidden="true" />
+      </Link>
+    );
+  }
+  // Una pastilla chica: el saldo y la inicial juntos, del alto de los demás botones del menú
   return (
     <Link
-      to={cuenta ? '/cuenta' : '/cuenta/ingresar'}
-      aria-label={cuenta ? `${t('Mi cuenta')}: ${cuenta.nombre}` : t('Ingresar')}
-      className="inline-flex h-12 w-12 items-center justify-center rounded-full text-tinta hover:bg-arena-profunda"
+      to="/cuenta"
+      aria-label={`${t('Mi cuenta')}: ${cuenta.nombre}, ${t('Tienes {n} Olas').replace('{n}', String(cuenta.olas))}`}
+      className="inline-flex h-12 items-center"
     >
-      {cuenta ? (
-        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-tinta text-[0.875rem] font-black text-sol" aria-hidden="true">
+      <span className="inline-flex h-9 items-center gap-2 rounded-full border border-linea bg-espuma p-1 text-tinta transition-colors hover:border-tinta sm:pl-3">
+        <span className="hidden whitespace-nowrap text-[0.8125rem] font-bold tabular-nums sm:inline" aria-hidden="true">
+          {cuenta.olas} <span className="font-semibold text-roca">{t('Olas')}</span>
+        </span>
+        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-tinta text-[0.8125rem] font-black text-sol" aria-hidden="true">
           {cuenta.nombre.trim().charAt(0).toUpperCase()}
         </span>
-      ) : (
-        <CircleUserRound size={23} strokeWidth={1.9} aria-hidden="true" />
-      )}
+      </span>
     </Link>
   );
 }

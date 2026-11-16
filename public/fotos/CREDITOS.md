@@ -72,3 +72,4 @@ Separada en tres capas: `fondos/tubo-fondo-1920.webp` (pared y tubo, surfista bo
 ## Sombras de palmera (arena de la pizarra)
 
 `recortes/sombra-palmera*.webp`: silueta de la palmera de https://unsplash.com/es/fotos/palmera-verde-bajo-el-cielo-azul-0T6iNkEqrW8 (licencia de Unsplash), girada y desenfocada.
+
