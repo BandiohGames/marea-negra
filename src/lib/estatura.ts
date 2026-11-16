@@ -99,7 +99,9 @@ export function formatoLargo(cm: number, u: Unidades): string {
  * Lo que se guarda en reservas sigue siendo el nombre original, en cm.
  */
 export function nombreTabla(tabla: { nombre: string; largo: string }, u: Unidades): string {
-  return u === 'imperial' ? tabla.nombre.replace(/\b\d+ cm$/, tabla.largo) : tabla.nombre;
+  const n = u === 'imperial' ? tabla.nombre.replace(/\b\d+ cm$/, tabla.largo) : tabla.nombre;
+  // el número y su "cm" van juntos: nunca queda "cm" solo en otra línea (sí puede cortar antes del número)
+  return n.replace(/ (\d+) cm$/, ' $1\u00a0cm');
 }
 
 /** Devuelve la función para nombrar tablas con las unidades actuales (se actualiza al cambiarlas). */

@@ -33,7 +33,7 @@ export default function ConsultarPage() {
       </div>
       <form onSubmit={buscar} noValidate className="mt-8 space-y-4">
         <div>
-          <label htmlFor="codigo" className="text-[0.875rem] font-semibold text-roca">{t('Código de reserva')}</label>
+          <label htmlFor="codigo" className="block text-[0.875rem] font-semibold text-roca">{t('Código de reserva')}</label>
           <input id="codigo" className={`${campo} uppercase`} value={codigo} onChange={(e) => setCodigo(e.target.value)} placeholder="QS-ARR-1234" autoComplete="off" aria-invalid={!!error} />
         </div>
         {error && <AlertaError>{t(error)}</AlertaError>}

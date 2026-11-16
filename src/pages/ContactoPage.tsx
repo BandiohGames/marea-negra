@@ -60,23 +60,23 @@ export default function ContactoPage() {
           ) : (
             <form onSubmit={enviar} noValidate className="space-y-5">
               <div>
-                <label htmlFor="c-nombre" className="text-[0.875rem] font-semibold text-roca">{t('Nombre')}</label>
+                <label htmlFor="c-nombre" className="block text-[0.875rem] font-semibold text-roca">{t('Nombre')}</label>
                 <input id="c-nombre" className={campo} value={nombre} onChange={(e) => setNombre(e.target.value)} aria-invalid={!!errores.nombre} />
                 {errores.nombre && <p className="mt-1 text-[0.875rem] text-peligro">{t(errores.nombre)}</p>}
               </div>
               <div>
-                <label htmlFor="c-email" className="text-[0.875rem] font-semibold text-roca">{t('Correo')}</label>
+                <label htmlFor="c-email" className="block text-[0.875rem] font-semibold text-roca">{t('Correo')}</label>
                 <input id="c-email" type="email" className={campo} value={email} onChange={(e) => setEmail(e.target.value)} aria-invalid={!!errores.email} />
                 {errores.email && <p className="mt-1 text-[0.875rem] text-peligro">{t(errores.email)}</p>}
               </div>
               <div>
-                <label htmlFor="c-asunto" className="text-[0.875rem] font-semibold text-roca">{t('Asunto')}</label>
+                <label htmlFor="c-asunto" className="block text-[0.875rem] font-semibold text-roca">{t('Asunto')}</label>
                 <select id="c-asunto" className={campo} value={asunto} onChange={(e) => setAsunto(e.target.value)}>
                   {asuntos.map((a) => <option key={a} value={a}>{t(a)}</option>)}
                 </select>
               </div>
               <div>
-                <label htmlFor="c-mensaje" className="text-[0.875rem] font-semibold text-roca">{t('Mensaje')}</label>
+                <label htmlFor="c-mensaje" className="block text-[0.875rem] font-semibold text-roca">{t('Mensaje')}</label>
                 <textarea id="c-mensaje" rows={5} className={campo} value={mensaje} onChange={(e) => setMensaje(e.target.value)} aria-invalid={!!errores.mensaje} />
                 {errores.mensaje && <p className="mt-1 text-[0.875rem] text-peligro">{t(errores.mensaje)}</p>}
               </div>

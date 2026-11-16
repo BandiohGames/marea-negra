@@ -172,7 +172,7 @@ export function HeroEditorial() {
         <div className="mx-auto grid max-w-[70rem] gap-4 rounded-2xl bg-espuma/95 p-4 shadow-[0_8px_30px_rgba(15,42,48,0.12)] md:grid-cols-[1.3fr_1fr_auto] md:items-center md:p-5" aria-live="polite">
           <div className="flex items-center gap-4">
             {tabla.unidades[0]?.fotoChica && (
-              <img key={tabla.slug} src={tabla.unidades[0].fotoChica} alt="" className="aviso-entra h-20 w-20 shrink-0 rounded-xl bg-espuma object-contain p-1" />
+              <img key={tabla.slug} src={tabla.unidades[0].fotoChica} alt="" className="aviso-entra h-20 w-28 shrink-0 rounded-xl bg-arena object-cover" />
             )}
             <div>
               <p className="ancho-condensado text-[0.875rem] font-semibold text-roca">{t(tabla.categoria)}, {t(tabla.nivel).toLowerCase()}</p>

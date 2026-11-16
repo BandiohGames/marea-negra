@@ -214,7 +214,7 @@ export function NuevoArriendo({ datos, inicial, onCambio, onListo }: { datos: Da
                 <button type="button" aria-pressed={modo === 'medio'} onClick={() => setModo('medio')} className={boton(modo === 'medio')}>{t('Medio día')}</button>
                 <button type="button" aria-pressed={modo === 'dias'} onClick={() => setModo('dias')} className={boton(modo === 'dias')}>{t('Por días')}</button>
               </div>
-              {modo === 'dias' && <Contador id="dias-mostrador" valor={diasOk} min={1} max={maxDias} onChange={setDias} sufijo={t('día(s)')} />}
+              {modo === 'dias' && <Contador id="dias-mostrador" valor={diasOk} min={1} max={maxDias} onChange={setDias} sufijo={t(diasOk === 1 ? 'día' : 'días')} />}
             </div>
             <div className="space-y-1">
               <label className="flex min-h-12 items-center gap-3 text-[0.9375rem]">
@@ -239,11 +239,11 @@ export function NuevoArriendo({ datos, inicial, onCambio, onListo }: { datos: Da
         <section className="space-y-4 rounded-3xl bg-espuma p-4 md:p-6">
           <h2 className="font-display text-[1.25rem] font-extrabold">{t('2. Cliente y pago')}</h2>
           <div>
-            <label htmlFor="m-nombre" className="text-[0.9375rem] font-semibold">{t('Nombre')}</label>
+            <label htmlFor="m-nombre" className="block text-[0.9375rem] font-semibold">{t('Nombre')}</label>
             <input id="m-nombre" value={nombre} onChange={(e) => setNombre(e.target.value)} autoComplete="off" className="mt-1 min-h-14 w-full rounded-2xl border-2 border-linea bg-white px-4 text-[1.0625rem] focus:border-tinta" />
           </div>
           <div>
-            <label htmlFor="m-tel" className="text-[0.9375rem] font-semibold">{t('Teléfono / WhatsApp')}</label>
+            <label htmlFor="m-tel" className="block text-[0.9375rem] font-semibold">{t('Teléfono / WhatsApp')}</label>
             <input id="m-tel" type="tel" inputMode="tel" value={telefono} onChange={(e) => setTelefono(e.target.value)} placeholder="+55 11 91234-5678" className="mt-1 min-h-14 w-full rounded-2xl border-2 border-linea bg-white px-4 text-[1.0625rem] focus:border-tinta" />
           </div>
           <div>

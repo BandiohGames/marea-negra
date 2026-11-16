@@ -68,7 +68,7 @@ export default function ConfirmacionPage() {
               {esArriendo && reserva.modo === 'medio'
                 ? `${formatoFecha(reserva.fechaInicio)} · ${t('medio día')}`
                 : `${formatoFecha(reserva.fechaInicio)} ${t('al')} ${formatoFecha(reserva.fechaFin)}`}
-              {esArriendo && reserva.modo === 'dias' && reserva.dias ? ` · ${reserva.dias} ${t('día(s)')}` : ''}
+              {esArriendo && reserva.modo === 'dias' && reserva.dias ? ` · ${reserva.dias} ${t((reserva.dias) === 1 ? 'día' : 'días')}` : ''}
               {!esArriendo && reserva.horario ? ` · ${reserva.horario} ${t('hrs')}` : ''}
             </dd>
           </div>

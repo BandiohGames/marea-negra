@@ -35,7 +35,7 @@ function AsistenteLitros({ onAplicar }: { onAplicar: (min: number, max: number) 
 
   return (
     <div className="rounded-2xl bg-sol p-5">
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.1fr)_200px_190px_minmax(0,1.3fr)] lg:items-end">
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.1fr)_200px_190px_minmax(0,1.3fr)] lg:items-start">
         <div>
           <h2 className="font-display text-[1.125rem] font-extrabold">{t('¿Qué tabla me corresponde?')}</h2>
           <p className="mt-1 text-[0.875rem] text-tinta">
@@ -43,7 +43,7 @@ function AsistenteLitros({ onAplicar }: { onAplicar: (min: number, max: number) 
           </p>
         </div>
         <div>
-          <label htmlFor="kg" className="text-[0.875rem] font-semibold text-tinta">{t('Peso')}</label>
+          <label htmlFor="kg" className="block text-[0.875rem] font-semibold text-tinta">{t('Peso')}</label>
           <div className="mt-2 flex items-center gap-2">
             <input
               id="kg"
@@ -58,12 +58,12 @@ function AsistenteLitros({ onAplicar }: { onAplicar: (min: number, max: number) 
           </div>
         </div>
         <div>
-          <label htmlFor="nivel-kg" className="text-[0.875rem] font-semibold text-tinta">{t('Tu nivel')}</label>
+          <label htmlFor="nivel-kg" className="block text-[0.875rem] font-semibold text-tinta">{t('Tu nivel')}</label>
           <select id="nivel-kg" className={campo} value={nivel} onChange={(e) => setNivel(e.target.value as typeof nivel)}>
             {NIVELES.map((n) => <option key={n} value={n}>{t(n)}</option>)}
           </select>
         </div>
-        <div className="flex min-h-12 flex-col justify-end gap-2" aria-live="polite">
+        <div className="flex min-h-12 flex-col justify-end gap-2 lg:self-end" aria-live="polite">
           {rango ? (
             <>
               <p className="text-[0.9375rem] font-semibold leading-snug text-tinta">
@@ -174,29 +174,29 @@ export default function TablasPage() {
             );
           })}
         </div>
-        <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_160px_230px_minmax(0,1.3fr)] lg:items-end">
+        <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_160px_230px_minmax(0,1.3fr)] lg:items-start">
           <div>
-            <label htmlFor="buscar" className="text-[0.875rem] font-semibold text-roca">{t('Buscar')}</label>
+            <label htmlFor="buscar" className="block text-[0.875rem] font-semibold text-roca">{t('Buscar')}</label>
             <input id="buscar" type="search" className={campo} value={q} onChange={(e) => fijar('q', e.target.value)} placeholder={t('Ej. fish')} />
           </div>
           <div>
-            <label htmlFor="niv" className="text-[0.875rem] font-semibold text-roca">{t('Nivel')}</label>
+            <label htmlFor="niv" className="block text-[0.875rem] font-semibold text-roca">{t('Nivel')}</label>
             <select id="niv" className={campo} value={nivel} onChange={(e) => fijar('nivel', e.target.value)}>
               <option value="Todos">{t('Todos')}</option>
               {NIVELES.map((n) => <option key={n} value={n}>{t(n)}</option>)}
             </select>
           </div>
-          <fieldset className="min-w-0">
-            <legend className="text-[0.875rem] font-semibold text-roca">{t('Volumen (litros)')}</legend>
+          <div className="min-w-0" role="group" aria-labelledby="t-volumen">
+            <p id="t-volumen" className="text-[0.875rem] font-semibold text-roca">{t('Volumen (litros)')}</p>
             <div className="mt-2 flex items-center gap-2">
               <input type="number" inputMode="numeric" min={0} aria-label={t('Desde (L)')} placeholder={t('desde')} className={`${campo} mt-0 px-3`} value={lmin} onChange={(e) => fijar('lmin', e.target.value)} />
               <span aria-hidden="true" className="text-roca">–</span>
               <input type="number" inputMode="numeric" min={0} aria-label={t('Hasta (L)')} placeholder={t('hasta')} className={`${campo} mt-0 px-3`} value={lmax} onChange={(e) => fijar('lmax', e.target.value)} />
             </div>
-          </fieldset>
+          </div>
           <div className="min-w-0">
             <p className="text-[0.875rem] font-semibold text-roca">{t('Cada tabla se compara contigo')}</p>
-            <ControlEstatura className="mt-1" />
+            <ControlEstatura className="mt-2" />
           </div>
         </div>
       </div>

@@ -50,7 +50,7 @@ export function LetreroMadera({ children }: { children: React.ReactNode }) {
           <path d="M2 60 L50 1 L98 60" fill="none" stroke="#5b3d22" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
           <path d="M2 60 L50 1 L98 60" fill="none" stroke="#d6b27a" strokeWidth="1.2" strokeDasharray="1.5 3.5" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
         </svg>
-        <div className="letrero-tabla relative py-5 pl-9 pr-11 sm:py-10 sm:pl-28 sm:pr-32">
+        <div className="letrero-tabla relative py-5 pl-9 pr-11 sm:py-8 sm:pl-16 sm:pr-20 md:pl-20 md:pr-24 lg:py-10 lg:pl-28 lg:pr-32">
           <svg viewBox="0 0 660 124" preserveAspectRatio="none" className="absolute inset-0 h-full w-full overflow-visible drop-shadow-[0_16px_16px_rgba(15,42,48,0.45)]" aria-hidden="true">
             <defs>
               <clipPath id={`${id}-t`}><path d={tabla} /></clipPath>
@@ -81,7 +81,7 @@ export function LetreroMadera({ children }: { children: React.ReactNode }) {
             <path d={tabla} fill="none" stroke="#2b1708" strokeOpacity="0.55" strokeWidth="1.3" vectorEffect="non-scaling-stroke" />
           </svg>
           {/* Letras pintadas a mano: crema con una sombra fina oscura (la pintura sobre la madera) */}
-          <div className="relative font-retro leading-[1.05] whitespace-nowrap text-[1.375rem] text-[#fff1d6] [text-shadow:0_2px_0_rgba(40,20,6,0.55),0_0_1px_rgba(40,20,6,0.6)] min-[420px]:text-[2rem] sm:text-[3rem]">{children}</div>
+          <div className="relative font-retro leading-[1.05] whitespace-nowrap text-[1.375rem] text-[#fff1d6] [text-shadow:0_2px_0_rgba(40,20,6,0.55),0_0_1px_rgba(40,20,6,0.6)] min-[420px]:text-[2rem] sm:text-[2.25rem] md:text-[2.5rem] lg:text-[3rem]">{children}</div>
         </div>
       </div>
     </div>

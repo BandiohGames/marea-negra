@@ -73,22 +73,22 @@ export default function IngresarPage() {
           <form onSubmit={enviar} className="mt-6 max-w-md space-y-4" noValidate>
             {modo === 'crear' && (
               <div>
-                <label htmlFor="c-nombre" className="text-[0.875rem] font-semibold">{t('Nombre completo')}</label>
+                <label htmlFor="c-nombre" className="block text-[0.875rem] font-semibold">{t('Nombre completo')}</label>
                 <input id="c-nombre" autoComplete="name" className={campo} value={nombre} onChange={(e) => setNombre(e.target.value)} />
               </div>
             )}
             <div>
-              <label htmlFor="c-email" className="text-[0.875rem] font-semibold">{t('Correo')}</label>
+              <label htmlFor="c-email" className="block text-[0.875rem] font-semibold">{t('Correo')}</label>
               <input id="c-email" type="email" autoComplete="email" className={campo} value={email} onChange={(e) => setEmail(e.target.value)} />
             </div>
             {modo === 'crear' && (
               <div>
-                <label htmlFor="c-tel" className="text-[0.875rem] font-semibold">{t('Teléfono / WhatsApp')} <span className="font-normal text-roca">({t('opcional')})</span></label>
+                <label htmlFor="c-tel" className="block text-[0.875rem] font-semibold">{t('Teléfono / WhatsApp')} <span className="font-normal text-roca">({t('opcional')})</span></label>
                 <input id="c-tel" type="tel" autoComplete="tel" className={campo} value={telefono} onChange={(e) => setTelefono(e.target.value)} placeholder="+55 11 91234-5678" />
               </div>
             )}
             <div>
-              <label htmlFor="c-clave" className="text-[0.875rem] font-semibold">{t('Contraseña')}</label>
+              <label htmlFor="c-clave" className="block text-[0.875rem] font-semibold">{t('Contraseña')}</label>
               <input id="c-clave" type="password" autoComplete={modo === 'crear' ? 'new-password' : 'current-password'} className={campo} value={clave} onChange={(e) => setClave(e.target.value)} />
             </div>
             {modo === 'crear' && (

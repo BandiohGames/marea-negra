@@ -24,7 +24,7 @@ const NIVELES_CLASE = [
 function Campo({ id, label, error, children }: { id: string; label: string; error?: string; children: ReactNode }) {
   return (
     <div>
-      <label htmlFor={id} className="text-[0.875rem] font-semibold text-roca">{label}</label>
+      <label htmlFor={id} className="block text-[0.875rem] font-semibold text-roca">{label}</label>
       {children}
       {error && <p id={`${id}-error`} className="mt-1 text-[0.875rem] text-peligro">{error}</p>}
     </div>
@@ -74,7 +74,7 @@ export default function ReservarPage() {
     const d = calcularArriendo(tabla, { modo, dias, traje, botines });
     total = d.total;
     const fin = modo === 'medio' ? inicio : fechaFinDe(inicio, d.dias);
-    resumenFechas = modo === 'medio' ? `${t('Medio día')} · ${fechaLegible(inicio)}` : `${fechaLegible(inicio)} ${t('al')} ${fechaLegible(fin)} · ${d.dias} ${t('día(s)')}`;
+    resumenFechas = modo === 'medio' ? `${t('Medio día')} · ${fechaLegible(inicio)}` : `${fechaLegible(inicio)} ${t('al')} ${fechaLegible(fin)} · ${d.dias} ${t((d.dias) === 1 ? 'día' : 'días')}`;
   } else if (programa) {
     total = programa.precioBrl * participantes;
     resumenFechas = `${fechaLegible(inicio)} · ${horario} ${t('hrs')}`;

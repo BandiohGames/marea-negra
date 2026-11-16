@@ -133,7 +133,10 @@ export default function ClubPage() {
                         <span className="rounded-full border border-cochayuyo/40 px-2.5 py-0.5 font-mono text-[0.75rem] font-bold tracking-[0.18em] text-cochayuyo">CLUB</span>
                       )}
                     </div>
-                    <div className="relative grid items-end gap-4 px-5 pb-5 pt-2 sm:grid-cols-[minmax(0,1fr)_auto]">
+                    {/* Las tablas van en una columna del MISMO ancho en los dos carnés (el de Pro, que
+                        tiene más): así el texto mide lo mismo en ambos y corta en el mismo lugar. Con
+                        los carnés lado a lado en tablet no cabe: ahí las tablas van arriba. */}
+                    <div className="relative grid items-end gap-4 px-5 pt-2 sm:grid-cols-[minmax(0,1fr)_8.75rem] md:grid-cols-1 lg:grid-cols-[minmax(0,1fr)_8.75rem]">
                       <div className="min-w-0">
                         <h2 className={`font-display text-[1.75rem] font-extrabold leading-none ${id === 'pro' ? 'bg-[linear-gradient(180deg,#f7e9bf,#c9a35c)] bg-clip-text text-transparent' : ''}`}>{p.nombre}</h2>
                         <p className={`mt-1 text-[0.9375rem] ${id === 'pro' ? 'text-[#f3e3b5]/70' : 'text-roca'}`}>{id === 'quiver' ? t('Para aprender y progresar todo el mes.') : t('Para quien surfea casi todos los días.')}</p>
@@ -142,16 +145,32 @@ export default function ClubPage() {
                           <span className={id === 'pro' ? 'text-[#f3e3b5]/70' : 'text-roca'}>{t('al mes')}</span>
                         </p>
                         <p className={`mt-1 min-h-5 text-[0.8125rem] ${id === 'pro' ? 'text-[#f3e3b5]/65' : 'text-roca'}`}>{anual ? t('Pago anual de {total}').replace('{total}', precio(p.anual * 12)) : t('Sin permanencia')}</p>
-                        <p className={`mt-4 border-t pt-2 font-mono text-[0.8125rem] uppercase tracking-[0.12em] ${id === 'pro' ? 'border-[#d8b56a]/35 text-[#e9d49b]' : 'border-tinta/15 text-roca'}`}>
-                          {cuenta ? cuenta.nombre : t('Tu nombre aquí')} · {t('Socio desde {anio}').replace('{anio}', String(new Date().getFullYear()))}
-                        </p>
                       </div>
                       {/* Las tablas incluidas, de pie y a escala, como siluetas de un solo color */}
-                      <div className="order-first flex items-end gap-1.5 sm:order-none" role="img" aria-label={t('Tablas incluidas: {lista}').replace('{lista}', tablas.map((tb) => t(tb.categoria)).join(', '))}>
+                      <div className="order-first flex items-end gap-1.5 sm:order-none sm:justify-end md:order-first md:justify-start lg:order-none lg:justify-end" role="img" aria-label={t('Tablas incluidas: {lista}').replace('{lista}', tablas.map((tb) => t(tb.categoria)).join(', '))}>
                         {tablas.map((tb) => (
                           <SiluetaPlana key={tb.slug} tabla={tb} escala={0.34} color={id === 'pro' ? '#d8b56a' : '#2f6f7e'} opacidad={id === 'pro' ? 0.16 : 0.18} />
                         ))}
                       </div>
+                    </div>
+                    {/* Titular del carné: a todo el ancho, el nombre en UNA línea y debajo desde cuándo es
+                        socio. La letra se achica según el largo del nombre (unidades cqi del contenedor), así
+                        un nombre largo se lee entero en una línea (sobre ~43 letras en celular pasa a dos antes que bajar de 10 px). */}
+                    <div className={`relative mx-5 mb-5 mt-4 border-t pt-2.5 font-mono uppercase ${id === 'pro' ? 'border-[#d8b56a]/35 text-[#e9d49b]' : 'border-tinta/15 text-tinta'}`} style={{ containerType: 'inline-size' }}>
+                      {(() => {
+                        const nombre = cuenta ? cuenta.nombre : t('Tu nombre aquí');
+                        return (
+                          <p
+                            className="font-bold leading-tight tracking-[0.08em] [overflow-wrap:anywhere]"
+                            style={{ fontSize: `clamp(0.625rem, calc(100cqi / ${(Math.max(nombre.length, 1) * 0.7).toFixed(2)}), 0.9375rem)` }}
+                          >
+                            {nombre}
+                          </p>
+                        );
+                      })()}
+                      <p className={`mt-0.5 text-[0.75rem] tracking-[0.12em] ${id === 'pro' ? 'text-[#e9d49b]/70' : 'text-roca'}`}>
+                        {t('Socio desde {anio}').replace('{anio}', String(new Date().getFullYear()))}
+                      </p>
                     </div>
                   </div>
                 </div>

@@ -81,7 +81,7 @@ export default function TablaDetallePage() {
   const mensaje = t('Hola, quiero consultar por la {tabla} desde el {fecha}, {duracion}.')
     .replace('{tabla}', `${tabla.nombre} (${t(unidad.nombre)})`)
     .replace('{fecha}', fechaValida ? fechaLarga(inicio) : inicio)
-    .replace('{duracion}', modo === 'medio' ? t('medio día') : `${desglose.dias} ${t('día(s)')}`);
+    .replace('{duracion}', modo === 'medio' ? t('medio día') : `${desglose.dias} ${t((desglose.dias) === 1 ? 'día' : 'días')}`);
 
   const especificaciones: [string, string][] = [
     [t('Largo'), `${tabla.largoCm} cm (${tabla.largo})`],
@@ -148,7 +148,7 @@ export default function TablaDetallePage() {
                   ? t('Sin unidades para esas fechas. Prueba otro rango.')
                   : !unidadLibre
                     ? t('Ese diseño está ocupado en esas fechas. Elige otro diseño libre o cambia la fecha.')
-                    : t('Disponible para esas fechas: {libres} de {stock} unidades').replace('{libres}', String(libres)).replace('{stock}', String(tabla.stock))}
+                    : t(tabla.stock === 1 ? 'Disponible para esas fechas: {libres} de {stock} unidad' : 'Disponible para esas fechas: {libres} de {stock} unidades').replace('{libres}', String(libres)).replace('{stock}', String(tabla.stock))}
             </p>
             {fechaValida && modo === 'dias' && (
               <p className="text-[0.875rem] text-roca">{t('Devuelves el')} {fechaLarga(fin)}</p>
@@ -294,7 +294,7 @@ export default function TablaDetallePage() {
         aria-hidden={calcVisible}
       >
         <div>
-          <p className="text-[0.8125rem] text-roca">{modo === 'medio' ? t('Medio día') : `${desglose.dias} ${t('día(s)')}`}</p>
+          <p className="text-[0.8125rem] text-roca">{modo === 'medio' ? t('Medio día') : `${desglose.dias} ${t((desglose.dias) === 1 ? 'día' : 'días')}`}</p>
           <p className="text-[1.125rem] font-black tabular-nums">{precio(desglose.total)}</p>
         </div>
         <a href="#calculadora" tabIndex={calcVisible ? -1 : 0} className={btnPrimario}>{t('Elegir fechas')}</a>

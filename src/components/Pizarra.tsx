@@ -375,7 +375,7 @@ function mejorDia(dias: DiaPronostico[], nivel: NivelVeredicto): number | null {
 }
 
 export function PizarraDelDia() {
-  const { t, locale, idioma } = useIdioma();
+  const { t, locale, idioma, precio } = useIdioma();
   const u = useUnidades();
   const estatura = useEstatura();
   const { fuente, dias } = usePronostico();
@@ -541,7 +541,22 @@ export function PizarraDelDia() {
                 </div>
               </div>
               <p className="mt-4 min-h-[3rem] text-[0.9375rem] text-roca">{t(PIZARRA.porque[nivel])}</p>
-              <Link to={`/tablas/${tabla.slug}`} className={`${btnPrimario} mt-auto`}>{t('Ver esta tabla')}</Link>
+              {/* Su ficha en corto, como notas en el papel: llena el alto de la pizarra con datos útiles */}
+              <dl className="mt-4 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 text-[0.9375rem]">
+                {[
+                  [t('Medidas'), u === 'metrico' ? `${tabla.largoCm} × ${tabla.anchoCm} cm` : `${tabla.largo} × ${tabla.ancho}`],
+                  [t('Volumen'), `${tabla.litros} L`],
+                  [t('Ola ideal'), t(tabla.olaIdeal)],
+                  [t('Medio día'), precio(tabla.precioMedioDia)],
+                  [t('Día completo'), precio(tabla.precioDia)],
+                ].map(([k, v]) => (
+                  <div key={k} className="col-span-2 grid grid-cols-subgrid border-b border-dashed border-tinta/20 py-2 last:border-0">
+                    <dt className="text-roca">{k}</dt>
+                    <dd className="text-right font-semibold tabular-nums">{v}</dd>
+                  </div>
+                ))}
+              </dl>
+              <Link to={`/tablas/${tabla.slug}`} className={`${btnPrimario} mt-6 lg:mt-auto`}>{t('Ver esta tabla')}</Link>
             </div>
           </div>
         </div>

@@ -38,12 +38,12 @@ export default function Reservas({ reservas, onCambio }: { reservas: ReservaPane
     <div className="space-y-4">
       <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_auto_14rem] md:items-end">
         <div>
-          <label htmlFor="busq" className="text-[0.8125rem] font-semibold text-roca">{t('Buscar')}</label>
+          <label htmlFor="busq" className="block text-[0.8125rem] font-semibold text-roca">{t('Buscar')}</label>
           <input id="busq" type="search" className={campo} value={q} onChange={(e) => { setQ(e.target.value); setCuantas(POR_PAGINA); }} placeholder={t('Código de reserva o de tabla (SB-244-A), nombre, correo o teléfono')} />
         </div>
         <Filtro etiqueta={t('Tipo')} valor={tipo} onCambio={(v) => { setTipo(v); setCuantas(POR_PAGINA); }} opciones={[['todas', 'Todas'], ['arriendo', 'Arriendos'], ['clase', 'Clases']] as const} />
         <div>
-          <label htmlFor="est" className="text-[0.8125rem] font-semibold text-roca">{t('Estado')}</label>
+          <label htmlFor="est" className="block text-[0.8125rem] font-semibold text-roca">{t('Estado')}</label>
           <select id="est" className={campo} value={estado} onChange={(e) => { setEstado(e.target.value as typeof estado); setCuantas(POR_PAGINA); }}>
             <option value="todos">{t('Todos')}</option>
             {ESTADOS.map((e) => <option key={e} value={e}>{t(NOMBRE_ESTADO[e])}</option>)}

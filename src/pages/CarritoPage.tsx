@@ -62,7 +62,7 @@ function Confirmados({ codigos }: { codigos: string[] }) {
               <div>
                 <p className="font-bold">{r.referenciaNombre}{r.unidadNombre ? `, ${t(r.unidadNombre)}` : ''}</p>
                 <p className="text-[0.875rem] text-roca">
-                  {fecha(r.fechaInicio)}, {r.modo === 'medio' ? t('medio día') : `${r.dias ?? 1} ${t('día(s)')}`}
+                  {fecha(r.fechaInicio)}, {r.modo === 'medio' ? t('medio día') : `${r.dias ?? 1} ${t((r.dias ?? 1) === 1 ? 'día' : 'días')}`}
                 </p>
               </div>
               <div className="text-right">
@@ -206,7 +206,7 @@ export default function CarritoPage() {
     t('Hola, quiero arrendar:'),
     ...items.map((it) => {
       const { tabla, dias } = resumenItem(it);
-      const cuando = it.modo === 'medio' ? `${fecha(it.inicio)}, ${t('medio día')}` : `${fecha(it.inicio)}, ${dias} ${t('día(s)')}`;
+      const cuando = it.modo === 'medio' ? `${fecha(it.inicio)}, ${t('medio día')}` : `${fecha(it.inicio)}, ${dias} ${t((dias) === 1 ? 'día' : 'días')}`;
       const extras = [it.traje ? `${t('lycra')} ${it.talla}`.trim() : '', it.botines ? t('escarpines') : ''].filter(Boolean).join(', ');
       const diseno = tabla?.unidades.find((u) => u.id === it.unidad)?.nombre;
       return `- ${tabla ? nombreDe(tabla) : ''}${diseno ? ` ${t(diseno)}` : ''}: ${cuando}${extras ? ` (${extras})` : ''}`;

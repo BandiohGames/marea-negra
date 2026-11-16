@@ -276,7 +276,7 @@ export function TarjetaTabla({ tabla }: { tabla: Tabla }) {
             alt={`${nombreTabla(tabla, u)}, ${t(conFoto[0].nombre)}`}
             loading="lazy"
             decoding="async"
-            className="h-full w-full object-contain p-2 transition-transform duration-500 group-hover:scale-[1.03]"
+            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
           />
         ) : (
           <span className="w-full px-3"><SiluetaHorizontal tabla={tabla} /></span>
