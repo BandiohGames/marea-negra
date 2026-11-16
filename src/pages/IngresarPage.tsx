@@ -3,7 +3,6 @@ import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { btnPrimario, campo, Migaja, Titulo } from '../components/ui';
 import { useIdioma } from '../i18n/idioma';
 import { CUPON_BIENVENIDA, ingresar, OLAS_BIENVENIDA, OLAS_POR_DESCUENTO, registrar, useCuenta } from '../lib/cuentas';
-import { Waves } from 'lucide-react';
 import { Isotipo } from '../components/Logo';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -142,17 +141,16 @@ export default function IngresarPage() {
                   <span className="font-bold">{t('Olas')}</span>
                   <span className="ml-auto text-[0.9375rem] text-roca">= {precio((OLAS_BIENVENIDA / OLAS_POR_DESCUENTO) * 10)}</span>
                 </p>
-                {/* Sellos, como una tarjeta de puntos: cada uno vale 100 Olas y se llena desde abajo,
-                    como el nivel del agua (150 Olas = uno lleno y otro a la mitad) */}
+                {/* Sellos, como una tarjeta de puntos: cada uno es el sol de Quila y vale 100 Olas.
+                    Se colorea de abajo hacia arriba, como si subiera el agua; lo que falta queda en gris
+                    (150 Olas = uno entero y otro a la mitad) */}
                 <div className="mt-3 flex justify-between gap-2" aria-hidden="true">
                   {Array.from({ length: 5 }, (_, k) => {
                     const lleno = Math.max(0, Math.min(1, OLAS_BIENVENIDA / OLAS_POR_DESCUENTO - k));
-                    const corte = `inset(${((1 - lleno) * 100).toFixed(1)}% 0 0 0)`;
                     return (
-                      <span key={k} className={`relative grid h-11 w-11 place-items-center overflow-hidden rounded-full ${lleno > 0 ? 'ring-2 ring-[#00869F]' : 'border-2 border-dashed border-tinta/20'}`}>
-                        <span className="absolute inset-0 bg-[#00869F]" style={{ clipPath: corte }} />
-                        <Waves size={22} strokeWidth={2.25} className="absolute text-tinta/25" />
-                        <Waves size={22} strokeWidth={2.25} className="absolute text-white" style={{ clipPath: corte }} />
+                      <span key={k} className="relative block h-10 w-10">
+                        <span className="absolute inset-0 opacity-[0.16] grayscale"><Isotipo size={40} /></span>
+                        <span className="absolute inset-0" style={{ clipPath: `inset(${((1 - lleno) * 100).toFixed(1)}% 0 0 0)` }}><Isotipo size={40} /></span>
                       </span>
                     );
                   })}

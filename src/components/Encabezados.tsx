@@ -18,7 +18,7 @@ export function QuiverDePie() {
       {/* pt-3: al pasar el cursor la tabla sube 6 px; sin ese aire, las más largas se cortaban arriba
           (el contenedor con scroll horizontal también recorta en vertical) */}
       <div className="-mx-4 overflow-x-auto px-4 pt-3 [scrollbar-width:thin]">
-        <div className="flex min-w-max items-end gap-2 border-b-[3px] border-[#d9c7b0] pb-0.5 sm:gap-3">
+        <div className="flex min-w-max items-end justify-center gap-2 border-b-[3px] border-[#d9c7b0] pb-0.5 sm:gap-3">
           {ordenadas.map((tb) => (
             <Link key={tb.slug} to={`/tablas/${tb.slug}`} aria-label={tb.nombre} title={tb.nombre} className="block transition-transform hover:-translate-y-1.5">
               <SiluetaVertical tabla={tb} escala={0.5} />
