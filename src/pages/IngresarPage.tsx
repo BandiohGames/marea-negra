@@ -2,13 +2,14 @@ import { useState, type FormEvent } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { btnPrimario, campo, Migaja, Titulo } from '../components/ui';
 import { useIdioma } from '../i18n/idioma';
-import { ingresar, registrar, useCuenta } from '../lib/cuentas';
+import { CUPON_BIENVENIDA, ingresar, OLAS_BIENVENIDA, OLAS_POR_DESCUENTO, registrar, useCuenta } from '../lib/cuentas';
+import { Isotipo } from '../components/Logo';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 // Ingresar o crear cuenta. Es opcional: arrendar y tomar clases funciona igual sin cuenta.
 export default function IngresarPage() {
-  const { t } = useIdioma();
+  const { t, precio } = useIdioma();
   const cuenta = useCuenta();
   const navigate = useNavigate();
   const [params] = useSearchParams();
@@ -108,39 +109,82 @@ export default function IngresarPage() {
           </form>
         </div>
 
-        {/* Lo que trae la cuenta, mostrado como la ficha que vas a tener (no una lista de ventajas):
-            el nombre se llena mientras lo escribes, las olas parten en cero y el cupón de la primera
-            reserva queda esperando. Papel pegado con cinta, como la tabla del día en la pizarra. */}
-        <aside className="relative mt-4 rotate-[0.8deg] rounded-[3px] bg-[#fffaf2] p-6 text-tinta shadow-[0_2px_2px_rgba(15,42,48,0.08),0_18px_36px_-14px_rgba(15,42,48,0.4)] md:mt-10 md:p-7" aria-label={t('Con tu cuenta')}>
-          <span aria-hidden="true" className="absolute -top-3 left-1/2 h-6 w-24 -translate-x-1/2 -rotate-2 bg-[#efe3c4]/85 shadow-sm" />
-          <p className="ancho-condensado text-[0.8125rem] font-bold uppercase tracking-[0.18em] text-copihue-oscuro">{t('Tu ficha en Quila')}</p>
-          <p className="mt-2 truncate font-display text-[1.5rem] font-extrabold leading-tight">{nombre.trim() || t('Tu nombre aquí')}</p>
-          <p className="mt-1 text-[0.9375rem] text-roca">{t('Tus reservas, en un solo lugar.')}</p>
+        {/* Lo que trae la cuenta, mostrado como lo que vas a tener: un carné de cliente (de la misma
+            familia que los del club) con tu nombre mientras lo escribes y las Olas de bienvenida, y
+            abajo el cupón de la primera reserva, como un talón suelto. */}
+        <aside className="md:pt-6" aria-label={t('Con tu cuenta')}>
+          <p className="ancho-condensado text-[0.8125rem] font-bold uppercase tracking-[0.18em] text-roca">{t('Lo que te llevas al crearla')}</p>
+          <div className="mt-3 [filter:drop-shadow(0_2px_1px_rgba(15,42,48,0.16))_drop-shadow(0_18px_24px_rgba(15,42,48,0.24))]">
+            <div
+              className="carne-perforado relative overflow-hidden rounded-2xl px-6 pb-6 pt-8 text-tinta"
+              style={{
+                background: 'linear-gradient(115deg, transparent 38%, rgba(255,255,255,0.55) 46%, transparent 54%), linear-gradient(160deg, #fffdf7 0%, #f6efe2 60%, #efe4d1 100%)',
+                boxShadow: 'inset 0 0 0 1px rgba(15,42,48,0.12)',
+              }}
+            >
+              <div className="pointer-events-none absolute -right-14 -top-10 opacity-[0.045]" aria-hidden="true"><Isotipo size={230} /></div>
+              <div className="relative flex items-center justify-between gap-3">
+                <span className="flex items-center gap-2.5 text-cochayuyo">
+                  <Isotipo size={26} />
+                  <span className="leading-tight">
+                    <span className="block font-display text-[0.9375rem] font-extrabold">Quila Surf Club</span>
+                    <span className="ancho-condensado block text-[0.6875rem] font-bold uppercase tracking-[0.18em] opacity-80">{t('Cuenta de cliente')}</span>
+                  </span>
+                </span>
+                <span className="rounded-full border border-cochayuyo/40 px-2.5 py-0.5 font-mono text-[0.75rem] font-bold tracking-[0.18em] text-cochayuyo">{t('GRATIS')}</span>
+              </div>
 
-          <div className="mt-5 border-t border-dashed border-tinta/20 pt-4">
-            <div className="flex items-center justify-between gap-3">
-              <p className="font-bold">{t('Olas')}</p>
-              <p className="font-mono text-[0.875rem] tabular-nums text-roca">0</p>
+              {/* Saldo de Olas: cada ola dibujada vale 100; la de bienvenida deja una y media llenas */}
+              <div className="relative mt-6">
+                <p className="flex items-baseline gap-2">
+                  <span className="font-display text-[2.75rem] font-extrabold leading-none tabular-nums">{OLAS_BIENVENIDA}</span>
+                  <span className="font-bold">{t('Olas')}</span>
+                  <span className="ml-auto text-[0.9375rem] text-roca">= {precio((OLAS_BIENVENIDA / OLAS_POR_DESCUENTO) * 10)}</span>
+                </p>
+                <div className="mt-3 grid grid-cols-5 gap-1.5" aria-hidden="true">
+                  {Array.from({ length: 5 }, (_, k) => {
+                    const lleno = Math.max(0, Math.min(1, OLAS_BIENVENIDA / OLAS_POR_DESCUENTO - k));
+                    return (
+                      <svg key={k} viewBox="0 0 40 14" preserveAspectRatio="none" className="h-3.5 w-full">
+                        <path d="M1 11 C7 11 8 3 14 3 S21 11 27 11 S34 6 39 6" fill="none" stroke="rgba(15,42,48,0.14)" strokeWidth="3" strokeLinecap="round" />
+                        <clipPath id={`ola-${k}`}><rect width={40 * lleno} height="14" /></clipPath>
+                        <path d="M1 11 C7 11 8 3 14 3 S21 11 27 11 S34 6 39 6" fill="none" stroke="#00869F" strokeWidth="3" strokeLinecap="round" clipPath={`url(#ola-${k})`} />
+                      </svg>
+                    );
+                  })}
+                </div>
+                <p className="mt-2 text-[0.8125rem] text-roca">{t('Regalo de bienvenida. Cada reserva suma más; 100 Olas = {precio}.').replace('{precio}', precio(10))}</p>
+              </div>
+
+              <div className="relative mt-5 border-t border-tinta/15 pt-3 font-mono uppercase" style={{ containerType: 'inline-size' }}>
+                {(() => {
+                  const n = nombre.trim() || t('Tu nombre aquí');
+                  return (
+                    <p className="truncate font-bold tracking-[0.08em]" style={{ fontSize: `clamp(0.625rem, calc(100cqi / ${(Math.max(n.length, 1) * 0.7).toFixed(2)}), 0.9375rem)` }}>{n}</p>
+                  );
+                })()}
+                <p className="mt-0.5 text-[0.75rem] tracking-[0.12em] text-roca">{t('Cliente desde {anio}').replace('{anio}', String(new Date().getFullYear()))}</p>
+              </div>
             </div>
-            <div className="mt-2 flex gap-1.5" aria-hidden="true">
-              {Array.from({ length: 8 }, (_, k) => (
-                <svg key={k} viewBox="0 0 24 12" className="h-3 flex-1 text-tinta/20"><path d="M1 9 C5 9 5 3 9 3 S13 9 17 9 S21 5 23 5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" /></svg>
-              ))}
-            </div>
-            <p className="mt-2 text-[0.875rem] text-roca">{t('Olas por cada reserva: se canjean como descuento.')}</p>
           </div>
 
-          {/* Cupón de la primera reserva: talón con borde picado a la izquierda */}
-          <div className="mt-5 flex items-stretch overflow-hidden rounded-md border-2 border-dashed border-copihue/50">
-            <span className="flex items-center whitespace-nowrap bg-copihue px-3 font-display text-[1.25rem] font-extrabold text-[#fff4e0]">−10 %</span>
-            <span className="px-3 py-2 text-[0.875rem] leading-snug">{t('10 % de descuento en tu primera reserva.')}</span>
+          {/* Cupón de la primera reserva: un talón aparte, con el código */}
+          <div className="ticket mx-3 -mt-1 rotate-[-1.2deg] [filter:drop-shadow(0_6px_10px_rgba(15,42,48,0.18))]">
+            <div className="ticket-talon-v flex items-center gap-4 rounded-b-md bg-[#fffaf2] px-5 pb-4 pt-5">
+              <span className="whitespace-nowrap font-display text-[1.75rem] font-extrabold leading-none text-copihue">−10 %</span>
+              <span className="min-w-0 text-[0.875rem] leading-snug">
+                {t('En tu primera reserva')}
+                <span className="mt-1 block w-fit rounded border border-dashed border-tinta/30 px-1.5 py-0.5 font-mono text-[0.8125rem] font-bold tracking-[0.1em]">{CUPON_BIENVENIDA}</span>
+              </span>
+            </div>
           </div>
 
-          <p className="mt-4 text-[0.875rem] text-roca">{t('Avisos de buenas olas, solo si los quieres.')}</p>
-          <p className="mt-5 border-t border-dashed border-tinta/20 pt-4 text-[0.9375rem]">
-            <span className="font-bold">{t('¿Surfeas seguido?')}</span> {t('Con la membresía, tus tablas pueden salir incluidas cada mes.')}{' '}
-            <Link to="/club" className="font-bold text-copihue-oscuro underline underline-offset-4">{t('Ver la membresía')}</Link>
-          </p>
+          <ul className="mt-6 space-y-2 px-1 text-[0.9375rem]">
+            <li><span className="font-bold">{t('Invita a un amigo')}:</span> {t('Tu amigo tiene 10 % en su primera reserva y tú ganas 100 Olas.')}</li>
+            <li><span className="font-bold">{t('¿Surfeas seguido?')}</span> {t('Con la membresía, tus tablas pueden salir incluidas cada mes.')}{' '}
+              <Link to="/club" className="font-bold text-copihue-oscuro underline underline-offset-4">{t('Ver la membresía')}</Link>
+            </li>
+          </ul>
         </aside>
       </div>
     </div>

@@ -4,8 +4,10 @@ import { cardinal, usePronostico } from '../lib/pronostico';
 import { Link, NavLink, UNSAFE_LocationContext, useLocation, useNavigationType, useOutlet } from 'react-router-dom';
 import { CircleUserRound, Menu, ShoppingBag, X } from 'lucide-react';
 import { enlaceWhatsApp } from '../lib/whatsapp';
-import { Logo } from './Logo';
-import { CONDICIONES, NEGOCIO } from '../data';
+import { CONDICIONES, NEGOCIO, TABLAS } from '../data';
+import { useAbiertoAhora } from '../lib/horario';
+import { Isotipo, Logo } from './Logo';
+import { SiluetaVertical } from './Silueta';
 import { animacionesActivas, useAnimaciones } from '../lib/animaciones';
 import { useIdioma, type Idioma, type Moneda } from '../i18n/idioma';
 import { useCarrito } from '../lib/carrito';
@@ -519,20 +521,16 @@ function PieDePagina() {
   const imperial = u === 'imperial';
   const dec = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
   const alta = hoy.mareas.find((m) => m.alto && m.hora >= '06:00') ?? hoy.mareas.find((m) => m.alto);
+  const abierto = useAbiertoAhora();
   const enlace = 'inline-flex min-h-10 items-center text-arena/85 underline-offset-4 hover:text-sol hover:underline';
-  const punto = <span aria-hidden="true" className="px-2 text-arena/30">·</span>;
-  const servicios: [string, string][] = [['/tablas', 'Arriendo de tablas'], ['/escuela', 'Escuela de surf'], ['/club', 'Membresía'], ['/reservar', 'Reservar'], ['/consultar', 'Consultar reserva'], ['/carrito', 'Carrito']];
-  const club: [string, string][] = [['/nosotros', 'Nosotros'], ['/preguntas-frecuentes', 'Preguntas frecuentes'], ['/contacto', 'Contacto'], ['/privacidad', 'Privacidad'], ['/terminos', 'Términos y condiciones'], ['/creditos', 'Créditos de fotos']];
-  const fila = (lista: [string, string][]) => (
-    <ul className="flex flex-wrap items-center text-[0.9375rem]">
-      {lista.map(([a, n], i) => (
-        <li key={a} className="flex items-center">
-          <Link className={enlace} to={a}>{t(n)}</Link>
-          {i < lista.length - 1 && punto}
-        </li>
-      ))}
-    </ul>
-  );
+  // Agrupadas por lo que la persona viene a hacer (antes: dos filas largas separadas por puntos)
+  const columnas: [string, [string, string][]][] = [
+    ['Arrendar', [['/tablas', 'Arriendo de tablas'], ['/reservar', 'Reservar'], ['/consultar', 'Consultar reserva'], ['/carrito', 'Carrito']]],
+    ['Aprender', [['/escuela', 'Escuela de surf'], ['/club', 'Membresía'], ['/nosotros', 'Nosotros']]],
+    ['Ayuda', [['/preguntas-frecuentes', 'Preguntas frecuentes'], ['/contacto', 'Contacto'], ['/terminos', 'Términos y condiciones'], ['/privacidad', 'Privacidad'], ['/creditos', 'Créditos de fotos']]],
+  ];
+  const tituloCol = 'ancho-condensado mb-2 text-[0.875rem] font-bold uppercase tracking-[0.14em] text-sol';
+  const ordenadas = [...TABLAS].sort((a, b) => a.largoCm - b.largoCm);
   const dato = (etiqueta: string, valor: string) => (
     <span className="whitespace-nowrap">
       <span className="text-[#f6d97c]">{etiqueta}</span> {valor}
@@ -557,21 +555,29 @@ function PieDePagina() {
         </div>
       </div>
 
-      <div className="mx-auto grid max-w-6xl gap-10 px-4 pb-4 pt-12 md:grid-cols-[minmax(0,1fr)_auto] md:gap-16">
-        <nav aria-label={t('Pie de página')} className="space-y-5">
-          <div>
-            <p className="ancho-condensado mb-1 text-[0.875rem] font-bold uppercase tracking-[0.14em] text-sol">{t('Servicios')}</p>
-            {fila(servicios)}
-          </div>
-          <div>
-            <p className="ancho-condensado mb-1 text-[0.875rem] font-bold uppercase tracking-[0.14em] text-sol">{t('Club')}</p>
-            {fila(club)}
-          </div>
-        </nav>
+      <div className="mx-auto grid max-w-6xl grid-cols-2 gap-x-8 gap-y-10 px-4 pt-12 sm:grid-cols-3 lg:grid-cols-[1fr_1fr_1fr_1.35fr]">
+        {columnas.map(([titulo, lista]) => (
+          <nav key={titulo} aria-label={t(titulo)} className={titulo === 'Ayuda' ? 'col-span-2 sm:col-span-1' : ''}>
+            <p className={tituloCol}>{t(titulo)}</p>
+            {/* En celular, Ayuda (la lista más larga) va a todo el ancho en dos columnas */}
+            <ul className={`text-[0.9375rem] ${titulo === 'Ayuda' ? 'grid grid-cols-2 gap-x-6 sm:block' : ''}`}>
+              {lista.map(([a, n]) => (
+                <li key={a}><Link className={enlace} to={a}>{t(n)}</Link></li>
+              ))}
+            </ul>
+          </nav>
+        ))}
 
-        <div className="text-[0.9375rem] text-arena/85 md:max-w-[17rem]">
-          <p className="ancho-condensado mb-1 text-[0.875rem] font-bold uppercase tracking-[0.14em] text-sol">{t('Contacto')}</p>
+        <div className="col-span-2 text-[0.9375rem] text-arena/85 sm:col-span-3 lg:col-span-1">
+          <p className={tituloCol}>{t('El local')}</p>
           <p>{t(NEGOCIO.direccion)}</p>
+          <p className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1">
+            <span className="whitespace-nowrap">{CONDICIONES.horario}</span>
+            <span className={`inline-flex items-center gap-1.5 rounded-full px-2 py-px text-[0.8125rem] font-bold ${abierto ? 'bg-[#7fd1a3]/15 text-[#9fe0bb]' : 'bg-arena/10 text-arena/70'}`}>
+              <span className={`h-1.5 w-1.5 rounded-full ${abierto ? 'bg-[#9fe0bb]' : 'bg-arena/50'}`} aria-hidden="true" />
+              {abierto ? t('Abierto ahora') : t('Cerrado ahora')}
+            </span>
+          </p>
           <p className="mt-2">{t(NEGOCIO.telefono)}</p>
           <p className="mt-1 break-words">{t(NEGOCIO.email)}</p>
           <a data-whatsapp href={enlaceWhatsApp(t('Hola, tengo una consulta.'))} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-md bg-whatsapp px-4 font-bold text-white hover:brightness-110">
@@ -580,13 +586,26 @@ function PieDePagina() {
         </div>
       </div>
 
-      {/* Firma: el nombre del club enorme, en contorno, completo y sin letras encimadas */}
-      <div className="mx-auto max-w-6xl px-4" aria-hidden="true">
-        <p className="select-none whitespace-nowrap font-display pb-6 pt-2 text-[clamp(2.75rem,12vw,9.5rem)] font-black leading-none tracking-[0.03em] text-[rgba(230,236,233,0.075)] [font-kerning:none]">
-          {/* La barra de la "f" es larga hacia la izquierda: un poco de aire para que no toque la "r" */}
-          Quila Sur<span className="ml-[0.07em]">f</span>
-        </p>
+      {/* Firma: la marca a la izquierda y el quiver completo de pie, a escala, sobre la orilla.
+          Cada tabla lleva a su ficha (lo mismo que se ve en el catálogo, en silueta). */}
+      <div className="mx-auto mt-12 flex max-w-6xl items-end justify-between gap-6 px-4">
+        <Link to="/" className="mb-3 inline-flex shrink-0 items-center gap-3" aria-label={NEGOCIO.nombre}>
+          <Isotipo size={36} />
+          <span className="leading-none">
+            <span className="block font-display text-[1.25rem] font-extrabold text-arena">Quila</span>
+            <span className="mt-1 block text-[0.75rem] font-semibold text-arena/60">Surf Club · Brasil</span>
+          </span>
+        </Link>
+        <div className="hidden items-end gap-1.5 md:flex lg:gap-2.5" aria-label={t('Las {n} tablas a escala. Toca una para ver su ficha.').replace('{n}', String(TABLAS.length))}>
+          {ordenadas.map((tb) => (
+            <Link key={tb.slug} to={`/tablas/${tb.slug}`} title={tb.nombre} aria-label={tb.nombre} className="block transition-transform duration-200 hover:-translate-y-1.5">
+              <SiluetaVertical tabla={tb} escala={0.4} />
+            </Link>
+          ))}
+        </div>
       </div>
+      <div className="mx-auto max-w-6xl px-4" aria-hidden="true"><div className="h-[3px] rounded-full bg-arena/20" /></div>
+      <div className="h-6" aria-hidden="true" />
       <div className="relative border-t border-arena/15 bg-tinta">
         <p className="mx-auto max-w-6xl px-4 py-5 text-[0.8125rem] text-arena/70">
           © {new Date().getFullYear()} {NEGOCIO.nombre}. {t('Demostración: precios, datos y opiniones son ilustrativos.')}{' '}

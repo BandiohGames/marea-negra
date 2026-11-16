@@ -1,25 +1,13 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { Clock, Mail, Phone } from 'lucide-react';
 import { CONDICIONES, NEGOCIO } from '../data';
 import { FotoPlaya } from '../components/AntesDeIr';
 import { Isotipo } from '../components/Logo';
 import { btnPrimario, Migaja, Titulo } from '../components/ui';
 import { useIdioma } from '../i18n/idioma';
+import { useAbiertoAhora } from '../lib/horario';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-
-/** Minutos desde medianoche en la hora de la playa (Brasil), para saber si el local está abierto. */
-function minutosEnLaPlaya() {
-  const [h, m] = new Date()
-    .toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'America/Sao_Paulo' })
-    .split(':')
-    .map(Number);
-  return h * 60 + m;
-}
-const [ABRE, CIERRA] = CONDICIONES.horario.split('–').map((x) => {
-  const [h, m] = x.trim().split(':').map(Number);
-  return h * 60 + m;
-});
 
 // Los campos de la postal: se escribe sobre renglones, como a mano
 const RENGLON = 'w-full border-0 border-b-2 border-dashed border-tinta/25 bg-transparent px-0 py-2 text-[1rem] text-tinta placeholder:text-roca/70 focus:border-solid focus:border-tinta focus:outline-none';
@@ -32,13 +20,7 @@ export default function ContactoPage() {
   const [mensaje, setMensaje] = useState('');
   const [errores, setErrores] = useState<Record<string, string>>({});
   const [enviado, setEnviado] = useState(false);
-  const [ahora, setAhora] = useState(minutosEnLaPlaya);
-
-  useEffect(() => {
-    const id = window.setInterval(() => setAhora(minutosEnLaPlaya()), 60_000);
-    return () => window.clearInterval(id);
-  }, []);
-  const abierto = ahora >= ABRE && ahora < CIERRA;
+  const abierto = useAbiertoAhora();
 
   function enviar(e: FormEvent) {
     e.preventDefault();

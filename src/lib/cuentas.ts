@@ -27,6 +27,9 @@ export const PLANES: Record<IdPlan, Plan> = {
 };
 
 export const CUPON_BIENVENIDA = 'BIENVENIDA10';
+/** Olas de regalo al crear la cuenta (100 Olas = R$ 10 de descuento). */
+export const OLAS_BIENVENIDA = 150;
+export const OLAS_POR_DESCUENTO = 100;
 
 // ---------- Cuentas ----------
 export interface Cuenta {
@@ -128,7 +131,7 @@ export async function registrar(datos: { nombre: string; email: string; telefono
     creadaEn: new Date().toISOString(),
     plan: null,
     planAnual: false,
-    olas: 150, // regalo de bienvenida, para que la sección de Olas no se vea vacía en la demo
+    olas: OLAS_BIENVENIDA, // regalo de bienvenida, para que la sección de Olas no se vea vacía en la demo
     codigoAmigo: `AMIGO-${primero}${Math.floor(10 + Math.random() * 89)}`,
     preferencias: datos.preferencias,
   };

@@ -1063,4 +1063,12 @@ export const EN: Record<string, string> = {
   "Tu ficha en Quila": "Your Quila card",
   "Solicitud": "Request",
   "El código de seguimiento y el QR llegan al enviar la solicitud.": "The tracking code and QR arrive when you send the request.",
+  "Aprender": "Learn",
+  "Ayuda": "Help",
+  "Lo que te llevas al crearla": "What you get when you sign up",
+  "Cuenta de cliente": "Customer account",
+  "GRATIS": "FREE",
+  "Regalo de bienvenida. Cada reserva suma más; 100 Olas = {precio}.": "Welcome gift. Every booking adds more; 100 Waves = {precio}.",
+  "Cliente desde {anio}": "Customer since {anio}",
+  "En tu primera reserva": "On your first booking",
 };
