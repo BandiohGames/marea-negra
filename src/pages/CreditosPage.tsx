@@ -94,8 +94,15 @@ export default function CreditosPage() {
             <a href="https://unsplash.com/license" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-tinta">{t('licencia de Unsplash')}</a>.
           </p>
         </section>
-        <section aria-labelledby="cr-playa">
-          <h2 id="cr-playa" className="font-display text-[1.25rem] font-extrabold">{t('Cosas de playa en la arena')}</h2>
+        <section aria-labelledby="cr-sonido">
+          <h2 id="cr-sonido" className="font-display text-[1.25rem] font-extrabold">{t('Sonido de playa')}</h2>
+          <p className="mt-3 text-[0.875rem] text-roca">
+            «Gentle ocean waves birdsong and gull», jackmichaelking,{' '}
+            <a href="https://freesound.org/people/jackmichaelking/sounds/518637/" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-tinta">Freesound</a>, CC0.
+          </p>
+        </section>
+        <section aria-labelledby="cr-cosas">
+          <h2 id="cr-cosas" className="font-display text-[1.25rem] font-extrabold">{t('Cosas de playa en la arena')}</h2>
           <p className="mt-3 text-[0.875rem] text-roca">
             {t('Estrella de mar blanca')}:{' '}<a href="https://unsplash.com/es/fotos/una-estrella-de-mar-blanca-acostada-en-la-cima-de-una-playa-de-arena-4GleSU27wow" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-tinta">Unsplash</a> · 
             {t('Estrella de mar naranja')}:{' '}<a href="https://unsplash.com/es/fotos/una-estrella-de-mar-amarilla-tendida-en-una-playa-rocosa-kYYTKp7PBQg" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-tinta">Unsplash</a> · 
