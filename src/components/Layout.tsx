@@ -364,7 +364,8 @@ export function MenuMoneda({ claro = false }: { claro?: boolean }) {
 }
 
 // Selectores de idioma y moneda: van en la barra superior, fuera del camino principal.
-export function SelectoresUtiles({ claro = false }: { claro?: boolean }) {
+// sinAjustesEnCelular: en barras angostas (mostrador) luz, sonido y animaciones se ocultan bajo sm para que idioma y moneda quepan.
+export function SelectoresUtiles({ claro = false, sinAjustesEnCelular = false }: { claro?: boolean; sinAjustesEnCelular?: boolean }) {
   const { idioma, cambiar, t } = useIdioma();
   const idiomas: { valor: Idioma; etiqueta: string; nombre: string }[] = [
     { valor: 'es', etiqueta: 'ES', nombre: 'Español' },
@@ -394,7 +395,7 @@ export function SelectoresUtiles({ claro = false }: { claro?: boolean }) {
       </div>
       <MenuMoneda claro={claro} />
       {/* luz, sonido y animaciones van juntos: si la fila se parte, bajan los tres */}
-      <div className={`flex items-center ${claro ? 'gap-3' : 'gap-4'}`}>
+      <div className={`${sinAjustesEnCelular ? 'hidden sm:flex' : 'flex'} items-center ${claro ? 'gap-3' : 'gap-4'}`}>
         <MenuTema claro={claro} />
         <BotonSonido claro={claro} />
         <BotonAnimaciones claro={claro} />

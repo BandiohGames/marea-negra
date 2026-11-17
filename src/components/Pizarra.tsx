@@ -1,11 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { PIZARRA, TABLAS, type NivelSurf } from '../data';
 import { useIdioma } from '../i18n/idioma';
-import { nombreTabla, useEstatura, useUnidades } from '../lib/estatura';
+import { useUnidades } from '../lib/estatura';
 import { cardinal, DESDE_H, HASTA_H, mejorVentana, notaDelDia, PLAYA, puntajeHora, usePronostico, veredicto, type Cielo, type Confianza, type DiaPronostico, type NivelVeredicto, type Veredicto } from '../lib/pronostico';
-import { TuYLaTabla } from './Silueta';
-import { btnPrimario, Comparacion, Segmentos } from './ui';
+import { AficheRetro } from './AficheRetro';
 
 const NIVELES: readonly (readonly [NivelSurf, string])[] = [
   ['Principiante', 'Principiante'],
@@ -386,9 +384,8 @@ function SombrasPalmeras() {
 }
 
 export function PizarraDelDia() {
-  const { t, locale, idioma, precio } = useIdioma();
+  const { t, locale, idioma } = useIdioma();
   const u = useUnidades();
-  const estatura = useEstatura();
   const { fuente, dias } = usePronostico();
   const [indice, setIndice] = useState(0);
   const [nivel, setNivel] = useState<NivelSurf>('Principiante');
@@ -550,41 +547,10 @@ export function PizarraDelDia() {
 
           </div>
           </div>
-          {/* La tabla recomendada: un papel pegado con cinta sobre la pizarra */}
-            <div className="relative mt-8 flex min-w-0 rotate-[0.8deg] flex-col lg:mt-2 rounded-[3px] bg-[#fffaf2] p-3.5 text-tinta shadow-[0_10px_24px_-10px_rgba(0,0,0,0.7)] sm:p-5">
-              <span aria-hidden="true" className="absolute -top-3 left-1/2 h-6 w-24 -translate-x-1/2 -rotate-2 bg-[#efe3c4]/85 shadow-sm" />
-              <p className="font-display text-[1.25rem] font-extrabold">{t('La tabla del día')}</p>
-              <p className="text-[0.875rem] text-roca">{t('Según tu nivel')}</p>
-              <Segmentos nombre="nivel-pizarra" valor={nivel} opciones={NIVELES} onChange={setNivel} />
-              <div className="mt-4 flex items-end gap-4">
-                <span className="flex h-[124px] w-[68px] shrink-0 items-end">
-                  <TuYLaTabla tabla={tabla} estatura={estatura} pxPorCm={0.42} />
-                </span>
-                <div className="min-w-0 pb-1">
-                  <p className="font-display text-[1.25rem] font-extrabold leading-tight">{nombreTabla(tabla, u)}</p>
-                  <p className="mt-1 text-[0.9375rem] font-semibold text-copihue-oscuro">
-                    <Comparacion tabla={tabla} />
-                  </p>
-                </div>
-              </div>
-              <p className="mt-3 min-h-[3rem] text-[0.9375rem] text-roca xl:min-h-0">{t(PIZARRA.porque[nivel])}</p>
-              {/* Su ficha en corto, como notas en el papel: llena el alto de la pizarra con datos útiles */}
-              <dl className="mt-3 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 text-[0.9375rem]">
-                {[
-                  [t('Medidas'), u === 'metrico' ? `${tabla.largoCm} × ${tabla.anchoCm} cm` : `${tabla.largo} × ${tabla.ancho}`],
-                  [t('Volumen'), `${tabla.litros} L`],
-                  [t('Ola ideal'), t(tabla.olaIdeal)],
-                  [t('Medio día'), precio(tabla.precioMedioDia)],
-                  [t('Día completo'), precio(tabla.precioDia)],
-                ].map(([k, v]) => (
-                  <div key={k} className="col-span-2 grid grid-cols-subgrid border-b border-dashed border-tinta/20 py-1.5 last:border-0">
-                    <dt className="text-roca">{k}</dt>
-                    <dd className="text-right font-semibold tabular-nums">{v}</dd>
-                  </div>
-                ))}
-              </dl>
-              <Link to={`/tablas/${tabla.slug}`} className={`${btnPrimario} mt-6 lg:mt-auto`}>{t('Ver esta tabla')}</Link>
-            </div>
+          {/* La tabla recomendada: un afiche de surf retro pegado con cinta en la pizarra */}
+          <div className="min-w-0">
+            <AficheRetro tabla={tabla} nivel={nivel} niveles={NIVELES} alCambiarNivel={setNivel} porque={t(PIZARRA.porque[nivel])} />
+          </div>
           </div>
           {/* Notas de lectura al pie, en una línea (antes ocupaban espacio arriba) */}
           <p className={`mt-5 text-[0.9375rem] text-[#f2efe6]/65 ${MANO}`}>

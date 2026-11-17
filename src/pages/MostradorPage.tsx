@@ -105,17 +105,17 @@ export default function MostradorPage() {
   return (
     <div className="min-h-dvh bg-arena pb-24 text-tinta md:pb-8">
       <header className="sticky top-0 z-30 bg-tinta text-arena">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-2.5">
+        {/* En el celular idioma y moneda bajan a una segunda fila (luz, sonido y animaciones solo desde sm) */}
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-2 gap-y-1 px-4 py-2.5">
           <div className="flex min-w-0 items-center gap-3">
-            {/* En el celular solo el isotipo: el nombre completo no cabe junto a idioma y moneda */}
             <span className="shrink-0 rounded-full bg-espuma p-1 sm:px-2"><span className="sm:hidden"><Isotipo size={36} /></span><span className="hidden sm:inline"><Logo /></span></span>
-            <span className="hidden truncate text-[0.875rem] font-semibold text-arena/80 sm:inline">{t('Mostrador · datos simulados')}</span>
+            <span className="truncate text-[0.875rem] font-semibold text-arena/80">{t('Mostrador · datos simulados')}</span>
           </div>
-          <div className="flex items-center gap-1">
-            <SelectoresUtiles />
-            <button type="button" onClick={salir} aria-label={t('Salir')} className="inline-flex min-h-10 items-center gap-1.5 rounded-full px-3 text-[0.875rem] font-semibold text-arena/85 hover:bg-arena/10 hover:text-arena">
-              <LogOut size={16} aria-hidden="true" /> <span className="hidden sm:inline">{t('Salir')}</span>
-            </button>
+          <button type="button" onClick={salir} aria-label={t('Salir')} className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full px-3 text-[0.875rem] font-semibold text-arena/85 hover:bg-arena/10 hover:text-arena sm:order-last">
+            <LogOut size={16} aria-hidden="true" /> <span className="hidden sm:inline">{t('Salir')}</span>
+          </button>
+          <div className="order-last flex w-full sm:order-none sm:ml-auto sm:w-auto">
+            <SelectoresUtiles sinAjustesEnCelular />
           </div>
         </div>
       </header>
