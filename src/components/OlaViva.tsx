@@ -64,7 +64,11 @@ export function OlaViva({ orilla }: { orilla?: RefObject<HTMLElement | null> }) 
 
     const medir = () => {
       const r = cv.getBoundingClientRect();
-      const f = Math.min(0.85, 1400 / Math.max(1, r.width));
+      // Resolución del lienzo: el 85 % de los píxeles REALES de la pantalla (en el celular hay 2–3 por
+      // punto CSS; sin contar eso el lienzo se estiraba ×3 y se veía pixelado), con tope de 1400 de ancho
+      // para que el costo por cuadro no crezca en pantallas grandes
+      const dpr = Math.min(window.devicePixelRatio || 1, 3);
+      const f = Math.min(0.85 * dpr, 1400 / Math.max(1, r.width));
       W = Math.max(1, Math.round(r.width * f));
       H = Math.max(1, Math.round(r.height * f));
       cv.width = W; cv.height = H;
