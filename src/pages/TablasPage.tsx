@@ -230,11 +230,19 @@ export default function TablasPage() {
               <input type="number" inputMode="numeric" min={0} aria-label={t('Hasta (L)')} placeholder={t('hasta')} className={`${campo} mt-0 px-3`} value={lmax} onChange={(e) => fijar('lmax', e.target.value)} />
             </div>
           </div>
-          <div className="min-w-0">
+          {/* en el celular va fuera del panel (abajo), siempre a la vista */}
+          <div className="hidden min-w-0 md:block">
             <p className="text-[0.875rem] font-semibold text-roca">{t('Cada tabla se compara contigo')}</p>
             <ControlEstatura className="mt-2" />
           </div>
         </div>
+      </div>
+
+      {/* Celular: la estatura no se pliega con los filtros, porque cada tarjeta dice «más alta/baja que
+          tú» y sin la barra a la vista no se entiende contra qué se compara */}
+      <div className="mt-4 rounded-2xl bg-espuma p-4 md:hidden">
+        <p className="text-[0.875rem] font-semibold text-roca">{t('Cada tabla se compara contigo')}</p>
+        <ControlEstatura className="mt-2" />
       </div>
 
       <div className="mt-4">
