@@ -3,7 +3,7 @@ import type { NivelSurf, Tabla } from '../data';
 import { useIdioma } from '../i18n/idioma';
 import { useUnidades } from '../lib/estatura';
 import { contorno } from './Silueta';
-import { btnPrimario, Comparacion } from './ui';
+import { btnPrimario, Comparacion, ControlEstatura } from './ui';
 
 // «La tabla del día» como un afiche de surf de los 60–70, de los que se pegaban en las tiendas:
 // pocos colores planos (crema, naranjo, dorado y azul petróleo), un sol a franjas, la tabla de pie
@@ -111,9 +111,15 @@ export function AficheRetro({
           color: TINTA,
         }}
       >
-        <div className="flex items-baseline justify-between gap-3">
-          <h3 className="ancho-condensado text-[0.8125rem] font-black uppercase tracking-[0.22em]" style={{ color: NARANJO }}>{t('La tabla del día')}</h3>
-          <span className="hidden whitespace-nowrap text-[0.75rem] font-bold uppercase tracking-[0.18em] min-[400px]:inline" style={{ color: PETROLEO }}>Quila Surf Club</span>
+        {/* el título del afiche, grande como en la cabecera de los afiches de la época */}
+        <div className="relative px-6 text-center">
+          <span aria-hidden="true" className="absolute left-0 top-1/2 text-[1rem]" style={{ color: DORADO }}>★</span>
+          <span aria-hidden="true" className="absolute right-0 top-1/2 text-[1rem]" style={{ color: DORADO }}>★</span>
+          <span className="ancho-condensado block text-[0.75rem] font-bold uppercase tracking-[0.24em]" style={{ color: PETROLEO }}>Quila Surf Club</span>
+          {/* en dos líneas parejas («La tabla / del día»), nunca una palabra sola abajo */}
+          <h3 className="mt-1 font-display text-[1.5rem] font-black uppercase leading-[0.95] tracking-[0.03em] [text-wrap:balance] sm:text-[1.75rem]" style={{ color: NARANJO }}>
+            {t('La tabla del día')}
+          </h3>
         </div>
 
         {/* la lámina, con el sello del precio encima */}
@@ -131,6 +137,8 @@ export function AficheRetro({
         <p className="relative -mx-4 mt-3 px-6 py-1.5 text-center font-display text-[0.875rem] font-black uppercase leading-tight tracking-[0.02em] min-[400px]:text-[1rem] sm:-mx-5" style={{ backgroundColor: NARANJO, color: PAPEL, clipPath: 'polygon(0 0, 100% 0, 97% 50%, 100% 100%, 0 100%, 3% 50%)' }}>
           <Comparacion tabla={tabla} />
         </p>
+        {/* la comparación depende de la estatura: se puede ajustar aquí mismo, sin volver al rack */}
+        <ControlEstatura className="mt-3" />
 
         {/* nivel: tres fichas planas, la elegida en petróleo */}
         <div role="group" aria-label={t('Según tu nivel')} className="mt-4 flex flex-wrap gap-1.5">
