@@ -25,13 +25,9 @@ export const SUPERFICIE = {
 // Marco de madera
 export const MADERA = {
   // Madera real gastada por el sol (foto CC0, ver CREDITOS.md), con canto iluminado arriba y sombra abajo
+  // La foto va en la clase .marco-madera (index.css): horizontal desde lg y con vetas verticales
+  // en celular y tablet, donde la pizarra es alta y angosta
   backgroundColor: '#6e4a30',
-  backgroundImage: 'url(/fotos/fondos/madera-marco.webp)',
-  // una sola imagen sin repetir (no hay costuras) y a tamaño real: la veta se ve como en una tabla
-  // de verdad y la pizarra no parece gigante
-  backgroundSize: 'cover',
-  backgroundPosition: 'center',
-  backgroundRepeat: 'no-repeat',
   boxShadow: 'inset 0 1px 0 rgba(255,235,205,0.35), inset 0 -2px 0 rgba(0,0,0,0.3), 0 18px 40px -20px rgba(15,42,48,0.6)',
 };
 const trazo = { fill: 'none', stroke: 'currentColor', strokeWidth: 2.4, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
@@ -372,12 +368,14 @@ function mejorDia(dias: DiaPronostico[], nivel: NivelVeredicto): number | null {
  *  un contenedor del mismo tamaño que el marco pero SIN recorte, así siguen por la arena.
  *  Se mecen con una animación de transform (barata). Van encima del pizarrón (z-10), sin tapar clics. */
 function SombrasPalmeras() {
-  const base = 'pointer-events-none absolute z-10 select-none mix-blend-multiply';
+  // Negro con transparencia, sin mix-blend: se ve igual que multiplicar y la GPU no remezcla el fondo
+  // en cada cuadro del vaivén (con multiply el scroll por la pizarra perdía fluidez)
+  const base = 'pointer-events-none absolute z-10 select-none';
   return (
     <>
-      <img src="/fotos/recortes/sombra-palmera.webp" alt="" aria-hidden="true" decoding="async"
+      <img src="/fotos/recortes/sombra-palmera-negra.webp" alt="" aria-hidden="true" decoding="async"
         className={`sombra-palmera ${base} -right-[16%] -top-[22%] w-[62%] max-w-none opacity-[0.5]`} />
-      <img src="/fotos/recortes/sombra-palmera-2.webp" alt="" aria-hidden="true" decoding="async"
+      <img src="/fotos/recortes/sombra-palmera-2-negra.webp" alt="" aria-hidden="true" decoding="async"
         className={`sombra-palmera sombra-palmera-2 ${base} -left-[14%] -top-[12%] w-[52%] max-w-none opacity-[0.42]`} />
     </>
   );
@@ -446,7 +444,7 @@ export function PizarraDelDia() {
       <div className="relative overflow-hidden rounded-[10px] lg:overflow-visible">
       {/* sobre la pizarra y la arena: fuera del marco (que recorta), en una caja de su mismo tamaño */}
       <SombrasPalmeras />
-      <div className="relative overflow-hidden rounded-[10px] p-2.5 sm:p-4" style={MADERA}>
+      <div className="marco-madera relative overflow-hidden rounded-[10px] p-2.5 sm:p-4" style={MADERA}>
         <div className="relative rounded-[6px] p-3 shadow-[0_0_0_2px_rgba(28,16,8,0.55),0_1px_0_3px_rgba(255,230,200,0.12),inset_0_4px_16px_rgba(0,0,0,0.7),inset_0_-1px_6px_rgba(0,0,0,0.35)] sm:p-6 md:px-8 md:py-6" style={{ ...SUPERFICIE, color: TIZA }}>
           {/* Desde lg: a la izquierda los días, la ventana, los datos, el veredicto y la nota; a la
               derecha la tabla del día a todo el alto (antes empezaba bajo los días y alargaba todo) */}

@@ -13,6 +13,8 @@ import { btnPrimario, Comparacion, ControlEstatura } from './ui';
 const PAPEL = '#f1e4c6';
 const PETROLEO = '#1d5866';
 const NARANJO = '#e2622b';
+// naranjo más hondo para texto y para la cinta: 3,8:1 el título sobre el papel y 4,8:1 el blanco sobre la cinta
+const NARANJO_TEXTO = '#c44b1a';
 const DORADO = '#f0a537';
 const TINTA = '#23343a';
 
@@ -104,7 +106,7 @@ export function AficheRetro({
       <span aria-hidden="true" className="absolute -left-3 -top-2 z-10 h-6 w-20 -rotate-[28deg] bg-[#e9dcb8]/85 shadow-sm" />
       <span aria-hidden="true" className="absolute -right-3 -top-2 z-10 h-6 w-20 rotate-[24deg] bg-[#e9dcb8]/85 shadow-sm" />
       <div
-        className="foto-luz-suave relative overflow-hidden rounded-[2px] p-4 shadow-[0_14px_26px_-10px_rgba(0,0,0,0.75)] sm:p-5"
+        className="papel foto-luz-suave relative overflow-hidden rounded-[2px] p-4 shadow-[0_14px_26px_-10px_rgba(0,0,0,0.75)] sm:p-5"
         style={{
           backgroundColor: PAPEL,
           backgroundImage: `${GRANO}, radial-gradient(ellipse at 50% 40%, rgba(255,255,255,0) 55%, rgba(120,84,40,0.22) 100%)`,
@@ -117,7 +119,7 @@ export function AficheRetro({
           <span aria-hidden="true" className="absolute right-0 top-1/2 text-[1rem]" style={{ color: DORADO }}>★</span>
           <span className="ancho-condensado block text-[0.75rem] font-bold uppercase tracking-[0.24em]" style={{ color: PETROLEO }}>Quila Surf Club</span>
           {/* en dos líneas parejas («La tabla / del día»), nunca una palabra sola abajo */}
-          <h3 className="mt-1 font-display text-[1.5rem] font-black uppercase leading-[0.95] tracking-[0.03em] [text-wrap:balance] sm:text-[1.75rem]" style={{ color: NARANJO }}>
+          <h3 className="mt-1 font-display text-[1.5rem] font-black uppercase leading-[0.95] tracking-[0.03em] [text-wrap:balance] sm:text-[1.75rem]" style={{ color: NARANJO_TEXTO }}>
             {t('La tabla del día')}
           </h3>
         </div>
@@ -134,7 +136,7 @@ export function AficheRetro({
         </div>
 
         {/* la comparación contigo, en una cinta */}
-        <p className="relative -mx-4 mt-3 px-6 py-1.5 text-center font-display text-[0.875rem] font-black uppercase leading-tight tracking-[0.02em] min-[400px]:text-[1rem] sm:-mx-5" style={{ backgroundColor: NARANJO, color: PAPEL, clipPath: 'polygon(0 0, 100% 0, 97% 50%, 100% 100%, 0 100%, 3% 50%)' }}>
+        <p className="relative -mx-4 mt-3 px-6 py-1.5 text-center font-display text-[0.875rem] font-black uppercase leading-tight tracking-[0.02em] min-[400px]:text-[1rem] sm:-mx-5" style={{ backgroundColor: NARANJO_TEXTO, color: '#ffffff', clipPath: 'polygon(0 0, 100% 0, 97% 50%, 100% 100%, 0 100%, 3% 50%)' }}>
           <Comparacion tabla={tabla} />
         </p>
         {/* la comparación depende de la estatura: se puede ajustar aquí mismo, sin volver al rack */}

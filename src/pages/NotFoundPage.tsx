@@ -10,7 +10,7 @@ export default function NotFoundPage() {
   return (
     <div className="mx-auto max-w-4xl px-4 py-14 md:py-20">
       <FiltroTiza />
-      <div className="rounded-[10px] p-2.5 sm:p-4" style={MADERA}>
+      <div className="marco-madera rounded-[10px] p-2.5 sm:p-4" style={MADERA}>
         <div
           className="relative grid items-center gap-6 rounded-[6px] p-6 shadow-[0_0_0_2px_rgba(28,16,8,0.55),0_1px_0_3px_rgba(255,230,200,0.12),inset_0_4px_16px_rgba(0,0,0,0.7),inset_0_-1px_6px_rgba(0,0,0,0.35)] sm:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] md:p-10"
           style={{ ...SUPERFICIE, color: '#f2efe6' }}

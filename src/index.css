@@ -357,7 +357,9 @@ select {
 /* En los temas oscuros el multiply no alcanza la arena (queda dentro de su capa) y la sombra se veía
    del color de la imagen: ahí va negra, que sobre cualquier fondo se lee como sombra */
 [data-tema="noche"] .sombra-palmera,
-[data-tema="neon"] .sombra-palmera { filter: brightness(0); }
+[data-tema="neon"] .sombra-palmera { opacity: 0.66; }
+[data-tema="noche"] .sombra-palmera-2,
+[data-tema="neon"] .sombra-palmera-2 { opacity: 0.55; }
 .sombra-palmera-2 {
   /* La otra palmera (imagen en espejo: su tronco sale por la izquierda), a otro ritmo */
   transform-origin: 5% 98%;
@@ -814,4 +816,22 @@ select {
   62% { transform: translate3d(0, 3px, 0); }
   82% { transform: translate3d(0, -1px, 0); }
   100% { transform: none; }
+}
+
+/* Marco de madera de la pizarra (foto CC0, ver CREDITOS.md). En celular y tablet la pizarra es alta y
+   angosta: la veta va vertical, como en un listón de verdad, con la foto girada y espejada para que
+   se repita sin costura. Desde lg es apaisada: una sola foto horizontal, sin repetir. */
+.marco-madera {
+  background-image: url(/fotos/fondos/madera-marco-v.webp);
+  background-size: auto;
+  background-position: center top;
+  background-repeat: repeat-y;
+}
+@media (min-width: 1024px) {
+  .marco-madera {
+    background-image: url(/fotos/fondos/madera-marco.webp);
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+  }
 }
