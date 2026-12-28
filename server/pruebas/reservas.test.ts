@@ -94,7 +94,11 @@ describe('solicitudes simultáneas', () => {
     const r = await Promise.allSettled([meter('QS-ARR-AAAA'), meter('QS-ARR-BBBB')]);
     const malas = r.filter((x) => x.status === 'rejected');
     expect(malas).toHaveLength(1);
-    expect(malas[0].reason).toMatchObject({ code: '23P01', constraint: 'sin_doble_arriendo' });
+    // Si chocan en el mismo instante, PostgreSQL puede cortar una por bloqueo mutuo (40P01) antes de aplicar la
+    // regla. La API repite ese caso; aquí importa que quede una sola y que la regla rechace la siguiente.
+    expect(['23P01', '40P01']).toContain(malas[0].reason.code);
+    expect(await s.db.query(`SELECT 1 FROM reservas WHERE codigo IN ('QS-ARR-AAAA', 'QS-ARR-BBBB')`)).toHaveLength(1);
+    await expect(meter('QS-ARR-CCCC')).rejects.toMatchObject({ code: '23P01', constraint: 'sin_doble_arriendo' });
   });
 });
 

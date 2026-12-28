@@ -7,6 +7,7 @@ import type { Db } from './db.ts';
 import { ErrorUso } from './errores.ts';
 import { HORAS_SESION, ingresar, salir, sesionValida, type Rol } from './accesos.ts';
 import { mantener } from './demo.ts';
+import { PROXIES } from './proxies.ts';
 import * as reservas from './reservas.ts';
 import { horaPlaya, hoyISO } from '../src/lib/reservas.ts';
 import { generar, type VisitasDia } from '../src/lib/simulacion.ts';
@@ -65,7 +66,7 @@ export interface Opciones {
 export function crearApp(db: Db, { web, ahora = () => new Date(), reservasPorHora = 30 }: Opciones = {}) {
   const app = express();
   app.disable('x-powered-by');
-  app.set('trust proxy', 1); // Render pone un proxy delante: la IP real viene en X-Forwarded-For
+  app.set('trust proxy', PROXIES); // para saber la dirección real de cada visitante (límites)
   const produccion = process.env.NODE_ENV === 'production';
 
   app.use((_req, res, next) => {
@@ -85,12 +86,6 @@ export function crearApp(db: Db, { web, ahora = () => new Date(), reservasPorHor
 
   // Despierta el servidor sin tocar la base
   app.get('/api/vivo', (_req, res) => void res.set('Cache-Control', 'no-store').json({ ok: true }));
-
-  // TEMPORAL: qué direcciones agrega Render a la conexión de quien pregunta
-  app.get('/api/diagnostico-conexion', (req, res) => void res.set('Cache-Control', 'no-store').json({
-    directa: req.socket.remoteAddress,
-    cabeceras: Object.fromEntries(Object.entries(req.headers).filter(([k]) => /forward|client-ip|real-ip|^cf-|^via$|rndr|render/.test(k))),
-  }));
 
   app.use('/api', express.json({ limit: '20kb' }), (_req, res, next) => {
     res.set('Cache-Control', 'no-store');

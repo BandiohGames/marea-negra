@@ -116,6 +116,20 @@ describe('límites y cabeceras', () => {
     expect((await c('POST', '/api/sesion', PIN)).estado).toBe(429);
     await otro.cerrar();
   });
+  it('en Render distingue a cada visitante y no se deja engañar por una dirección inventada', async () => {
+    const otro = await levantar({ ahora: () => AHORA });
+    const intentar = async (cadena: string) => (await fetch(`${otro.base}/api/sesion`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Forwarded-For': cadena }, body: JSON.stringify({ rol: 'trabajador', pin: '0000' }),
+    })).status;
+    // Las dos formas de llegar, con los servidores intermedios rotando como en Render
+    const directo = (ip: string, i = 0) => `${ip}, 104.23.209.${i}, 10.27.193.${i}`;
+    const porLaWeb = (ip: string, i = 0) => `${ip}, 162.159.120.${i}, 162.159.120.${i},74.220.48.${i}, 104.22.160.${i}, 10.31.209.${i}`;
+    for (let i = 0; i < 10; i++) expect(await intentar(i % 2 ? directo('198.51.100.1', i) : porLaWeb('198.51.100.1', i))).toBe(401);
+    expect(await intentar(directo('198.51.100.1'))).toBe(429);
+    expect(await intentar(porLaWeb('203.0.113.7,198.51.100.1'))).toBe(429); // inventó una dirección delante
+    expect(await intentar(porLaWeb('198.51.100.2'))).toBe(401); // otro visitante sigue pudiendo entrar
+    await otro.cerrar();
+  });
   it('limita las reservas seguidas de un mismo visitante', async () => {
     const otro = await levantar({ ahora: () => AHORA, reservasPorHora: 2 });
     const c = otro.cliente();
