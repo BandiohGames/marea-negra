@@ -1,4 +1,4 @@
-import { NEGOCIO, type Tabla } from '../data';
+import { NEGOCIO, type Tabla } from '../data.ts';
 
 export interface DesgloseArriendo {
   modo: 'medio' | 'dias';

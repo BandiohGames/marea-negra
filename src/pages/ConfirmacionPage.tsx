@@ -1,5 +1,6 @@
 import { Link, useParams } from 'react-router-dom';
-import { buscarReserva, type Estado } from '../lib/reservas';
+import type { Estado } from '../lib/reservas';
+import { useReservas } from '../lib/misReservas';
 import { btnPrimario, btnSecundario, Etiqueta, Titulo } from '../components/ui';
 import { NEGOCIO } from '../data';
 import { useIdioma } from '../i18n/idioma';
@@ -15,11 +16,20 @@ const ETIQUETAS: Record<Estado, { texto: string; clase: string }> = {
 export default function ConfirmacionPage() {
   const { t, precio, locale } = useIdioma();
   const { codigo = '' } = useParams();
-  const reserva = buscarReserva(codigo);
+  const { estado: consulta, reservas } = useReservas([codigo.trim().toUpperCase()]);
+  const reserva = reservas[0];
 
   function formatoFecha(iso: string) {
     const [y, m, d] = iso.split('-').map(Number);
     return new Date(y, m - 1, d).toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  }
+
+  if (consulta !== 'listo') {
+    return (
+      <p className="mx-auto min-h-[50vh] max-w-xl px-4 py-14 text-roca md:py-20" role="status">
+        {consulta === 'cargando' ? t('Buscando tu reserva…') : t('No pudimos conectar con el servidor. Revisa tu conexión y prueba de nuevo.')}
+      </p>
+    );
   }
 
   if (!reserva) {
@@ -30,7 +40,7 @@ export default function ConfirmacionPage() {
           <div className="ticket-cuerpo-v rounded-t-md bg-[#fffaf2] p-6">
             <p className="ancho-condensado text-[0.75rem] font-bold uppercase tracking-[0.2em] text-roca">Quila Surf Club · {t('Comprobante')}</p>
             <h1 className="mt-3 font-display text-[1.75rem] font-extrabold leading-tight">{t('No encontramos esa reserva')}</h1>
-            <p className="mt-2 text-roca">{t('Revisa el código (por ejemplo QS-ARR-1234) o vuelve a buscarlo.')}</p>
+            <p className="mt-2 text-roca">{t('Revisa el código (por ejemplo QS-ARR-7K3M9W) o vuelve a buscarlo.')}</p>
           </div>
           <div className="ticket-talon-v flex items-center gap-4 rounded-b-md bg-[#fffaf2] px-6 py-5">
             <span className="grid h-14 w-14 shrink-0 place-items-center rounded-sm border-2 border-dashed border-tinta/25 font-display text-[1.5rem] font-extrabold text-tinta/30" aria-hidden="true">?</span>

@@ -1,4 +1,4 @@
-import { UNIDADES } from './unidades';
+import { UNIDADES } from './unidades.ts';
 
 // Datos de demostración. Precios, nombres y medidas son ilustrativos.
 // Los nombres de instructores, las opiniones y las ubicaciones son ejemplos; reemplazar antes de publicar.

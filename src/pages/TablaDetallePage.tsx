@@ -5,6 +5,7 @@ import { agregarAlCarrito } from '../lib/carrito';
 import { NEGOCIO, TABLAS } from '../data';
 import { calcularArriendo } from '../lib/precios';
 import { fechaFinDe, hoyISO, unidadesLibres } from '../lib/reservas';
+import { useDisponibilidad } from '../lib/disponibilidad';
 import { enlaceWhatsApp } from '../lib/whatsapp';
 import { btnPrimario, btnTexto, campo, Comparacion, Contador, ControlEstatura, Etiqueta, etiquetaCampo, panel, Segmentos, TarjetaTabla } from '../components/ui';
 import { SiluetaHorizontal, TuYLaTabla } from '../components/Silueta';
@@ -22,6 +23,7 @@ export default function TablaDetallePage() {
   const estatura = useEstatura();
   const { slug } = useParams();
   const tabla = TABLAS.find((tb) => tb.slug === slug);
+  const disponibilidad = useDisponibilidad();
 
   const [modo, setModo] = useState<'medio' | 'dias'>('dias');
   // Se guarda junto al slug para que al cambiar de tabla no quede un diseño de la anterior.
@@ -50,7 +52,7 @@ export default function TablaDetallePage() {
   const fechaValida = !!inicio && inicio >= hoyISO();
   const desglose = calcularArriendo(tabla, { modo, dias, traje, botines });
   const fin = modo === 'medio' ? inicio : fechaFinDe(inicio, desglose.dias);
-  const libresIds = fechaValida ? unidadesLibres(tabla.slug, inicio, fin) : tabla.unidades.map((u) => u.id);
+  const libresIds = fechaValida ? unidadesLibres(disponibilidad.datos.ocupadas, tabla.slug, inicio, fin) : tabla.unidades.map((u) => u.id);
   const libres = libresIds.length;
   const [slugElegido, idElegido] = eleccion.split(':');
   const unidad =
@@ -143,7 +145,11 @@ export default function TablaDetallePage() {
             <p className={`mt-4 text-[0.9375rem] font-semibold ${!fechaValida || libres <= 0 || !unidadLibre ? 'text-peligro' : 'text-ok'}`} aria-live="polite">
               {!fechaValida
                 ? t('La fecha debe ser hoy o más adelante.')
-                : libres === 0
+                : disponibilidad.estado === 'cargando'
+                  ? t('Revisando la disponibilidad…')
+                  : disponibilidad.estado === 'error'
+                  ? t('Ahora no pudimos revisar la disponibilidad. Se confirma al reservar.')
+                  : libres === 0
                   ? t('Sin unidades para esas fechas. Prueba otro rango.')
                   : !unidadLibre
                     ? t('Ese diseño está ocupado en esas fechas. Elige otro diseño libre o cambia la fecha.')

@@ -1,7 +1,9 @@
 import { useMemo, useState } from 'react';
 import { useIdioma } from '../../i18n/idioma';
-import { actualizarEstado, type Estado } from '../../lib/reservas';
-import { cambiarEstadoPanel, unidadesPanel, type ReservaPanel } from '../../lib/simulacion';
+import type { Estado } from '../../lib/reservas';
+import { textoError } from '../../lib/api';
+import { cambiarEstado } from '../../lib/mostrador';
+import { unidadesPanel, type ReservaPanel } from '../../lib/simulacion';
 
 // Código de inventario de cada tabla física (SB-244-A…), para mostrarlo y buscarlo
 const CODIGO = new Map(unidadesPanel().map((u) => [u.clave, u.codigo]));
@@ -12,12 +14,14 @@ import { ESTADOS, EtiquetaEstado, fecha, Filtro, GuiaEstados, NOMBRE_ESTADO } fr
 const POR_PAGINA = 40;
 
 // Todas las reservas: buscar, filtrar y cambiar su estado.
-export default function Reservas({ reservas, onCambio }: { reservas: ReservaPanel[]; onCambio: () => void }) {
+export default function Reservas({ reservas, onCambio }: { reservas: ReservaPanel[]; onCambio: () => Promise<void> }) {
   const { t, precio } = useIdioma();
   const [q, setQ] = useState('');
   const [tipo, setTipo] = useState<'todas' | 'arriendo' | 'clase'>('todas');
   const [estado, setEstado] = useState<'todos' | Estado>('todos');
   const [cuantas, setCuantas] = useState(POR_PAGINA);
+  const [guardando, setGuardando] = useState('');
+  const [error, setError] = useState('');
 
   const lista = useMemo(() => {
     const t = q.trim().toLowerCase();
@@ -28,10 +32,16 @@ export default function Reservas({ reservas, onCambio }: { reservas: ReservaPane
     });
   }, [reservas, q, tipo, estado]);
 
-  function cambiar(r: ReservaPanel, e: Estado) {
-    if (r.origen === 'web') actualizarEstado(r.codigo, e);
-    else cambiarEstadoPanel(r.codigo, e);
-    onCambio();
+  async function cambiar(r: ReservaPanel, e: Estado) {
+    setGuardando(r.codigo);
+    setError('');
+    try {
+      await cambiarEstado(r.codigo, e);
+    } catch (fallo) {
+      setError(textoError(fallo));
+    }
+    await onCambio();
+    setGuardando('');
   }
 
   return (
@@ -51,6 +61,7 @@ export default function Reservas({ reservas, onCambio }: { reservas: ReservaPane
         </div>
       </div>
       <GuiaEstados />
+      {error && <p className="font-semibold text-peligro" role="alert">{t(error)}</p>}
       <p className="text-[0.875rem] text-roca">{t('{n} reservas').replace('{n}', String(lista.length))}</p>
 
       <div className="relative overflow-x-auto rounded-2xl border border-linea bg-espuma">
@@ -70,7 +81,7 @@ export default function Reservas({ reservas, onCambio }: { reservas: ReservaPane
                 <td className="px-3 py-2.5">
                   <p className="font-semibold text-tinta">{r.nombre}</p>
                   <p className="text-[0.8125rem] text-roca">{r.telefono} · {t(r.pais)}</p>
-                  <p className="text-[0.75rem] text-roca">{r.codigo}{r.origen === 'web' && <span className="ml-1.5 rounded-full bg-sol/40 px-1.5 font-bold text-tinta">{t('desde la web')}</span>}</p>
+                  <p className="text-[0.75rem] text-roca">{r.codigo}{r.origen !== 'simulada' && <span className="ml-1.5 rounded-full bg-sol/40 px-1.5 font-bold text-tinta">{r.origen === 'web' ? t('desde la web') : t('en el local')}</span>}</p>
                 </td>
                 <td className="px-3 py-2.5">
                   <p className="font-semibold text-tinta">{r.referenciaNombre}</p>
@@ -92,6 +103,7 @@ export default function Reservas({ reservas, onCambio }: { reservas: ReservaPane
                     <select
                       aria-label={t('Cambiar estado de {codigo}').replace('{codigo}', r.codigo)}
                       value={r.estado}
+                      disabled={!!guardando}
                       onChange={(e) => cambiar(r, e.target.value as Estado)}
                       className="min-h-9 rounded-lg border border-linea bg-espuma pl-2 pr-8 text-[0.8125rem]"
                     >

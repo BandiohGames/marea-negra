@@ -1,17 +1,19 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { useForzarDia } from '../lib/tema';
 import { Link, useSearchParams } from 'react-router-dom';
 import { CalendarCheck, Delete, LayoutGrid, LogOut, PackageCheck, ScanLine } from 'lucide-react';
-import { datosPanel, type UnidadPanel } from '../lib/simulacion';
-import { PIN_DEMO } from '../lib/mostrador';
+import { unidadesPanel, type ReservaPanel, type UnidadPanel } from '../lib/simulacion';
+import { usePantalla } from '../lib/sesion';
+import { DEMO } from '../demo';
+import { Esperando } from '../components/Esperando';
 import { useIdioma } from '../i18n/idioma';
 import { Isotipo, Logo } from '../components/Logo';
 import { SelectoresUtiles } from '../components/Layout';
 import { Devolucion, Disponibles, Hoy, NuevoArriendo } from './mostrador/Vistas';
 
 // Mostrador: la vista del trabajador en el local, pensada para celular o tablet.
-// DEMOSTRACIÓN: el PIN vive en el navegador y los datos también; con backend se comparten con el dueño.
-const CLAVE_SESION = 'quila-mostrador-sesion';
+// El PIN lo valida el servidor, y los datos son los mismos que ve el dueño en su panel.
+const UNIDADES = unidadesPanel();
 const VISTAS = [
   { id: 'hoy', nombre: 'Hoy', icono: CalendarCheck },
   { id: 'arrendar', nombre: 'Arrendar', icono: ScanLine },
@@ -20,35 +22,21 @@ const VISTAS = [
 ] as const;
 type Vista = (typeof VISTAS)[number]['id'];
 
-function leerSesion() {
-  try {
-    return window.sessionStorage.getItem(CLAVE_SESION) === '1';
-  } catch {
-    return false;
-  }
-}
-
-function Pin({ onEntrar }: { onEntrar: () => void }) {
+function Pin({ onEntrar }: { onEntrar: (acceso: object) => Promise<string | null> }) {
   const { t } = useIdioma();
   const [pin, setPin] = useState('');
-  const [error, setError] = useState(false);
+  const [error, setError] = useState('');
 
-  function tecla(d: string) {
-    setError(false);
-    const nuevo = (pin + d).slice(0, 4);
+  async function tecla(d: string) {
+    if (pin.length === 4) return; // ya se está revisando
+    setError('');
+    const nuevo = pin + d;
     setPin(nuevo);
-    if (nuevo.length === 4) {
-      if (nuevo === PIN_DEMO) {
-        try {
-          window.sessionStorage.setItem(CLAVE_SESION, '1');
-        } catch {
-          // sin almacenamiento: entra igual, solo por esta vez
-        }
-        onEntrar();
-      } else {
-        setError(true);
-        setPin('');
-      }
+    if (nuevo.length < 4) return;
+    const fallo = await onEntrar({ pin: nuevo });
+    if (fallo) {
+      setError(fallo);
+      setPin('');
     }
   }
 
@@ -63,7 +51,7 @@ function Pin({ onEntrar }: { onEntrar: () => void }) {
             <span key={i} className={`h-4 w-4 rounded-full border-2 border-arena ${i < pin.length ? 'bg-sol' : ''}`} />
           ))}
         </div>
-        <p className="mt-3 min-h-6 font-semibold text-[#ff9b8f]" role="alert">{error ? t('PIN incorrecto') : ''}</p>
+        <p className="mt-3 min-h-6 font-semibold text-[#ff9b8f]" role="alert">{error && t(error)}</p>
         <div className="mt-2 grid grid-cols-3 gap-3">
           {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((d) => (
             <button key={d} type="button" onClick={() => tecla(d)} className="h-16 rounded-2xl bg-arena/10 font-display text-[1.5rem] font-extrabold hover:bg-arena/20">{d}</button>
@@ -72,7 +60,7 @@ function Pin({ onEntrar }: { onEntrar: () => void }) {
           <button type="button" onClick={() => tecla('0')} className="h-16 rounded-2xl bg-arena/10 font-display text-[1.5rem] font-extrabold hover:bg-arena/20">0</button>
           <button type="button" onClick={() => setPin(pin.slice(0, -1))} aria-label={t('Borrar')} className="flex h-16 items-center justify-center rounded-2xl hover:bg-arena/10"><Delete aria-hidden="true" /></button>
         </div>
-        <p className="mt-8 rounded-xl bg-arena/10 px-3 py-2 text-[0.875rem] text-arena/80">{t('PIN de demostración:')} <span className="font-mono font-bold text-arena">{PIN_DEMO}</span></p>
+        <p className="mt-8 rounded-xl bg-arena/10 px-3 py-2 text-[0.875rem] text-arena/80">{t('PIN de demostración:')} <span className="font-mono font-bold text-arena">{DEMO.pin}</span></p>
         <Link to="/" className="mt-4 inline-block text-[0.875rem] font-semibold text-arena/75 underline underline-offset-4">{t('Volver al sitio')}</Link>
       </div>
     </div>
@@ -82,25 +70,16 @@ function Pin({ onEntrar }: { onEntrar: () => void }) {
 export default function MostradorPage() {
   useForzarDia();
   const { t } = useIdioma();
-  const [dentro, setDentro] = useState(leerSesion);
+  const { estado, datos: leidos, recargar, entrar, salir } = usePantalla<{ hoy: string; reservas: ReservaPanel[] }>('trabajador');
   const [params, setParams] = useSearchParams();
-  const [version, setVersion] = useState(0);
   const [elegida, setElegida] = useState<UnidadPanel | null>(null);
   const vista = (VISTAS.some((v) => v.id === params.get('vista')) ? params.get('vista') : 'hoy') as Vista;
-  const datos = useMemo(() => (version >= 0 ? datosPanel() : datosPanel()), [version]);
 
-  if (!dentro) return <Pin onEntrar={() => setDentro(true)} />;
+  if (estado === 'fuera') return <Pin onEntrar={entrar} />;
+  if (!leidos) return <Esperando error={estado === 'error'} onReintentar={recargar} />;
+  const datos = { ...leidos, unidades: UNIDADES };
 
   const ir = (v: Vista) => setParams(v === 'hoy' ? {} : { vista: v });
-  const cambio = () => setVersion((n) => n + 1);
-  function salir() {
-    try {
-      window.sessionStorage.removeItem(CLAVE_SESION);
-    } catch {
-      // nada
-    }
-    setDentro(false);
-  }
 
   return (
     <div className="min-h-dvh bg-arena pb-24 text-tinta md:pb-8">
@@ -143,9 +122,9 @@ export default function MostradorPage() {
       </nav>
 
       <main className="mx-auto max-w-6xl px-4 py-5">
-        {vista === 'hoy' && <Hoy datos={datos} onCambio={cambio} />}
-        {vista === 'arrendar' && <NuevoArriendo key={elegida?.clave ?? 'nuevo'} datos={datos} inicial={elegida} onCambio={cambio} onListo={() => { setElegida(null); ir('hoy'); }} />}
-        {vista === 'devolver' && <Devolucion datos={datos} onCambio={cambio} />}
+        {vista === 'hoy' && <Hoy datos={datos} onCambio={recargar} />}
+        {vista === 'arrendar' && <NuevoArriendo key={elegida?.clave ?? 'nuevo'} datos={datos} inicial={elegida} onCambio={recargar} onListo={() => { setElegida(null); ir('hoy'); }} />}
+        {vista === 'devolver' && <Devolucion datos={datos} onCambio={recargar} />}
         {vista === 'disponibles' && <Disponibles datos={datos} onElegir={(u) => { setElegida(u); ir('arrendar'); }} />}
       </main>
     </div>

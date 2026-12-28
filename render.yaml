@@ -1,11 +1,56 @@
+# Dos servicios gratis: la web sigue siendo un sitio estático (abre al instante y conserva su dirección) y la
+# API corre aparte. La web le pasa todo lo de /api, así que para el navegador es un solo sitio y la cookie
+# de sesión funciona. La base está en Neon.
+#
+# Orden al publicar: primero la API con su base; recién después la web. Ver "Publicar" en README.md.
 services:
+  - type: web
+    name: quila-surf-api
+    runtime: node
+    plan: free
+    region: virginia
+    # Solo lo que usa el servidor: Node ejecuta TypeScript directo, no hay que compilar
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /api/vivo
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL            # de Neon, la conexión con pool (-pooler). Se pega en el panel de Render
+        sync: false
+      - key: DATABASE_URL_UNPOOLED   # de Neon, la conexión directa, para las migraciones
+        sync: false
+
   - type: web
     name: quila-surf
     runtime: static
     buildCommand: npm ci && npm run build
     staticPublishPath: ./dist
     routes:
+      # La API va primero. Si Render le da otra dirección al servicio de arriba, cambiarla aquí.
+      - type: rewrite
+        source: /api/*
+        destination: https://quila-surf-api.onrender.com/api/*
       # Las rutas de la app (/tablas, /reservar, ...) las resuelve React Router en el navegador.
       - type: rewrite
         source: /*
         destination: /index.html
+    # Las mismas cabeceras que pone server/app.ts
+    headers:
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
+      - path: /*
+        name: Permissions-Policy
+        value: camera=(self), microphone=(), geolocation=()
+      - path: /*
+        name: Content-Security-Policy
+        value: "default-src 'self'; script-src 'self'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://api.open-meteo.com https://marine-api.open-meteo.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"

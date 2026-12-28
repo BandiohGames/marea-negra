@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { TABLAS } from '../data';
 import { calcularArriendo } from './precios';
-import { contarSuperpuestos, fechaFinDe, hoyISO, unidadesLibres } from './reservas';
+import { fechaFinDe, hoyISO, unidadesLibres, type Ocupacion } from './reservas';
 
 // Carrito de arriendos guardado en el navegador. Cada artículo es una tabla con sus fechas.
 // Al confirmar, cada artículo se convierte en una reserva independiente con su propio código.
@@ -101,42 +101,27 @@ export function vaciarCarrito() {
 export type ProblemaItem = 'fecha-pasada' | 'sin-stock' | 'choca-en-carrito' | 'unidad-ocupada' | null;
 
 /**
- * Revisa cada artículo contra las reservas existentes y contra los artículos anteriores del mismo carrito.
+ * Revisa cada artículo contra las fechas ocupadas y contra los artículos anteriores del mismo carrito.
  * Así se avisa antes de enviar si dos unidades de la misma tabla no caben en esas fechas.
  */
-export function problemasDelCarrito(items: ItemCarrito[]): Record<string, ProblemaItem> {
+export function problemasDelCarrito(items: ItemCarrito[], ocupadas: Ocupacion[]): Record<string, ProblemaItem> {
   const hoy = hoyISO();
   const resultado: Record<string, ProblemaItem> = {};
-  items.forEach((it, i) => {
-    const tabla = TABLAS.find((t) => t.slug === it.slug);
-    if (!tabla) return;
-    if (it.inicio < hoy) {
-      resultado[it.id] = 'fecha-pasada';
-      return;
-    }
+  const delCarrito: Ocupacion[] = [];
+  for (const it of items) {
     const fin = fechaFinItem(it);
-    const ocupadas = contarSuperpuestos(it.slug, 'arriendo', it.inicio, fin);
-    if (ocupadas >= tabla.stock || unidadesLibres(it.slug, it.inicio, fin).length === 0) {
-      resultado[it.id] = 'sin-stock';
-      return;
-    }
-    // Artículos anteriores del carrito que usan esta tabla en días que se cruzan.
-    const previos = items.slice(0, i).filter((o) => o.slug === it.slug && it.inicio <= fechaFinItem(o) && fin >= o.inicio);
-    const libres = unidadesLibres(it.slug, it.inicio, fin, previos);
-    if (libres.length === 0) {
-      resultado[it.id] = 'choca-en-carrito';
-      return;
-    }
-    if (it.unidad && !unidadesLibres(it.slug, it.inicio, fin).includes(it.unidad)) {
-      resultado[it.id] = 'unidad-ocupada';
-      return;
-    }
-    if (it.unidad && previos.some((o) => o.unidad === it.unidad)) {
-      resultado[it.id] = 'choca-en-carrito';
-      return;
-    }
-    resultado[it.id] = null;
-  });
+    const libres = unidadesLibres(ocupadas, it.slug, it.inicio, fin);
+    const libresAqui = unidadesLibres([...ocupadas, ...delCarrito], it.slug, it.inicio, fin);
+    const asignada = it.unidad ?? libresAqui[0];
+    resultado[it.id] =
+      it.inicio < hoy ? 'fecha-pasada'
+      : libres.length === 0 ? 'sin-stock'
+      : libresAqui.length === 0 ? 'choca-en-carrito'
+      : !libres.includes(asignada) ? 'unidad-ocupada'
+      : !libresAqui.includes(asignada) ? 'choca-en-carrito'
+      : null;
+    if (!resultado[it.id]) delCarrito.push({ slug: it.slug, unidad: asignada, inicio: it.inicio, fin });
+  }
   return resultado;
 }
 

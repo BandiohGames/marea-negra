@@ -13,7 +13,8 @@ export default function IngresarPage() {
   const cuenta = useCuenta();
   const navigate = useNavigate();
   const [params] = useSearchParams();
-  const volver = params.get('volver') || '/cuenta';
+  // Solo destinos conocidos: un enlace armado por otro no puede sacar a la persona del sitio al ingresar
+  const volver = params.get('volver') === '/club' ? '/club' : '/cuenta';
   const [modo, setModo] = useState<'ingresar' | 'crear'>(params.get('modo') === 'crear' ? 'crear' : 'ingresar');
   const [nombre, setNombre] = useState('');
   const [email, setEmail] = useState('');

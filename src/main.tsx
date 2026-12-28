@@ -4,6 +4,9 @@ import { BrowserRouter } from 'react-router-dom';
 import './index.css';
 import App from './App.tsx';
 import { ProveedorIdioma } from './i18n/idioma';
+import { despertar } from './lib/api';
+
+despertar();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

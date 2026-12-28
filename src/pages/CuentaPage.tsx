@@ -5,7 +5,8 @@ import { btnPrimario, btnSecundario, Titulo } from '../components/ui';
 import { CarneCliente } from '../components/CarneCliente';
 import { useIdioma } from '../i18n/idioma';
 import { cambiarPreferencias, cancelarPlan, PLANES, salir, useCuenta, type Cuenta } from '../lib/cuentas';
-import { hoyISO, todasLasReservas, type Estado } from '../lib/reservas';
+import { hoyISO, type Estado } from '../lib/reservas';
+import { misCodigos, useReservas } from '../lib/misReservas';
 
 const NOMBRE_ESTADO: Record<Estado, string> = {
   PENDIENTE: 'Pendiente',
@@ -72,7 +73,8 @@ export default function CuentaPage() {
   const cuenta = useCuenta();
   // QR de cada código (la librería se descarga aparte). Va antes del retorno temprano: es un hook.
   const [qrs, setQrs] = useState<Record<string, string>>({});
-  const codigos = cuenta ? todasLasReservas().filter((r) => r.email === cuenta.email).map((r) => r.codigo).join(',') : '';
+  const codigos = cuenta ? misCodigos(cuenta.email).join(',') : '';
+  const { reservas: mias } = useReservas(codigos ? codigos.split(',') : []);
   useEffect(() => {
     if (!codigos) return;
     let vivo = true;
@@ -84,7 +86,6 @@ export default function CuentaPage() {
   if (!cuenta) return <Navigate to="/cuenta/ingresar" replace />;
 
   const hoy = hoyISO();
-  const mias = todasLasReservas().filter((r) => r.email === cuenta.email);
   const proximas = mias.filter((r) => r.fechaFin >= hoy && r.estado !== 'CANCELADA');
   const pasadas = mias.filter((r) => !proximas.includes(r));
   const plan = cuenta.plan ? PLANES[cuenta.plan] : null;

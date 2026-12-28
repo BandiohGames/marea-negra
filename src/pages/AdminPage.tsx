@@ -1,8 +1,11 @@
-import { useMemo, useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { useForzarDia } from '../lib/tema';
 import { Link, useSearchParams } from 'react-router-dom';
 import { CalendarDays, ClipboardList, LayoutDashboard, LogOut, QrCode, Waves } from 'lucide-react';
-import { datosPanel } from '../lib/simulacion';
+import { unidadesPanel, type ReservaPanel, type VisitasDia } from '../lib/simulacion';
+import { usePantalla } from '../lib/sesion';
+import { DEMO } from '../demo';
+import { Esperando } from '../components/Esperando';
 import { useIdioma } from '../i18n/idioma';
 import { fijarLocalePanel } from './admin/comun';
 import { Logo } from '../components/Logo';
@@ -14,36 +17,26 @@ import Arriendos from './admin/Arriendos';
 import Reservas from './admin/Reservas';
 import Etiquetas from './admin/Etiquetas';
 
-// Panel del dueño. DEMOSTRACIÓN: el "login" vive solo en el navegador (sessionStorage) y no protege
-// nada de verdad; con backend, la sesión la valida el servidor y los datos salen de la base.
-const DEMO = { correo: 'dueno@quilasurf.demo', clave: 'olas2026' };
-const CLAVE_SESION = 'quila-admin-sesion';
+// Panel del dueño. El ingreso lo valida el servidor y los datos salen de la base. El acceso está a la
+// vista porque es una demostración con datos simulados.
+const UNIDADES = unidadesPanel();
 
-function sesionActiva() {
-  try {
-    return window.sessionStorage.getItem(CLAVE_SESION) === '1';
-  } catch {
-    return false;
-  }
-}
-
-function Login({ onEntrar }: { onEntrar: () => void }) {
+function Login({ onEntrar }: { onEntrar: (acceso: object) => Promise<string | null> }) {
   const { t } = useIdioma();
   const [correo, setCorreo] = useState('');
   const [clave, setClave] = useState('');
   const [error, setError] = useState('');
-  function entrar(e: FormEvent) {
+  const [entrando, setEntrando] = useState(false);
+  async function entrar(e: FormEvent) {
     e.preventDefault();
-    if (correo.trim().toLowerCase() !== DEMO.correo || clave !== DEMO.clave) {
-      setError(t('Correo o contraseña incorrectos.'));
-      return;
+    if (entrando) return;
+    if (!correo.trim() || !clave) return setError('Correo o contraseña incorrectos.');
+    setEntrando(true);
+    const fallo = await onEntrar({ correo, clave });
+    if (fallo) {
+      setError(fallo);
+      setEntrando(false);
     }
-    try {
-      window.sessionStorage.setItem(CLAVE_SESION, '1');
-    } catch {
-      // sin almacenamiento: la sesión dura hasta recargar
-    }
-    onEntrar();
   }
   return (
     <div className="flex min-h-dvh items-center justify-center bg-[linear-gradient(180deg,#002b5a_0%,#00376f_60%,#e3d3c8_100%)] px-4 py-10">
@@ -55,13 +48,13 @@ function Login({ onEntrar }: { onEntrar: () => void }) {
         <input id="correo" type="email" autoComplete="username" className={campo} value={correo} onChange={(e) => setCorreo(e.target.value)} />
         <label htmlFor="clave" className="mt-4 block text-[0.875rem] font-semibold">{t('Contraseña')}</label>
         <input id="clave" type="password" autoComplete="current-password" className={campo} value={clave} onChange={(e) => setClave(e.target.value)} />
-        {error && <p className="mt-3 text-[0.875rem] font-semibold text-peligro" role="alert">{error}</p>}
-        <button type="submit" className={`${btnPrimario} mt-6 w-full`}>{t('Entrar')}</button>
+        {error && <p className="mt-3 text-[0.875rem] font-semibold text-peligro" role="alert">{t(error)}</p>}
+        <button type="submit" disabled={entrando} className={`${btnPrimario} mt-6 w-full`}>{t('Entrar')}</button>
         <div className="mt-5 rounded-xl bg-sol/25 p-3 text-[0.8125rem] text-tinta">
           <p className="font-bold">{t('Acceso de demostración')}</p>
           <p className="mt-0.5">{t('Correo:')}{' '}<code className="font-semibold">{DEMO.correo}</code></p>
           <p>{t('Contraseña:')}{' '}<code className="font-semibold">{DEMO.clave}</code></p>
-          <p className="mt-1.5 text-roca">{t('Los datos son simulados. Este acceso no protege nada de verdad: con un servidor, la sesión se valida allá.')}</p>
+          <p className="mt-1.5 text-roca">{t('Los datos simulados se renuevan cada día. Las reservas de visitantes se borran a las 24 horas.')}</p>
         </div>
         <Link to="/" className="mt-5 inline-block text-[0.875rem] font-semibold underline underline-offset-4">{t('Volver al sitio')}</Link>
       </form>
@@ -82,23 +75,13 @@ export default function AdminPage() {
   useForzarDia();
   const { t, locale } = useIdioma();
   fijarLocalePanel(locale);
-  const [dentro, setDentro] = useState(sesionActiva);
+  const { estado, datos: leidos, recargar, entrar, salir } = usePantalla<{ hoy: string; reservas: ReservaPanel[]; visitas: VisitasDia[] }>('dueno');
   const [params, setParams] = useSearchParams();
-  const [version, setVersion] = useState(0);
   const vista = (VISTAS.some((v) => v.id === params.get('vista')) ? params.get('vista') : 'resumen') as Vista;
-  // Se recalcula al cambiar un estado (version); los datos simulados se generan una sola vez.
-  const datos = useMemo(() => (version >= 0 ? datosPanel() : datosPanel()), [version]);
 
-  if (!dentro) return <Login onEntrar={() => setDentro(true)} />;
-
-  function salir() {
-    try {
-      window.sessionStorage.removeItem(CLAVE_SESION);
-    } catch {
-      // nada
-    }
-    setDentro(false);
-  }
+  if (estado === 'fuera') return <Login onEntrar={entrar} />;
+  if (!leidos) return <Esperando error={estado === 'error'} onReintentar={recargar} />;
+  const datos = { ...leidos, unidades: UNIDADES };
 
   return (
     <div className="min-h-dvh bg-arena text-tinta">
@@ -143,7 +126,7 @@ export default function AdminPage() {
         {vista === 'resumen' && <Resumen datos={datos} />}
         {vista === 'agenda' && <Agenda hoy={datos.hoy} reservas={datos.reservas} />}
         {vista === 'arriendos' && <Arriendos hoy={datos.hoy} reservas={datos.reservas} unidades={datos.unidades} />}
-        {vista === 'reservas' && <Reservas reservas={datos.reservas} onCambio={() => setVersion((n) => n + 1)} />}
+        {vista === 'reservas' && <Reservas reservas={datos.reservas} onCambio={recargar} />}
         {vista === 'etiquetas' && <Etiquetas unidades={datos.unidades} />}
       </main>
     </div>

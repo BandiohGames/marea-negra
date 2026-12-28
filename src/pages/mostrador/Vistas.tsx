@@ -5,6 +5,7 @@ import { useIdioma } from '../../i18n/idioma';
 import { calcularArriendo } from '../../lib/precios';
 import { arriendoActivo, cambiarEstado, disponibilidad, MAX_DIAS, registrarEnPersona, type FormaPago } from '../../lib/mostrador';
 import type { ReservaPanel, UnidadPanel } from '../../lib/simulacion';
+import { textoError } from '../../lib/api';
 import { Contador } from '../../components/ui';
 import { Escaner } from './Escaner';
 
@@ -38,11 +39,23 @@ export function FichaTabla({ u, children }: { u: UnidadPanel; children?: React.R
 }
 
 /** Lista de chequeo antes de entregar o recibir una tabla. */
-function Chequeo({ items, onConfirmar, etiqueta, conDanos = false }: { items: string[]; onConfirmar: (nota: string) => void; etiqueta: string; conDanos?: boolean }) {
+function Chequeo({ items, onConfirmar, etiqueta, conDanos = false }: { items: string[]; onConfirmar: () => Promise<void>; etiqueta: string; conDanos?: boolean }) {
   const { t } = useIdioma();
   const [marcados, setMarcados] = useState<boolean[]>(items.map(() => false));
   const [estado, setEstado] = useState<'ok' | 'leve' | 'reparar'>('ok');
-  const listo = marcados.every(Boolean);
+  const [guardando, setGuardando] = useState(false);
+  const [error, setError] = useState('');
+  const listo = marcados.every(Boolean) && !guardando;
+  async function confirmar() {
+    setGuardando(true);
+    setError('');
+    try {
+      await onConfirmar();
+    } catch (e) {
+      setError(textoError(e));
+      setGuardando(false);
+    }
+  }
   return (
     <div className="mt-3 rounded-2xl bg-arena p-3">
       <ul className="space-y-1">
@@ -64,7 +77,8 @@ function Chequeo({ items, onConfirmar, etiqueta, conDanos = false }: { items: st
           ))}
         </div>
       )}
-      <button type="button" disabled={!listo} onClick={() => onConfirmar(estado)} className="mt-3 min-h-12 w-full rounded-2xl bg-copihue text-[1rem] font-bold text-espuma hover:bg-copihue-oscuro disabled:cursor-not-allowed disabled:opacity-40">
+      {error && <p className="mt-3 font-semibold text-peligro" role="alert">{t(error)}</p>}
+      <button type="button" disabled={!listo} onClick={confirmar} className="mt-3 min-h-12 w-full rounded-2xl bg-copihue text-[1rem] font-bold text-espuma hover:bg-copihue-oscuro disabled:cursor-not-allowed disabled:opacity-40">
         {t(etiqueta)}
       </button>
     </div>
@@ -72,7 +86,7 @@ function Chequeo({ items, onConfirmar, etiqueta, conDanos = false }: { items: st
 }
 
 // ---------------- Hoy: quién retira y quién devuelve ----------------
-export function Hoy({ datos, onCambio }: { datos: Datos; onCambio: () => void }) {
+export function Hoy({ datos, onCambio }: { datos: Datos; onCambio: () => Promise<void> }) {
   const { t } = useIdioma();
   const fecha = useFecha();
   const [abierto, setAbierto] = useState<string | null>(null);
@@ -80,11 +94,12 @@ export function Hoy({ datos, onCambio }: { datos: Datos; onCambio: () => void })
   const porEntregar = arriendos.filter((r) => r.fechaInicio === datos.hoy && (r.estado === 'PENDIENTE' || r.estado === 'CONFIRMADA'));
   const porRecibir = arriendos.filter((r) => r.estado === 'ACTIVA' && r.fechaFin <= datos.hoy).sort((a, b) => a.fechaFin.localeCompare(b.fechaFin));
 
-  const Fila = ({ r, accion }: { r: ReservaPanel; accion: 'entregar' | 'recibir' }) => {
+  // Función y no componente: así, al actualizarse la lista sola, no se pierde lo marcado en el chequeo
+  const fila = (r: ReservaPanel, accion: 'entregar' | 'recibir') => {
     const u = unidadDe(r, datos.unidades);
     const atrasada = accion === 'recibir' && r.fechaFin < datos.hoy;
     return (
-      <li className="rounded-2xl border border-linea bg-white p-3">
+      <li key={r.codigo} className="rounded-2xl border border-linea bg-white p-3">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0 flex-1">
             <p className="font-bold">{r.nombre}{r.estado === 'PENDIENTE' && <span className="ml-2 rounded-full bg-sol/40 px-2 py-0.5 text-[0.75rem]">{t('Pendiente')}</span>}</p>
@@ -96,7 +111,8 @@ export function Hoy({ datos, onCambio }: { datos: Datos; onCambio: () => void })
               {atrasada && <AlertTriangle size={14} className="mr-1 inline" aria-hidden="true" />}
               {accion === 'entregar' ? (r.modo === 'medio' ? t('Medio día') : t('Hasta el {fecha}').replace('{fecha}', fecha(r.fechaFin))) : atrasada ? t('Atrasada: debía volver el {fecha}').replace('{fecha}', fecha(r.fechaFin)) : t('Vuelve hoy')}
             </p>
-            <a href={`tel:${r.telefono.replace(/[^+\d]/g, '')}`} className="mt-0.5 inline-flex items-center gap-1 text-[0.875rem] font-semibold text-[#005f71]"><Phone size={14} aria-hidden="true" /> {r.telefono}</a>
+            {/* El teléfono de un visitante viene tapado: se muestra, pero no se puede llamar */}
+            <a href={r.origen === 'simulada' ? `tel:${r.telefono.replace(/[^+\d]/g, '')}` : undefined} className="mt-0.5 inline-flex items-center gap-1 text-[0.875rem] font-semibold text-[#005f71]"><Phone size={14} aria-hidden="true" /> {r.telefono}</a>
           </div>
           {abierto !== r.codigo && (
             <button type="button" onClick={() => setAbierto(r.codigo)} className="min-h-12 shrink-0 rounded-2xl bg-tinta px-5 font-bold text-arena">
@@ -109,10 +125,10 @@ export function Hoy({ datos, onCambio }: { datos: Datos; onCambio: () => void })
             items={accion === 'entregar' ? ['Tabla revisada y con parafina', 'Leash puesto', 'Quillas completas', ...(r.traje ? ['Lycra entregada'] : [])] : ['Quillas completas', 'Leash devuelto', ...(r.traje ? ['Lycra devuelta'] : [])]}
             conDanos={accion === 'recibir'}
             etiqueta={accion === 'entregar' ? 'Confirmar entrega' : 'Confirmar devolución'}
-            onConfirmar={() => {
-              cambiarEstado(r, accion === 'entregar' ? 'ACTIVA' : 'COMPLETADA');
+            onConfirmar={async () => {
+              await cambiarEstado(r.codigo, accion === 'entregar' ? 'ACTIVA' : 'COMPLETADA');
+              await onCambio();
               setAbierto(null);
-              onCambio();
             }}
           />
         )}
@@ -124,12 +140,12 @@ export function Hoy({ datos, onCambio }: { datos: Datos; onCambio: () => void })
     <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
       <section>
         <h2 className="font-display text-[1.25rem] font-extrabold">{t('Por entregar hoy')} <span className="text-roca">({porEntregar.length})</span></h2>
-        <ul className="mt-3 space-y-3">{porEntregar.map((r) => <Fila key={r.codigo} r={r} accion="entregar" />)}</ul>
+        <ul className="mt-3 space-y-3">{porEntregar.map((r) => fila(r, 'entregar'))}</ul>
         {porEntregar.length === 0 && <p className="mt-3 rounded-2xl bg-espuma p-4 text-roca">{t('No quedan retiros para hoy.')}</p>}
       </section>
       <section>
         <h2 className="font-display text-[1.25rem] font-extrabold">{t('Por recibir')} <span className="text-roca">({porRecibir.length})</span></h2>
-        <ul className="mt-3 space-y-3">{porRecibir.map((r) => <Fila key={r.codigo} r={r} accion="recibir" />)}</ul>
+        <ul className="mt-3 space-y-3">{porRecibir.map((r) => fila(r, 'recibir'))}</ul>
         {porRecibir.length === 0 && <p className="mt-3 rounded-2xl bg-espuma p-4 text-roca">{t('No hay devoluciones pendientes.')}</p>}
       </section>
     </div>
@@ -137,7 +153,7 @@ export function Hoy({ datos, onCambio }: { datos: Datos; onCambio: () => void })
 }
 
 // ---------------- Arriendo en persona ----------------
-export function NuevoArriendo({ datos, inicial, onCambio, onListo }: { datos: Datos; inicial: UnidadPanel | null; onCambio: () => void; onListo: () => void }) {
+export function NuevoArriendo({ datos, inicial, onCambio, onListo }: { datos: Datos; inicial: UnidadPanel | null; onCambio: () => Promise<void>; onListo: () => void }) {
   const { t, precio } = useIdioma();
   const fecha = useFecha();
   const [u, setU] = useState<UnidadPanel | null>(inicial);
@@ -150,6 +166,7 @@ export function NuevoArriendo({ datos, inicial, onCambio, onListo }: { datos: Da
   const [telefono, setTelefono] = useState('');
   const [pago, setPago] = useState<FormaPago>('pix');
   const [error, setError] = useState('');
+  const [guardando, setGuardando] = useState(false);
   const [hecho, setHecho] = useState<{ codigo: string; total: number; fin: string } | null>(null);
 
   const disp = u ? disponibilidad(u, datos.reservas, datos.hoy) : null;
@@ -175,15 +192,20 @@ export function NuevoArriendo({ datos, inicial, onCambio, onListo }: { datos: Da
 
   if (!u) return <Escaner unidades={datos.unidades} onUnidad={setU} titulo={t('1. ¿Qué tabla se lleva?')} />;
 
-  function registrar() {
+  async function registrar() {
     setError('');
-    if (!u || !disp?.libre) return;
+    if (!u || !disp?.libre || guardando) return;
     if (nombre.trim().length < 3) return setError(t('Escribe el nombre del cliente.'));
     if (!/^\d{8,15}$/.test(telefono.replace(/[\s+()-]/g, ''))) return setError(t('Escribe un teléfono o WhatsApp válido.'));
-    const r = registrarEnPersona({ unidad: u, hoy: datos.hoy, modo, dias: diasOk, traje, talla, botines, nombre, telefono, pago });
-    if (!r.res.ok) return setError(t(r.res.error));
-    onCambio();
-    setHecho({ codigo: r.res.reserva.codigo, total: r.total, fin: r.fin });
+    setGuardando(true);
+    try {
+      const r = await registrarEnPersona({ unidad: u, modo, dias: diasOk, traje, talla, botines, nombre, telefono, pago });
+      setHecho({ codigo: r.codigo, total: r.total, fin: r.fechaFin });
+    } catch (e) {
+      setError(t(textoError(e)));
+    }
+    await onCambio();
+    setGuardando(false);
   }
 
   const boton = (activo: boolean) => `min-h-12 rounded-2xl border-2 px-4 font-bold ${activo ? 'border-tinta bg-tinta text-arena' : 'border-linea bg-white'}`;
@@ -259,7 +281,7 @@ export function NuevoArriendo({ datos, inicial, onCambio, onListo }: { datos: Da
             <span className="font-display text-[1.75rem] font-extrabold tabular-nums">{precio(total)}</span>
           </div>
           {error && <p className="font-semibold text-peligro" role="alert">{error}</p>}
-          <button type="button" onClick={registrar} className="min-h-14 w-full rounded-2xl bg-copihue text-[1.0625rem] font-bold text-espuma hover:bg-copihue-oscuro">
+          <button type="button" onClick={registrar} disabled={guardando} className="min-h-14 w-full rounded-2xl bg-copihue text-[1.0625rem] font-bold text-espuma hover:bg-copihue-oscuro disabled:cursor-wait disabled:opacity-40">
             {t('Registrar y entregar la tabla')}
           </button>
         </section>
@@ -269,7 +291,7 @@ export function NuevoArriendo({ datos, inicial, onCambio, onListo }: { datos: Da
 }
 
 // ---------------- Devolución ----------------
-export function Devolucion({ datos, onCambio }: { datos: Datos; onCambio: () => void }) {
+export function Devolucion({ datos, onCambio }: { datos: Datos; onCambio: () => Promise<void> }) {
   const { t } = useIdioma();
   const fecha = useFecha();
   const [u, setU] = useState<UnidadPanel | null>(null);
@@ -304,9 +326,9 @@ export function Devolucion({ datos, onCambio }: { datos: Datos; onCambio: () => 
             items={['Quillas completas', 'Leash devuelto', ...(activo.traje ? ['Lycra devuelta'] : [])]}
             conDanos
             etiqueta="Confirmar devolución"
-            onConfirmar={() => {
-              cambiarEstado(activo, 'COMPLETADA');
-              onCambio();
+            onConfirmar={async () => {
+              await cambiarEstado(activo.codigo, 'COMPLETADA');
+              await onCambio();
               setListo(t('{codigo} recibida. Ya está disponible otra vez.').replace('{codigo}', u.codigo));
               setU(null);
             }}

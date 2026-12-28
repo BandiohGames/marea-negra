@@ -2,7 +2,10 @@ import { useState, type FormEvent, type ReactNode } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { HORARIOS, NEGOCIO, PROGRAMAS, TABLAS } from '../data';
 import { calcularArriendo } from '../lib/precios';
-import { cupoUsado, fechaFinDe, guardarReserva, hoyISO } from '../lib/reservas';
+import { fechaFinDe, hoyISO } from '../lib/reservas';
+import { enviarReservas, type Pedido } from '../lib/misReservas';
+import { useDisponibilidad } from '../lib/disponibilidad';
+import { textoError } from '../lib/api';
 import { AlertaError, AnchoEstable, btnPrimario, btnTexto, campo, Contador, Segmentos, Titulo } from '../components/ui';
 
 import { enlaceWhatsApp } from '../lib/whatsapp';
@@ -43,8 +46,8 @@ export default function ReservarPage() {
   const [modo, setModo] = useState<'medio' | 'dias'>(params.get('modo') === 'medio' ? 'medio' : 'dias');
   const [dias, setDias] = useState(Number(params.get('dias')) || 2);
   const [inicio, setInicio] = useState(params.get('inicio') ?? hoyISO());
-  const [traje, setTraje] = useState(params.get('lycra') === '1');
-  const [botines, setBotines] = useState(params.get('escarpines') === '1');
+  const [traje, setTraje] = useState(params.get('traje') === '1');
+  const [botines, setBotines] = useState(params.get('botines') === '1');
   const [horario, setHorario] = useState(HORARIOS[0]);
   const [participantes, setParticipantes] = useState(1);
   const [nivel, setNivel] = useState(NIVELES_CLASE[0]);
@@ -59,13 +62,14 @@ export default function ReservarPage() {
   const [errorGeneral, setErrorGeneral] = useState('');
   const [errorCupo, setErrorCupo] = useState(1);
   const [enviando, setEnviando] = useState(false);
+  const disponibilidad = useDisponibilidad();
 
   const tabla = tipo === 'arriendo' ? TABLAS.find((tb) => tb.slug === ref) : undefined;
   const programa = tipo === 'clase' ? PROGRAMAS.find((p) => p.slug === ref) : undefined;
-  const cupoLibre = programa ? Math.max(0, programa.maxAlumnos - cupoUsado(programa.slug, inicio, horario)) : 0;
+  const cupoLibre = programa ? Math.max(0, programa.maxAlumnos - (disponibilidad.datos.bloques.find((b) => b.programa === programa.slug && b.fecha === inicio && b.horario === horario)?.ocupados ?? 0)) : 0;
   if (programa && participantes > programa.maxAlumnos) setParticipantes(programa.maxAlumnos);
 
-  // Vista previa del total: el servidor (aquí, la misma función) es quien lo confirma.
+  // Vista previa del total: el servidor lo vuelve a calcular al reservar.
   let total = 0;
   // "14 nov." en vez de "2026-11-14" (al mediodía, para que la zona horaria no cambie el día)
   const fechaLegible = (iso: string) => (iso ? new Date(`${iso}T12:00:00`).toLocaleDateString(locale, { day: 'numeric', month: 'short' }) : '');
@@ -100,7 +104,7 @@ export default function ReservarPage() {
     return e;
   }
 
-  function enviar(ev: FormEvent) {
+  async function enviar(ev: FormEvent) {
     ev.preventDefault();
     if (enviando) return;
     setErrorGeneral('');
@@ -112,68 +116,24 @@ export default function ReservarPage() {
       return;
     }
 
-    setEnviando(true);
-    const base = {
-      nombre: nombre.trim(),
-      email: email.trim().toLowerCase(),
-      telefono: telefono.trim(),
-      notas: notas.trim(),
-      total,
-    };
-
+    let pedido: Pedido;
     if (tabla) {
-      const d = calcularArriendo(tabla, { modo, dias, traje, botines });
-      const fin = modo === 'medio' ? inicio : fechaFinDe(inicio, d.dias);
-      const res = guardarReserva(
-        {
-          ...base,
-          tipo: 'arriendo',
-          referencia: tabla.slug,
-          referenciaNombre: tabla.nombre,
-          unidad: tabla.slug === params.get('ref') ? unidadParam : undefined,
-          fechaInicio: inicio,
-          fechaFin: fin,
-          modo,
-          dias: d.dias,
-          traje,
-          tallaTraje: traje ? talla : undefined,
-          botines,
-        },
-        tabla.stock,
-      );
-      finalizar(res);
+      const unidad = tabla.slug === params.get('ref') ? unidadParam : undefined;
+      pedido = { tipo: 'arriendo', slug: tabla.slug, unidad, modo, dias, inicio, traje, talla: traje ? talla : undefined, botines };
     } else if (programa) {
-      const ocupados = cupoUsado(programa.slug, inicio, horario);
-      if (ocupados + participantes > programa.maxAlumnos) {
-        setEnviando(false);
-        setErrorGeneral('Ese bloque ya no tiene cupo para {n} persona(s). Elige otro horario o fecha.');
-        setErrorCupo(participantes);
-        return;
-      }
-      const res = guardarReserva({
-        ...base,
-        tipo: 'clase',
-        referencia: programa.slug,
-        referenciaNombre: programa.nombre,
-        fechaInicio: inicio,
-        fechaFin: inicio,
-        horario,
-        participantes,
-        nivel,
-        necesitaEquipo,
-        tallaTraje: necesitaEquipo ? talla : undefined,
-      });
-      finalizar(res);
-    }
-  }
+      pedido = { tipo: 'clase', programa: programa.slug, fecha: inicio, horario, participantes, nivel, necesitaEquipo, talla: necesitaEquipo ? talla : undefined };
+    } else return;
 
-  function finalizar(res: ReturnType<typeof guardarReserva>) {
-    if (!res.ok) {
+    setEnviando(true);
+    try {
+      const contacto = { nombre: nombre.trim(), email: email.trim().toLowerCase(), telefono: telefono.trim(), notas: notas.trim() };
+      const [reserva] = await enviarReservas(contacto, [pedido]);
+      navigate(`/reserva-confirmada/${reserva.codigo}`);
+    } catch (error) {
+      setErrorGeneral(textoError(error));
+      setErrorCupo(participantes);
       setEnviando(false);
-      setErrorGeneral(res.error);
-      return;
     }
-    navigate(`/reserva-confirmada/${res.reserva.codigo}`);
   }
 
   const titulo = tipo === 'arriendo' ? 'Solicitud de arriendo' : 'Solicitud de clase';
@@ -262,7 +222,7 @@ export default function ReservarPage() {
                     {errores.participantes && <p className="mt-1 text-[0.875rem] text-peligro">{t(errores.participantes)}</p>}
                   </div>
                 </div>
-                {programa && (
+                {programa && disponibilidad.estado === 'listo' && (
                   <p className={`text-[0.9375rem] font-semibold ${cupoLibre >= participantes ? 'text-ok' : 'text-peligro'}`} aria-live="polite">
                     {cupoLibre >= participantes
                       ? t('Quedan {n} cupos en ese bloque.').replace('{n}', String(cupoLibre))
@@ -296,6 +256,7 @@ export default function ReservarPage() {
 
           <fieldset className="space-y-5">
             <legend className="font-display text-[1.25rem] font-extrabold">3. {t('Tus datos')}</legend>
+            <p className="text-[0.875rem] text-roca">{t('Es una demostración: usa datos inventados. Tu contacto se guarda tapado y la reserva se borra a las 24 horas.')}</p>
             <Campo id="nombre" label={t('Nombre completo')} error={errores.nombre ? t(errores.nombre) : undefined}>
               <input id="nombre" autoComplete="name" className={campo} value={nombre} onChange={(e) => setNombre(e.target.value)} aria-invalid={!!errores.nombre} aria-describedby={errores.nombre ? 'nombre-error' : undefined} />
             </Campo>

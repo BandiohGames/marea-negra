@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { buscarReserva } from '../lib/reservas';
+import { api, textoError } from '../lib/api';
+import type { Reserva } from '../lib/reservas';
 import { AlertaError, btnPrimario, campo, Titulo } from '../components/ui';
 import { useIdioma } from '../i18n/idioma';
 
@@ -9,19 +10,25 @@ export default function ConsultarPage() {
   const navigate = useNavigate();
   const [codigo, setCodigo] = useState('');
   const [error, setError] = useState('');
+  const [buscando, setBuscando] = useState(false);
 
-  function buscar(e: FormEvent) {
+  async function buscar(e: FormEvent) {
     e.preventDefault();
+    if (buscando) return;
+    setError('');
     const c = codigo.trim().toUpperCase();
-    if (!/^QS-(ARR|CLS)-\d{4}$/.test(c)) {
-      setError('El código tiene el formato QS-ARR-1234 o QS-CLS-1234.');
+    if (!/^QS-(ARR|CLS)-[A-Z0-9]{4,8}$/.test(c)) {
+      setError('El código tiene el formato QS-ARR-7K3M9W o QS-CLS-4T8XPA.');
       return;
     }
-    if (!buscarReserva(c)) {
-      setError('No encontramos una reserva con ese código en este navegador.');
-      return;
+    setBuscando(true);
+    try {
+      if ((await api<Reserva[]>('GET', `/reservas?codigos=${c}`)).length) return navigate(`/reserva-confirmada/${c}`);
+      setError('No encontramos una reserva con ese código. En la demostración se borran a las 24 horas.');
+    } catch (e2) {
+      setError(textoError(e2));
     }
-    navigate(`/reserva-confirmada/${c}`);
+    setBuscando(false);
   }
 
   return (
@@ -29,14 +36,14 @@ export default function ConsultarPage() {
       <div className="grid gap-12 md:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)] md:items-center">
         <div>
           <Titulo as="h1">{t('¿Tienes tu código?')}</Titulo>
-          <p className="mt-3 text-roca">{t('Escríbelo tal como aparece en tu comprobante, por ejemplo QS-ARR-1234.')}</p>
+          <p className="mt-3 text-roca">{t('Escríbelo tal como aparece en tu comprobante, por ejemplo QS-ARR-7K3M9W.')}</p>
           <form onSubmit={buscar} noValidate className="mt-8 space-y-4">
             <div>
               <label htmlFor="codigo" className="block text-[0.875rem] font-semibold text-roca">{t('Código de reserva')}</label>
-              <input id="codigo" className={`${campo} font-mono uppercase tracking-[0.08em]`} value={codigo} onChange={(e) => setCodigo(e.target.value)} placeholder="QS-ARR-1234" autoComplete="off" aria-invalid={!!error} />
+              <input id="codigo" className={`${campo} font-mono uppercase tracking-[0.08em]`} value={codigo} onChange={(e) => setCodigo(e.target.value)} placeholder="QS-ARR-7K3M9W" autoComplete="off" aria-invalid={!!error} />
             </div>
             {error && <AlertaError>{t(error)}</AlertaError>}
-            <button type="submit" className={`${btnPrimario} w-full`}>{t('Buscar reserva')}</button>
+            <button type="submit" className={`${btnPrimario} w-full`} disabled={buscando}>{buscando ? t('Buscando tu reserva…') : t('Buscar reserva')}</button>
           </form>
         </div>
 
@@ -55,7 +62,7 @@ export default function ConsultarPage() {
             <div className="ticket-talon-v flex items-center gap-4 rounded-b-md bg-[#fffaf2] px-6 py-5">
               <span className="grid h-14 w-14 shrink-0 place-items-center rounded-sm border-2 border-dashed border-tinta/25 font-mono text-[0.6875rem] font-bold text-tinta/35" aria-hidden="true">QR</span>
               <span>
-                <span className="block w-fit rounded bg-sol/60 px-1.5 py-0.5 font-mono text-[0.9375rem] font-bold tracking-[0.06em] ring-2 ring-sol">QS-ARR-1234</span>
+                <span className="block w-fit rounded bg-sol/60 px-1.5 py-0.5 font-mono text-[0.9375rem] font-bold tracking-[0.06em] ring-2 ring-sol">QS-ARR-7K3M9W</span>
                 <span className="mt-1 block text-[0.8125rem] text-roca">{t('Tu código va aquí, en el talón.')}</span>
               </span>
             </div>

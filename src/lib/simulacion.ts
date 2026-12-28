@@ -1,13 +1,13 @@
-import { HORARIOS, INSTRUCTORES, PROGRAMAS, TABLAS, type Programa, type Tabla } from '../data';
-import { calcularArriendo } from './precios';
-import { aIso, hoyISO, todasLasReservas, type Estado, type Reserva } from './reservas';
+import { HORARIOS, INSTRUCTORES, PROGRAMAS, TABLAS, type Programa, type Tabla } from '../data.ts';
+import { calcularArriendo } from './precios.ts';
+import { aIso, type Estado, type Reserva } from './reservas.ts';
 
-// Datos SIMULADOS para el panel del dueño: 60 días hacia atrás y 21 hacia adelante, con una semilla
-// fija (siempre salen los mismos, así la demo es estable). Encima se suman las reservas reales que
-// se hicieron desde la web en este navegador. Con backend, todo esto vendría de la base de datos.
+// Datos SIMULADOS de la demo: 60 días hacia atrás y 21 hacia adelante, con una semilla fija (siempre
+// salen los mismos para un mismo día). El servidor los guarda en la base y los rehace cada día; las
+// reservas de verdad conviven con ellos.
 
 export interface ReservaPanel extends Reserva {
-  origen: 'web' | 'simulada';
+  origen: 'web' | 'mostrador' | 'simulada';
   pais: string;
   instructor?: string;
 }
@@ -126,7 +126,7 @@ export function unidadesPanel(): UnidadPanel[] {
   );
 }
 
-function generar(hoy: string) {
+export function generar(hoy: string) {
   const az = crearAzar(20261114);
   personas(az);
   const desde = sumarDias(hoy, -DIAS_ATRAS);
@@ -231,37 +231,4 @@ function generar(hoy: string) {
     visitas.push({ fecha: f, total, movil: Math.round(total * (0.68 + az.r() * 0.08)), porPais });
   }
   return { reservas, visitas };
-}
-
-// ---------- Cambios de estado hechos en el panel (para las simuladas) ----------
-const CLAVE_ESTADOS = 'quila-admin-estados-v1';
-function leerEstados(): Record<string, Estado> {
-  try {
-    return JSON.parse(window.localStorage.getItem(CLAVE_ESTADOS) || '{}');
-  } catch {
-    return {};
-  }
-}
-export function cambiarEstadoPanel(codigo: string, estado: Estado) {
-  const m = leerEstados();
-  m[codigo] = estado;
-  try {
-    window.localStorage.setItem(CLAVE_ESTADOS, JSON.stringify(m));
-  } catch {
-    // sin almacenamiento: dura hasta recargar
-  }
-}
-
-let cache: { hoy: string; base: ReturnType<typeof generar> } | null = null;
-
-/** Todo lo que usa el panel: reservas simuladas + reales, visitas y las unidades físicas. */
-export function datosPanel() {
-  const hoy = hoyISO();
-  if (!cache || cache.hoy !== hoy) cache = { hoy, base: generar(hoy) };
-  const estados = leerEstados();
-  const web: ReservaPanel[] = todasLasReservas().map((r) => ({ ...r, origen: 'web', pais: '—' }));
-  const reservas = [...web, ...cache.base.reservas]
-    .map((r) => (estados[r.codigo] && r.origen === 'simulada' ? { ...r, estado: estados[r.codigo] } : r))
-    .sort((a, b) => b.creadaEn.localeCompare(a.creadaEn));
-  return { hoy, reservas, visitas: cache.base.visitas, unidades: unidadesPanel() };
 }

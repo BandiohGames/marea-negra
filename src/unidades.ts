@@ -1,7 +1,7 @@
 // Generado por el script de fotos. Unidades reales por modelo, cada una con su foto y su crédito.
 // Fotos de referencia con licencia libre: reemplazar por fotos de las tablas del club
 // (misma ruta y nombre de archivo) y actualizar el crédito.
-import type { Unidad } from './data';
+import type { Unidad } from './data.ts';
 
 export const UNIDADES: Record<string, Unidad[]> = {
   "softboard-infantil-150": [

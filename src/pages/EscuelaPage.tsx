@@ -1,37 +1,33 @@
-import { useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { INSTRUCTORES, PROGRAMAS, HORARIOS } from '../data';
 import { btnPrimario } from '../components/ui';
 import { LetreroMadera } from '../components/Encabezados';
 import { useIdioma } from '../i18n/idioma';
 import { BandaFoto } from '../components/Fondos';
-import { datosPanel } from '../lib/simulacion';
+import { useDisponibilidad } from '../lib/disponibilidad';
+import { horaPlaya } from '../lib/reservas';
+import { sumarDias } from '../lib/simulacion';
 
 const BLOQUES = ['Marea baja, agua más calma', 'Mediodía, buena luz', 'Sesión de tarde'];
 
-/** Próxima clase con cupo, desde la agenda (la misma que ve el dueño en su panel; aquí simulada). */
+/** Próxima clase con cupo, desde la misma agenda que ve el dueño en su panel. */
 function useProximaConCupo() {
-  return useMemo(() => {
-    const { hoy, reservas } = datosPanel();
-    const ahora = new Date();
-    const hhmm = `${String(ahora.getHours()).padStart(2, '0')}:${String(ahora.getMinutes()).padStart(2, '0')}`;
-    for (let d = 0; d < 7; d++) {
-      const f = new Date(`${hoy}T12:00:00`);
-      f.setDate(f.getDate() + d);
-      const fecha = `${f.getFullYear()}-${String(f.getMonth() + 1).padStart(2, '0')}-${String(f.getDate()).padStart(2, '0')}`;
-      for (const h of HORARIOS) {
-        if (d === 0 && h <= hhmm) continue;
-        const delBloque = reservas.filter((r) => r.tipo === 'clase' && r.fechaInicio === fecha && r.horario === h && r.estado !== 'CANCELADA');
-        const slug = delBloque[0]?.referencia;
-        const prog = PROGRAMAS.find((p) => p.slug === slug);
-        if (!prog) continue;
-        const ocupados = delBloque.reduce((s, r) => s + (r.participantes ?? 1), 0);
-        const libres = prog.maxAlumnos - ocupados;
-        if (libres > 0) return { fecha, dia: d, hora: h, prog, libres };
+  const { datos: { hoy, bloques } } = useDisponibilidad();
+  if (!hoy) return null;
+  const ahora = horaPlaya();
+  for (let d = 0; d < 7; d++) {
+    const fecha = sumarDias(hoy, d);
+    for (const h of HORARIOS) {
+      if (d === 0 && h <= ahora) continue;
+      for (const b of bloques) {
+        if (b.fecha !== fecha || b.horario !== h) continue;
+        const prog = PROGRAMAS.find((p) => p.slug === b.programa);
+        const libres = (prog?.maxAlumnos ?? 0) - b.ocupados;
+        if (prog && libres > 0) return { fecha, dia: d, hora: h, prog, libres };
       }
     }
-    return null;
-  }, []);
+  }
+  return null;
 }
 
 export default function EscuelaPage() {
@@ -129,7 +125,7 @@ export default function EscuelaPage() {
                 </span>
               </div>
               <Link to={`/reservar?tipo=clase&ref=${proxima.prog.slug}`} className={`${btnPrimario} mt-6`}>{t('Reservar ese lugar')}</Link>
-              <p className="mt-3 text-[0.8125rem] text-arena/70">{t('Cupos de demostración: salen de la agenda simulada del panel.')}</p>
+              <p className="mt-3 text-[0.8125rem] text-arena/70">{t('Cupos de demostración: salen de la misma agenda que ve el dueño en su panel.')}</p>
             </div>
           )}
         </section>

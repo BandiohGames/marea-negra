@@ -13,7 +13,10 @@ import {
   type ItemCarrito,
   type ProblemaItem,
 } from '../lib/carrito';
-import { buscarReserva, guardarReserva, hoyISO } from '../lib/reservas';
+import { hoyISO } from '../lib/reservas';
+import { enviarReservas, useReservas } from '../lib/misReservas';
+import { useDisponibilidad } from '../lib/disponibilidad';
+import { textoError } from '../lib/api';
 import { enlaceWhatsApp } from '../lib/whatsapp';
 import { AlertaError, btnPrimario, btnSecundario, campo, Contador, etiquetaCampo, panel, Segmentos, Titulo } from '../components/ui';
 import { SiluetaHorizontal } from '../components/Silueta';
@@ -43,7 +46,7 @@ function useFechaCorta() {
 function Confirmados({ codigos }: { codigos: string[] }) {
   const { t, precio } = useIdioma();
   const fecha = useFechaCorta();
-  const reservas = codigos.map((c) => buscarReserva(c)).filter((r): r is NonNullable<typeof r> => !!r);
+  const { estado, reservas } = useReservas(codigos);
   const mensaje = [
     t('Hola, acabo de enviar estas solicitudes de arriendo:'),
     ...reservas.map((r) => `${r.codigo}: ${r.referenciaNombre}, ${fecha(r.fechaInicio)}`),
@@ -56,6 +59,7 @@ function Confirmados({ codigos }: { codigos: string[] }) {
         <p className="mt-3 text-arena/90">{t('Cada tabla tiene su propio código. Guárdalos: sirven para consultar cada reserva.')}</p>
       </div>
       <ul className={`mt-8 divide-y divide-linea ${panel}`}>
+        {estado !== 'listo' && <li className="px-5 py-4 text-roca">{codigos.join(', ')}</li>}
         {reservas.map((r) => (
           <li key={r.codigo}>
             <Link to={`/reserva-confirmada/${r.codigo}`} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 hover:bg-arena">
@@ -194,11 +198,12 @@ export default function CarritoPage() {
   const [telefono, setTelefono] = useState('');
   const [error, setError] = useState('');
   const [enviando, setEnviando] = useState(false);
+  const disponibilidad = useDisponibilidad();
 
   const codigosParam = params.get('codigos');
   if (codigosParam) return <Confirmados codigos={codigosParam.split(',').filter(Boolean)} />;
 
-  const problemas = problemasDelCarrito(items);
+  const problemas = problemasDelCarrito(items, disponibilidad.datos.ocupadas);
   const conProblema = items.filter((it) => problemas[it.id]).length;
   const totalGeneral = items.reduce((suma, it) => suma + resumenItem(it).total, 0);
 
@@ -215,7 +220,7 @@ export default function CarritoPage() {
     nombre.trim() ? `${t('Nombre')}: ${nombre.trim()}` : '',
   ].filter(Boolean).join('\n');
 
-  function enviar(e: FormEvent) {
+  async function enviar(e: FormEvent) {
     e.preventDefault();
     if (enviando || items.length === 0) return;
     setError('');
@@ -226,50 +231,22 @@ export default function CarritoPage() {
     if (!/^\d{8,15}$/.test(telefono.replace(/[\s+()-]/g, ''))) return setError('Ingresa un teléfono o WhatsApp válido (mínimo 8 dígitos).');
 
     setEnviando(true);
-    const creados: string[] = [];
-    const ids: string[] = [];
-    for (const it of items) {
-      const { tabla, total, dias } = resumenItem(it);
-      if (!tabla) continue;
-      const res = guardarReserva(
-        {
-          tipo: 'arriendo',
-          referencia: tabla.slug,
-          referenciaNombre: tabla.nombre,
-          unidad: it.unidad,
-          nombre: nombre.trim(),
-          email: email.trim().toLowerCase(),
-          telefono: telefono.trim(),
-          notas: '',
-          fechaInicio: it.inicio,
-          fechaFin: fechaFinItem({ ...it, dias }),
-          modo: it.modo,
-          dias,
-          traje: it.traje,
-          tallaTraje: it.traje ? it.talla : undefined,
-          botines: it.botines,
-          total,
-        },
-        tabla.stock,
+    try {
+      const contacto = { nombre: nombre.trim(), email: email.trim().toLowerCase(), telefono: telefono.trim() };
+      const hechas = await enviarReservas(
+        contacto,
+        items.map((it) => ({
+          tipo: 'arriendo', slug: it.slug, unidad: it.unidad, modo: it.modo, dias: resumenItem(it).dias, inicio: it.inicio,
+          traje: it.traje, talla: it.traje ? it.talla : undefined, botines: it.botines,
+        })),
       );
-      if (res.ok) {
-        creados.push(res.reserva.codigo);
-        ids.push(it.id);
-      }
-    }
-    quitarVarios(ids);
-    setEnviando(false);
-    if (creados.length === items.length) {
-      navigate(`/carrito?codigos=${creados.join(',')}`);
-    } else {
-      // Caso raro: otra reserva tomó la última unidad justo antes. Lo reservado se informa y lo demás queda aquí.
-      setError(
-        creados.length > 0
-          ? t('Reservamos {n} tabla(s) con los códigos {codigos}. Las que siguen abajo se quedaron sin unidades: cambia sus fechas.')
-              .replace('{n}', String(creados.length))
-              .replace('{codigos}', creados.join(', '))
-          : 'Algunas tablas no tienen unidades para esas fechas. Quedaron en el carrito para que cambies las fechas.',
-      );
+      navigate(`/carrito?codigos=${hechas.map((r) => r.codigo).join(',')}`);
+      quitarVarios(items.map((it) => it.id));
+    } catch (e2) {
+      // Todo o nada: si una tabla ya no está, no se reserva ninguna y el carrito queda como estaba
+      setError(textoError(e2));
+    } finally {
+      setEnviando(false);
     }
   }
 
@@ -313,6 +290,7 @@ export default function CarritoPage() {
           <p className="-mt-2 text-[0.8125rem] text-roca">{t('Se paga en el local. Las equivalencias en otras monedas son ilustrativas.')}</p>
 
           <h2 className="font-display text-[1.125rem] font-extrabold">{t('Tus datos')}</h2>
+          <p className="-mt-3 text-[0.8125rem] text-roca">{t('Es una demostración: usa datos inventados. Tu contacto se guarda tapado y la reserva se borra a las 24 horas.')}</p>
           <div>
             <label htmlFor="c-nombre-carrito" className={etiquetaCampo}>{t('Nombre completo')}</label>
             <input id="c-nombre-carrito" autoComplete="name" className={campo} value={nombre} onChange={(e) => setNombre(e.target.value)} />
