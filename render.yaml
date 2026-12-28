@@ -1,35 +1,16 @@
-# Dos servicios gratis: la web sigue siendo un sitio estático (abre al instante y conserva su dirección) y la
-# API corre aparte. La web le pasa todo lo de /api, así que para el navegador es un solo sitio y la cookie
-# de sesión funciona. La base está en Neon.
+# La web: un sitio estático (abre al instante). Todo lo de /api se lo pasa a la API, que corre en otro
+# servicio, así que para el navegador es un solo sitio y la cookie de sesión funciona.
 #
-# Orden al publicar: primero la API con su base; recién después la web. Ver "Publicar" en README.md.
+# La API (quila-surf-api) NO va en este archivo: se creó a mano y es una sola. Hay más de un Blueprint
+# conectado a este repositorio, y cada uno intentaría crear la suya. Sus datos están en "Publicar" (README.md).
 services:
-  - type: web
-    name: quila-surf-api
-    runtime: node
-    plan: free
-    region: virginia
-    # Solo lo que usa el servidor: Node ejecuta TypeScript directo, no hay que compilar
-    buildCommand: npm ci --omit=dev
-    startCommand: npm start
-    healthCheckPath: /api/vivo
-    envVars:
-      - key: NODE_VERSION
-        value: "24"
-      - key: NODE_ENV
-        value: production
-      - key: DATABASE_URL            # de Neon, la conexión con pool (-pooler). Se pega en el panel de Render
-        sync: false
-      - key: DATABASE_URL_UNPOOLED   # de Neon, la conexión directa, para las migraciones
-        sync: false
-
   - type: web
     name: quila-surf
     runtime: static
     buildCommand: npm ci && npm run build
     staticPublishPath: ./dist
     routes:
-      # La API va primero. Si Render le da otra dirección al servicio de arriba, cambiarla aquí.
+      # La API va primero. Si la API cambia de dirección, corregirla aquí.
       - type: rewrite
         source: /api/*
         destination: https://quila-surf-api.onrender.com/api/*

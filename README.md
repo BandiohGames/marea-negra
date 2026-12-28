@@ -95,11 +95,11 @@ Las cuentas de clientes, el club y el carrito. No hay cobros ni envío de correo
 
 ## Publicar
 
-`render.yaml` describe dos servicios gratis en Render: la web (sitio estático) y la API. **La API debe estar funcionando antes de publicar la web**, porque sin ella no se puede reservar.
+Son dos servicios gratis en Render: la web (sitio estático, descrita en `render.yaml`) y la API (creada a mano). **La API debe estar funcionando antes de publicar la web**, porque sin ella no se puede reservar.
 
 1. Crear una base en Neon y copiar sus dos conexiones: con pool y directa.
-2. Crear en Render el servicio `quila-surf-api` y pegar ahí `DATABASE_URL` y `DATABASE_URL_UNPOOLED`. Nunca van en el repositorio.
+2. Crear en Render un *Web Service* llamado `quila-surf-api`: región Virginia, `npm ci --omit=dev` para compilar, `npm start` para arrancar y `/api/vivo` como revisión de salud. Variables: `NODE_VERSION=24`, `NODE_ENV=production`, `DATABASE_URL` (con pool) y `DATABASE_URL_UNPOOLED` (directa). Las conexiones nunca van en el repositorio.
 3. Comprobar que `/api/salud` responde. Si su dirección no es `quila-surf-api.onrender.com`, corregirla en `render.yaml`.
-4. Publicar la web y probar una reserva, los dos ingresos y los límites por visitante.
+4. Publicar la web y probar una reserva y los dos ingresos.
 
 El servicio gratuito se duerme tras 15 minutos sin uso y tarda cerca de un minuto en despertar.

@@ -86,6 +86,12 @@ export function crearApp(db: Db, { web, ahora = () => new Date(), reservasPorHor
   // Despierta el servidor sin tocar la base
   app.get('/api/vivo', (_req, res) => void res.set('Cache-Control', 'no-store').json({ ok: true }));
 
+  // TEMPORAL: qué direcciones agrega Render a la conexión de quien pregunta
+  app.get('/api/diagnostico-conexion', (req, res) => void res.set('Cache-Control', 'no-store').json({
+    directa: req.socket.remoteAddress,
+    cabeceras: Object.fromEntries(Object.entries(req.headers).filter(([k]) => /forward|client-ip|real-ip|^cf-|^via$|rndr|render/.test(k))),
+  }));
+
   app.use('/api', express.json({ limit: '20kb' }), (_req, res, next) => {
     res.set('Cache-Control', 'no-store');
     next();
