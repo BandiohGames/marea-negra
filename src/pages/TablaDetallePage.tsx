@@ -2,14 +2,15 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { Check } from 'lucide-react';
 import { agregarAlCarrito } from '../lib/carrito';
-import { NEGOCIO, TABLAS } from '../data';
+import { NEGOCIO, TABLAS, type Tabla } from '../data';
 import { calcularArriendo } from '../lib/precios';
 import { fechaFinDe, hoyISO, unidadesLibres } from '../lib/reservas';
 import { useDisponibilidad } from '../lib/disponibilidad';
 import { enlaceWhatsApp } from '../lib/whatsapp';
-import { btnPrimario, btnTexto, campo, Comparacion, Contador, ControlEstatura, Etiqueta, etiquetaCampo, panel, Segmentos, TarjetaTabla } from '../components/ui';
+import { btnPrimario, btnTexto, campo, Comparacion, Contador, ControlEstatura, Etiqueta, etiquetaCampo, panel, Segmentos } from '../components/ui';
 import { SiluetaHorizontal, TuYLaTabla } from '../components/Silueta';
 import { useEstatura } from '../lib/estatura';
+import { ReglaCatalogo } from '../components/ReglaCatalogo';
 import { Galeria } from '../components/Galeria';
 import { useIdioma } from '../i18n/idioma';
 import { useNombreTabla } from '../lib/estatura';
@@ -94,7 +95,13 @@ export default function TablaDetallePage() {
     [t('Ola ideal'), t(tabla.olaIdeal)],
   ];
 
-  const parecidas = TABLAS.filter((tb) => tb.categoria === tabla.categoria && tb.slug !== tabla.slug).slice(0, 2);
+  // Primero las de su mismo tipo; después, las de otro tipo con casi el mismo volumen (hasta 10 litros de
+  // diferencia). Las infantiles, solo entre ellas.
+  const lejania = (tb: Tabla) => (tb.categoria === tabla.categoria ? 0 : 1000) + Math.abs(tb.litros - tabla.litros);
+  const parecidas = TABLAS.filter((tb) => tb.slug !== tabla.slug && (tb.categoria === 'Infantil') === (tabla.categoria === 'Infantil'))
+    .filter((tb) => tb.categoria === tabla.categoria || Math.abs(tb.litros - tabla.litros) <= 10)
+    .sort((a, b) => lejania(a) - lejania(b))
+    .slice(0, 3);
 
   return (
     <div className="mx-auto max-w-6xl px-4 pb-32 pt-8 md:pt-12 lg:pb-20">
@@ -285,11 +292,9 @@ export default function TablaDetallePage() {
       </div>
 
       {parecidas.length > 0 && (
-        <section className="mt-16 border-t border-linea pt-10" aria-labelledby="parecidas">
+        <section className="mt-16" aria-labelledby="parecidas">
           <h2 id="parecidas" className="font-display text-[1.5rem] font-extrabold">{t('Otras tablas parecidas')}</h2>
-          <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {parecidas.map((tb) => <TarjetaTabla key={tb.slug} tabla={tb} />)}
-          </div>
+          <div className="mt-4"><ReglaCatalogo tablas={parecidas} contra={tabla} /></div>
         </section>
       )}
 

@@ -47,11 +47,15 @@ function TablaAcostada({ tabla }: { tabla: Tabla }) {
   );
 }
 
-function Fila({ tabla, estatura, u }: { tabla: Tabla; estatura: number; u: Unidades }) {
+/** Contra qué se compara: tu estatura o, en la ficha de una tabla, esa misma tabla. */
+type Medida = { cm: number; contra: 'tu' | 'tabla' };
+
+function Fila({ tabla, medida, u }: { tabla: Tabla; medida: Medida; u: Unidades }) {
   const { t, precio, locale } = useIdioma();
-  const dif = Math.round(tabla.largoCm - estatura);
+  const dif = Math.round(tabla.largoCm - medida.cm);
+  const [igual, mas, menos] = medida.contra === 'tu' ? ['Tu misma altura', '{n} cm más alta', '{n} cm más baja'] : ['El mismo largo', '{n} cm más larga', '{n} cm más corta'];
   const diferencia =
-    Math.abs(dif) < 3 ? t('Tu misma altura') : (dif > 0 ? t('{n} cm más alta') : t('{n} cm más baja')).replace('{n} cm', formatoLargo(Math.abs(dif), u));
+    (medida.contra === 'tu' ? Math.abs(dif) < 3 : dif === 0) ? t(igual) : t(dif > 0 ? mas : menos).replace('{n} cm', formatoLargo(Math.abs(dif), u));
   const n = tabla.unidades.length;
   return (
     <li
@@ -73,7 +77,7 @@ function Fila({ tabla, estatura, u }: { tabla: Tabla; estatura: number; u: Unida
       <div className="relative col-span-2 my-2 flex min-h-[5.5rem] items-center md:col-span-1 md:col-start-2 md:row-span-2 md:row-start-1 md:my-0 md:min-h-[7rem] lg:min-h-[8rem]" aria-hidden="true">
         {marcas(u).map((m) => <span key={m.cm} className="absolute inset-y-0 border-l border-linea" style={{ left: pct(m.cm) }} />)}
         <TablaAcostada tabla={tabla} />
-        <span className="absolute inset-y-0 -ml-px border-l-2 border-dashed border-copihue" style={{ left: pct(estatura) }} />
+        <span className="absolute inset-y-0 -ml-px border-l-2 border-dashed border-copihue" style={{ left: pct(medida.cm) }} />
       </div>
       <p className="text-[0.875rem] font-semibold text-copihue-oscuro md:col-start-3 md:row-start-2">{diferencia}</p>
       <p className="whitespace-nowrap text-right text-[1.0625rem] font-extrabold leading-tight tabular-nums text-tinta md:col-start-4 md:row-start-1 md:self-end md:text-left lg:text-[1.1875rem]">
@@ -97,10 +101,11 @@ function Fila({ tabla, estatura, u }: { tabla: Tabla; estatura: number; u: Unida
   );
 }
 
-export function ReglaCatalogo({ tablas }: { tablas: Tabla[] }) {
+export function ReglaCatalogo({ tablas, contra }: { tablas: Tabla[]; contra?: Tabla }) {
   const { t } = useIdioma();
   const estatura = useEstatura();
   const u = useUnidades();
+  const medida: Medida = contra ? { cm: contra.largoCm, contra: 'tabla' } : { cm: estatura, contra: 'tu' };
   return (
     <div>
       <div className={`h-12 border-b border-linea ${COLUMNAS}`} aria-hidden="true">
@@ -108,13 +113,14 @@ export function ReglaCatalogo({ tablas }: { tablas: Tabla[] }) {
           {marcas(u).map((m) => (
             <span key={m.cm} className={`absolute bottom-1.5 whitespace-nowrap ${m.cm === 0 ? '' : '-translate-x-1/2'}`} style={{ left: pct(m.cm) }}>{m.texto}</span>
           ))}
-          <span className="absolute bottom-7 -translate-x-1/2 whitespace-nowrap font-extrabold text-copihue-oscuro" style={{ left: pct(estatura) }}>
-            {t('Tú')}, {formatoLargo(estatura, u)}
+          {/* Pasada la mitad de la regla, el rótulo va a la izquierda de la línea para no salirse */}
+          <span className={`absolute bottom-7 whitespace-nowrap font-extrabold text-copihue-oscuro ${contra && contra.largoCm > 200 ? '-translate-x-full' : '-translate-x-1/2'}`} style={{ left: pct(medida.cm) }}>
+            {t(contra ? 'Esta tabla' : 'Tú')}, {contra && u !== 'metrico' ? contra.largo : formatoLargo(medida.cm, u)}
           </span>
         </div>
       </div>
       <ul>
-        {tablas.map((tb) => <Fila key={tb.slug} tabla={tb} estatura={estatura} u={u} />)}
+        {tablas.map((tb) => <Fila key={tb.slug} tabla={tb} medida={medida} u={u} />)}
       </ul>
     </div>
   );

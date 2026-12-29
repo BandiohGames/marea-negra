@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import { Minus, Plus } from 'lucide-react';
 import { useIdioma } from '../i18n/idioma';
 import type { Programa, Tabla } from '../data';
-import { SiluetaHorizontal, TuYLaTabla } from './Silueta';
 import {
   aPiesPulgadas,
   CM_POR_PULGADA,
@@ -12,7 +11,6 @@ import {
   fijarEstatura,
   fijarUnidades,
   formatoLargo,
-  nombreTabla,
   textoComparacion,
   useEstatura,
   useUnidades,
@@ -253,105 +251,6 @@ export function Segmentos<T extends string>({
   );
 }
 
-export function TarjetaTabla({ tabla }: { tabla: Tabla }) {
-  const { t, precio } = useIdioma();
-  const estatura = useEstatura();
-  const u = useUnidades();
-  const dif = Math.round(tabla.largoCm - estatura);
-  const igual = Math.abs(dif) < 3;
-  const conFoto = tabla.unidades.filter((u) => u.fotoChica);
-  // Cada fila de la tarjeta tiene un alto fijo (título, foto, diseños, comparación, precio):
-  // así, en tarjetas vecinas, cada dato queda a la misma altura y se compara de un vistazo.
-  return (
-    <Link
-      to={`/tablas/${tabla.slug}`}
-      className="group flex flex-col rounded-md border border-linea bg-espuma p-4 transition-colors hover:border-tinta"
-    >
-      <h3 className="line-clamp-2 min-h-[2.65rem] font-display text-[1.0625rem] font-extrabold leading-[1.25] text-tinta">{nombreTabla(tabla, u)}</h3>
-
-      <div className="relative mt-3 flex h-48 items-center justify-center overflow-hidden rounded-md bg-arena">
-        {conFoto[0] ? (
-          <img
-            src={conFoto[0].fotoChica}
-            alt={`${nombreTabla(tabla, u)}, ${t(conFoto[0].nombre)}`}
-            loading="lazy"
-            decoding="async"
-            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-          />
-        ) : (
-          <span className="w-full px-3"><SiluetaHorizontal tabla={tabla} /></span>
-        )}
-        {tabla.stock === 1 && (
-          <span className="ancho-condensado absolute left-2 top-2 rounded bg-sol px-2.5 py-0.5 text-[0.8125rem] font-bold text-tinta">{t('Última unidad')}</span>
-        )}
-      </div>
-
-      <div className="mt-3 flex h-8 items-center gap-2">
-        {conFoto.length > 0 ? (
-          <>
-            <span className="flex -space-x-2" aria-hidden="true">
-              {conFoto.map((u) => (
-                <img key={u.id} src={u.fotoChica} alt="" loading="lazy" className="h-8 w-8 rounded-full border-2 border-espuma bg-arena object-cover" />
-              ))}
-            </span>
-            <span className="whitespace-nowrap text-[0.875rem] font-semibold text-tinta">
-              {tabla.unidades.length} {tabla.unidades.length === 1 ? t('diseño') : t('diseños')}
-            </span>
-          </>
-        ) : (
-          <span className="text-[0.8125rem] text-roca">{t('Foto real pendiente')}</span>
-        )}
-      </div>
-
-      {/* Tú al lado de la tabla, a la misma escala en todas las tarjetas */}
-      {/* Tú y la tabla con la diferencia al lado: un grupo centrado de ancho fijo (queda en el mismo
-          lugar en todas las tarjetas); debajo, las medidas en tres celdas a todo el ancho. Antes iba
-          todo cargado a la izquierda y sobraba espacio a la derecha. */}
-      <div className="mt-3 border-t border-linea pt-3">
-        <div className="flex items-end justify-center gap-4">
-          {/* alto fijo desde sm (tarjetas lado a lado: todo a la misma altura); en el celular va una
-              tarjeta por fila y el alto es el del dibujo, sin hueco arriba */}
-          <span className="flex w-[58px] shrink-0 items-end sm:h-[108px]">
-            <TuYLaTabla tabla={tabla} estatura={estatura} pxPorCm={0.36} />
-          </span>
-          <p className="w-[8.25rem] pb-1 leading-none">
-            <span className="block whitespace-nowrap font-display text-[1.625rem] font-extrabold tabular-nums text-tinta">
-              {igual ? (u === 'metrico' ? '±0 cm' : '±0"') : `${dif > 0 ? '+' : '−'}${formatoLargo(Math.abs(dif), u)}`}
-            </span>
-            <span className="ancho-condensado mt-1.5 block text-[0.875rem] font-bold text-copihue">
-              {igual ? t('tu misma altura') : dif > 0 ? t('más alta que tú') : t('más baja que tú')}
-            </span>
-          </p>
-        </div>
-        {/* el nivel ("Principiante") es el dato más largo: su columna es más ancha */}
-        <dl className="mt-3 grid grid-cols-[1fr_0.85fr_1.3fr] divide-x divide-linea rounded-md bg-arena py-2 text-center">
-
-          <div className="min-w-0 px-1">
-            <dt className="-mx-1 ancho-condensado text-[0.75rem] font-semibold text-roca">{t('Largo')}</dt>
-            <dd className="truncate text-[0.9375rem] font-bold tabular-nums text-tinta">{u === 'metrico' ? `${tabla.largoCm} cm` : tabla.largo}</dd>
-            <dd className="truncate text-[0.75rem] tabular-nums text-roca">{u === 'metrico' ? tabla.largo : `${tabla.largoCm} cm`}</dd>
-          </div>
-          <div className="min-w-0 px-1">
-            <dt className="-mx-1 ancho-condensado text-[0.75rem] font-semibold text-roca">{t('Volumen')}</dt>
-            <dd className="truncate text-[0.9375rem] font-bold tabular-nums text-tinta">{tabla.litros} L</dd>
-          </div>
-          <div className="min-w-0 px-1">
-            <dt className="-mx-1 ancho-condensado text-[0.75rem] font-semibold text-roca">{t('Nivel')}</dt>
-            <dd className="ancho-condensado truncate text-[0.9375rem] font-bold text-tinta">{t(tabla.nivel)}</dd>
-          </div>
-        </dl>
-      </div>
-
-      <div className="mt-auto flex items-end justify-between gap-2 pt-4">
-        <p className="leading-tight">
-          <span className="block text-[0.8125rem] text-roca">{t('Desde')}</span>
-          <span className="whitespace-nowrap text-[1.125rem] font-bold text-tinta">{precio(tabla.precioMedioDia)}</span>
-        </p>
-        <span className="shrink-0 whitespace-nowrap pb-0.5 text-[0.875rem] font-bold text-tinta underline decoration-2 underline-offset-4 group-hover:decoration-copihue">{t('Ver ficha')}</span>
-      </div>
-    </Link>
-  );
-}
 
 export function TarjetaPrograma({ programa }: { programa: Programa }) {
   const { t, precio } = useIdioma();
