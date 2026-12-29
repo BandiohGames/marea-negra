@@ -68,13 +68,13 @@ export function HeroEditorial() {
             id="titulo-portada"
             className="font-retro mx-auto mt-4 max-w-4xl [text-wrap:balance] text-[2.75rem] leading-[1.02] text-[#fff4e0] [text-shadow:0_3px_0_rgba(15,42,48,0.18),0_10px_30px_rgba(15,42,48,0.25)] sm:text-[3.75rem] lg:text-[5rem]"
           >
-            {conAire(t('Mídete con el quiver antes de salir al agua.'))}
+            {conAire(t('Mídete con la tabla antes de salir al agua.'))}
           </h1>
           <p className="mx-auto mt-6 max-w-xl text-[1.0625rem] font-medium leading-[1.6] text-[#fff4e0]/90">
             {t('Arrienda una tabla o toma una clase en Praia da Ferrugem. Cada tabla se revisa antes de salir y las clases incluyen lycra con protección UV.')}
           </p>
           <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row sm:flex-wrap">
-            <Link to="/tablas" className={`${btnPrimario} whitespace-nowrap`}>{t('Explorar quiver en arriendo')}</Link>
+            <Link to="/tablas" className={`${btnPrimario} whitespace-nowrap`}>{t('Ver tablas en arriendo')}</Link>
             <Link
               to="/escuela"
               className="inline-flex min-h-12 items-center justify-center whitespace-nowrap rounded-md border-2 border-[#fff4e0] bg-[rgb(var(--velo)/0.6)] px-6 text-[0.9375rem] font-bold text-[#fff4e0] transition-colors hover:bg-[#fff4e0] hover:text-tinta"

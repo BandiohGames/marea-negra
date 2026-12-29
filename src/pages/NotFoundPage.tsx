@@ -19,7 +19,7 @@ export default function NotFoundPage() {
             <p className={`text-[1.125rem] text-[#f6d97c] ${MANO}`}>{t('Error 404')}</p>
             <h1 className={`mt-1 text-[2.5rem] leading-[1.05] md:text-[3.25rem] ${SKETCH}`}>{t('Esta ola no llegó.')}</h1>
             <p className={`mt-4 max-w-md text-[1.25rem] leading-snug text-[#f2efe6]/85 ${MANO}`}>
-              {t('La página que buscas no existe o cambió de lugar. Vuelve al inicio o revisa el quiver.')}
+              {t('La página que buscas no existe o cambió de lugar. Vuelve al inicio o revisa las tablas.')}
             </p>
           </div>
           <div className="mx-auto w-full max-w-[18rem]">

@@ -1,0 +1,19 @@
+name: Pruebas
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # reglas, permisos y textos, contra un PostgreSQL real que se levanta solo
+      - run: npm test
+      # compila la web y la usa en Chrome, que ya viene en la máquina de GitHub
+      - run: npm run test:e2e

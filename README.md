@@ -125,7 +125,7 @@ El servicio gratuito se duerme tras 15 minutos sin uso y tarda cerca de un minut
 
 ## Cómo lo trabajé
 
-Hice todo: diseño, interfaz, servidor y base de datos. Lo programé con **Claude Code** como asistente. Las decisiones de diseño y de negocio, y la revisión, las hice yo.
+Decidí el diseño y cómo funciona el negocio, y probé cada parte. El código lo escribió **Claude Code**.
 
 ## Uso
 
@@ -148,6 +148,6 @@ A demo of a surfboard rental and surf school business in Brazil: the customer si
 
 **Run it** (Node.js 24 or later; no PostgreSQL install needed): `npm install`, `npm run build`, `npm start`, then open http://localhost:3021. Tests: `npm test` and `npm run test:e2e` (the second one needs Google Chrome).
 
-**How I worked:** I made all of it: design, interface, server and database. I programmed it with **Claude Code** as an assistant. I made the design and business decisions and did the review.
+**How I worked:** I decided the design and how the business works, and tested every part. **Claude Code** wrote the code.
 
 The code is published to be read. If you want to reuse any of it, write to me: esteban.flores.dio@gmail.com. Photos and sound belong to their authors, under the licenses listed in the credits files above.

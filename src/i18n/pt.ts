@@ -78,9 +78,9 @@ export const PT: Record<string, string> = {
   "Te confirmamos la solicitud, pagas en el local y sales al agua.": "Confirmamos seu pedido, você paga no local e cai na água.",
   "Cómo funciona el arriendo": "Como funciona o aluguel",
   "Tres pasos, sin llamadas": "Três passos, sem ligações",
-  "Mídete con el quiver antes de salir al agua.": "Meça-se com o quiver antes de cair na água.",
+  "Mídete con la tabla antes de salir al agua.": "Meça-se com a prancha antes de cair na água.",
   "Arrienda una tabla o toma una clase en Praia da Ferrugem. Cada tabla se revisa antes de salir y las clases incluyen lycra con protección UV.": "Alugue uma prancha ou faça uma aula na Praia da Ferrugem. Cada prancha é revisada antes de sair, e as aulas incluem lycra com proteção UV.",
-  "Explorar quiver en arriendo": "Explorar o quiver para alugar",
+  "Ver tablas en arriendo": "Ver pranchas para alugar",
   "Ver programas de escuela": "Ver programas da escola",
   "Tabla de surf sobre la playa": "Prancha de surf na praia",
   "Quiver destacado": "Quiver em destaque",
@@ -378,7 +378,7 @@ export const PT: Record<string, string> = {
   // 404
   "Error 404": "Erro 404",
   "Esta ola no llegó.": "Essa onda não chegou.",
-  "La página que buscas no existe o cambió de lugar. Vuelve al inicio o revisa el quiver.": "A página que você procura não existe ou mudou de lugar. Volte ao início ou veja o quiver.",
+  "La página que buscas no existe o cambió de lugar. Vuelve al inicio o revisa las tablas.": "A página que você procura não existe ou mudou de lugar. Volte ao início ou veja as pranchas.",
   "Ir al inicio": "Ir ao início",
   "Ver tablas": "Ver pranchas",
 
@@ -396,7 +396,7 @@ export const PT: Record<string, string> = {
 
   // Fichas de tablas
   "0,5 m a 1,2 m · espuma y pared suave": "0,5 m a 1,2 m · espuma e parede suave",
-  "La tabla más estable del quiver. Flota de sobra, pesa poco y perdona las caídas: ideal para tomar la primera ola de verdad.": "A prancha mais estável do quiver. Flutua de sobra, pesa pouco e perdoa as quedas: ideal para pegar a primeira onda de verdade.",
+  "La tabla más estable del catálogo. Flota de sobra, pesa poco y perdona las caídas: ideal para tomar la primera ola de verdad.": "A prancha mais estável do catálogo. Flutua de sobra, pesa pouco e perdoa as quedas: ideal para pegar a primeira onda de verdade.",
   "Se siente como sentarse en un sillón: remas rápido y te paras sin pelear con la tabla.": "É como sentar num sofá: você rema rápido e fica em pé sem brigar com a prancha.",
   "0,6 m a 1,5 m · pared suave y espuma": "0,6 m a 1,5 m · parede suave e espuma",
   "El paso siguiente al softboard grande. Más ágil para girar, todavía muy amable en olas chicas.": "O passo seguinte ao softboard grande. Mais ágil para virar, ainda muito amigável em ondas pequenas.",
@@ -465,7 +465,7 @@ export const PT: Record<string, string> = {
   // Textos añadidos tras la revisión de modelos y categorías
   "0,3 m a 0,8 m · espuma": "0,3 m a 0,8 m · espuma",
   "1,5 m a 3,0 m · olas con fuerza y tubo": "1,5 m a 3,0 m · ondas com força e tubo",
-  "El modelo más corto y rápido del quiver. Pide un surfista con buena condición física.": "O modelo mais curto e rápido do quiver. Pede um surfista com boa condição física.",
+  "El modelo más corto y rápido del catálogo. Pide un surfista con buena condición física.": "O modelo mais curto e rápido do catálogo. Pede um surfista com boa condição física.",
   "Entra directo a la pared y responde al mínimo movimiento de pies.": "Entra direto na parede e responde ao menor movimento dos pés.",
   "Fish": "Fish",
   "Longboard": "Longboard",
