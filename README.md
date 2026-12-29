@@ -1,8 +1,25 @@
 # Quila Surf Club
 
+*Spanish first; English below.*
+
 Demostración de un negocio de arriendo de tablas y escuela de surf en Brasil: el sitio para los clientes, el panel del dueño y el mostrador del trabajador, con reservas guardadas en PostgreSQL. En español, portugués e inglés, con precios en reales, pesos chilenos y dólares.
 
 **Es una demo.** Las tablas, precios, instructores y clientes de ejemplo son inventados, igual que las visitas y ventas del panel.
+
+- **Ver la demo:** https://quila-surf.onrender.com
+- **Cómo lo hice:** https://bandiohgames.github.io/quila
+
+![La portada de Quila Surf Club](https://bandiohgames.github.io/img/web/quila_portada.jpg)
+
+## Por dónde empezar
+
+| Archivo | Qué resuelve |
+|---|---|
+| `server/migraciones/001_inicial.sql` | **La reserva doble**: la regla `sin_doble_arriendo` hace que PostgreSQL rechace dos arriendos de la misma tabla en fechas que se cruzan. |
+| `server/reservas.ts` | **Las reglas del negocio**: precio calculado en el servidor, carrito entero o nada, y reintentos que no duplican. |
+| `server/pruebas/reservas.test.ts` | **La prueba de lo anterior**: 20 solicitudes simultáneas por una tabla, contra un PostgreSQL real. |
+| `server/app.ts` | Las rutas de la API, la validación de cada entrada y los permisos por rol. |
+| `src/lib/estatura.ts` | Un dato compartido por todo el sitio, sin contexto ni pasarlo de componente en componente. |
 
 ## Con qué está hecho
 
@@ -73,7 +90,7 @@ Corren contra un PostgreSQL real y desechable, no contra una imitación. Entre o
 - La clave y el PIN se guardan como hash (scrypt). La sesión va en una cookie `HttpOnly` y `SameSite=Strict`, y se puede anular desde el servidor.
 - Hay límite de ingresos fallidos, de reservas y de consultas por visitante.
 - El servidor envía política de contenido (CSP) y otras cabeceras de seguridad, sin `x-powered-by`.
-- Como el acceso al panel es público, el correo y el teléfono de los visitantes se guardan ya tapados, y del apellido solo la inicial.
+- Como el acceso al panel es público, el correo y el teléfono de los visitantes se guardan ya tapados, y del apellido solo la inicial. Las notas de una reserva se guardan tal como se escriben; por eso el formulario pide usar datos inventados.
 
 ## Cómo se mantiene limpia la demo
 
@@ -103,3 +120,32 @@ Son dos servicios gratis en Render: la web (sitio estático, descrita en `render
 4. Publicar la web y probar una reserva y los dos ingresos.
 
 El servicio gratuito se duerme tras 15 minutos sin uso y tarda cerca de un minuto en despertar.
+
+## Cómo lo trabajé
+
+Hice todo: diseño, interfaz, servidor y base de datos. Lo programé con **Claude Code** como asistente. Las decisiones de diseño y de negocio, y la revisión, las hice yo.
+
+## Uso
+
+El código se publica para leerlo. Si quieres reutilizar algo, escríbeme: esteban.flores.dio@gmail.com
+
+Las fotos y el sonido son de sus autores, cada uno con su licencia: [`public/fotos/CREDITOS.md`](public/fotos/CREDITOS.md) y [`public/fotos/tablas/CREDITOS.md`](public/fotos/tablas/CREDITOS.md).
+
+---
+
+## English
+
+A demo of a surfboard rental and surf school business in Brazil: the customer site, the owner's dashboard and the staff counter, with bookings stored in PostgreSQL. In Spanish, Portuguese and English. Boards, prices, instructors, sample customers and dashboard sales are made up.
+
+- **See the demo:** https://quila-surf.onrender.com (dashboard at `/admin`: `dueno@quilasurf.demo` / `olas2026`; counter at `/mostrador`: PIN `1234`)
+- **How I built it:** https://bandiohgames.github.io/quila
+
+**Built with** React 19, TypeScript, Vite and Tailwind; Node 24, Express 5 and zod; PostgreSQL; Vitest and Playwright.
+
+**Where to start:** `server/migraciones/001_inicial.sql` holds the rule that makes PostgreSQL reject two rentals of the same board on overlapping dates. `server/reservas.ts` has the business rules: prices worked out on the server, carts booked whole or not at all, and retries that don't create duplicates. `server/pruebas/reservas.test.ts` tests it with 20 simultaneous requests against a real PostgreSQL: one gets through.
+
+**Run it** (Node.js 24 or later; no PostgreSQL install needed): `npm install`, `npm run build`, `npm start`, then open http://localhost:3021. Tests: `npm test` and `npm run test:e2e` (the second one needs Google Chrome).
+
+**How I worked:** I made all of it: design, interface, server and database. I programmed it with **Claude Code** as an assistant. I made the design and business decisions and did the review.
+
+The code is published to be read. If you want to reuse any of it, write to me: esteban.flores.dio@gmail.com. Photos and sound belong to their authors, under the licenses listed in the credits files above.

@@ -1,9 +1,10 @@
 # Créditos de fotografías
 
-Todas las fotos de esta carpeta vienen de Unsplash y se usan bajo la Licencia de Unsplash
-(uso libre, incluido comercial; no se exige atribución, pero se mantiene por honestidad).
+Cada foto conserva la licencia de su autor, indicada abajo. Son fotos de ejemplo.
 
-Son fotos de ejemplo: no corresponden a los modelos exactos del catálogo.
+Las de esta tabla vienen de Unsplash y se usan bajo la Licencia de Unsplash (uso libre, incluido
+comercial; no se exige atribución, pero se mantiene por honestidad). Solo `tabla-rack.jpg` sigue en
+uso; las otras tres quedaron en el historial del repositorio.
 
 | Archivo | Descripción | Autor | Fuente |
 |---|---|---|---|
@@ -34,7 +35,7 @@ Todas de Wikimedia Commons. Licencias CC BY / CC BY-SA: exigen atribución (tamb
 `portada-*.webp` (foto fija de la portada): "Heavenly Seychelles", Yannick Bakker, CC0 (dominio público),
 https://commons.wikimedia.org/wiki/File:Heavenly_Seychelles_(Unsplash).jpg. Sin recorte; velo azul en el cielo.
 
-`capas/*.webp` (portada por capas): la misma foto separada con un script en cielo (sin nubes, con el azul
+`capas/*.webp` (portada por capas, retirada; queda en el historial): la misma foto separada con un script en cielo (sin nubes, con el azul
 real de cada fila), nubes (con transparencia; duplicadas en espejo para el bucle), mar, espuma y arena.
 
 `recortes/*.webp` (portada «recortes de revista»): generadas con scripts desde dos fotos CC0.
@@ -45,22 +46,19 @@ real de cada fila), nubes (con transparencia; duplicadas en espejo para el bucle
   "Light blue sky (Unsplash)", CC0, https://commons.wikimedia.org/wiki/File:Light_blue_sky_(Unsplash).jpg.
   Recortada del cielo hoja por hoja (sin el reflejo del cielo claro en los bordes), con sombra corta.
 
-`/videos/mar-*.mp4|webm` y `fondos/mar-poster.webp` (portada, fondo del rack): "Slow motion video of waves
+`/videos/mar-*.mp4|webm` y `fondos/mar-poster.webp` (retirados; quedan en el historial): "Slow motion video of waves
 in a beach", Pexels, https://www.pexels.com/video/slow-motion-video-of-waves-in-a-beach-8402540/ (licencia de
 Pexels: uso libre, sin atribución obligatoria). Bucle de 12 s (desde el segundo 4) con fundido de 1,5 s en la
 costura, sin audio; 1280 (WebM y MP4) y 854 (MP4, celular). En la página se le pone un velo azul en el cielo.
 
-Pendiente: fotos de tablas específicas (softboard, fish, longboard) y de clases con niños.
-
 ## Maderas y espuma (portada, pizarra y comprobante)
 
-- `fondos/madera-marco.webp` (marco de la pizarra): "Texture - P7220242", Wikimedia Commons, CC0,
+- `fondos/madera-marco.webp` y `fondos/madera-marco-v.webp` (marco de la pizarra): "Texture - P7220242", Wikimedia Commons, CC0,
   https://commons.wikimedia.org/wiki/File:Texture_-_P7220242.JPG. Entonada a café cálido.
 - `fondos/madera-mostrador.webp` (mostrador detrás del comprobante): "Texture - P7220288", Wikimedia Commons, CC0,
   https://commons.wikimedia.org/wiki/File:Texture_-_P7220288.JPG.
-- `fondos/espuma-orilla.webp` (orilla sobre la foto de la ola): la espuma sale de la propia `franja-*.webp`
+- `fondos/espuma-orilla-*.webp` (orilla sobre la foto de la ola): la espuma sale de la propia `franja-*.webp`
   (Ben Warren, CC0), deformada para seguir el borde de la arena, con burbujas y gotas generadas.
-- `recortes/sombra-palmera*.webp`: silueta de la palmera de "Light blue sky (Unsplash)", CC0, desenfocada.
 
 ## Ola del surfista (portada, bajo la pizarra)
 
