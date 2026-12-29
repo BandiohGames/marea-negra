@@ -19,6 +19,8 @@ export interface VisitasDia {
   porPais: Record<string, number>;
 }
 
+/** Cómo volvió una tabla: «leve» solo se avisa; «reparar» la bloquea hasta marcarla reparada. */
+export type Dano = 'leve' | 'reparar';
 export interface UnidadPanel {
   clave: string; // slug + id de unidad
   /** Código de inventario de la tabla física (va en su etiqueta): categoría-largo-letra, p. ej. SB-244-A. */
@@ -26,6 +28,8 @@ export interface UnidadPanel {
   tabla: Tabla;
   unidadId: string;
   unidadNombre: string;
+  /** Sin valor, está bien. */
+  dano?: Dano;
 }
 
 export const DIAS_ATRAS = 60;

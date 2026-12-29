@@ -78,13 +78,13 @@ export function SelectorUnidades({ metrico, imperial }: { metrico: string; imper
       type="button"
       aria-pressed={u === valor}
       onClick={() => fijarUnidades(valor)}
-      className={`min-h-10 min-w-10 rounded-full px-2.5 text-[0.8125rem] font-bold transition-colors ${u === valor ? 'bg-tinta text-arena' : 'text-roca hover:text-tinta'}`}
+      className={`min-h-10 min-w-10 rounded px-2.5 text-[0.8125rem] font-bold transition-colors ${u === valor ? 'bg-tinta text-arena' : 'text-roca hover:text-tinta'}`}
     >
       {texto}
     </button>
   );
   return (
-    <span role="group" aria-label={t('Unidades')} className="inline-flex shrink-0 items-center rounded-full border border-linea bg-espuma p-0.5">
+    <span role="group" aria-label={t('Unidades')} className="inline-flex shrink-0 items-center rounded-md border border-linea bg-espuma p-0.5">
       {boton('metrico', metrico)}
       {boton('imperial', imperial)}
     </span>
@@ -92,7 +92,7 @@ export function SelectorUnidades({ metrico, imperial }: { metrico: string; imper
 }
 
 const campoChico =
-  'h-10 rounded-lg border border-linea bg-espuma px-1 text-center text-[1rem] font-bold tabular-nums text-tinta focus:border-tinta';
+  'h-10 rounded-md border border-linea bg-espuma px-1 text-center text-[1rem] font-bold tabular-nums text-tinta focus:border-tinta';
 
 /** Control de tu estatura. Es la misma en todo el sitio: moverlo aquí cambia todas las comparaciones. */
 export function ControlEstatura({ className = '' }: { className?: string }) {
@@ -144,8 +144,8 @@ export function Comparacion({ tabla, className = '' }: { tabla: Tabla; className
   );
 }
 
-// Jerarquía de formas: las acciones son redondas como la nariz de una tabla (pill),
-// los campos tienen esquina suave y los paneles una esquina algo mayor.
+// Jerarquía de formas: todo lo recto lleva la misma esquina corta (rounded-md);
+// el círculo queda para lo que es redondo de verdad: iconos sueltos, perillas y marcadores.
 export const btnPrimario =
   'inline-flex min-h-12 items-center justify-center gap-2 rounded-md bg-copihue px-6 text-[0.9375rem] font-bold text-espuma transition-colors hover:bg-copihue-oscuro disabled:cursor-not-allowed disabled:opacity-50';
 export const btnSecundario =
@@ -153,8 +153,8 @@ export const btnSecundario =
 export const btnTexto =
   'inline-flex min-h-11 items-center gap-2 text-[0.9375rem] font-bold text-tinta underline decoration-2 underline-offset-[6px] hover:decoration-copihue';
 export const campo =
-  'mt-2 w-full min-h-12 rounded-lg border border-linea bg-espuma px-4 text-[1rem] text-tinta placeholder:text-roca focus:border-tinta disabled:opacity-60';
-export const panel = 'rounded-2xl border border-linea bg-espuma';
+  'mt-2 w-full min-h-12 rounded-md border border-linea bg-espuma px-4 text-[1rem] text-tinta placeholder:text-roca focus:border-tinta disabled:opacity-60';
+export const panel = 'rounded-md border border-linea bg-espuma';
 export const etiquetaCampo = 'text-[0.875rem] font-semibold text-roca';
 
 export function Etiqueta({ children }: { children: ReactNode }) {
@@ -209,7 +209,7 @@ export function Contador({
 }) {
   const { t } = useIdioma();
   const boton =
-    'inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-tinta text-tinta transition-colors hover:bg-tinta hover:text-arena disabled:cursor-not-allowed disabled:border-linea disabled:text-linea disabled:hover:bg-transparent';
+    'inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-md border border-tinta text-tinta transition-colors hover:bg-tinta hover:text-arena disabled:cursor-not-allowed disabled:border-linea disabled:text-linea disabled:hover:bg-transparent';
   return (
     <div className="mt-2 flex items-center gap-3">
       <button type="button" className={boton} onClick={() => onChange(Math.max(min, valor - 1))} disabled={disabled || valor <= min} aria-label={t('Restar')} aria-controls={id}>
@@ -239,11 +239,11 @@ export function Segmentos<T extends string>({
 }) {
   const { t } = useIdioma();
   return (
-    <div className="mt-2 grid grid-flow-col gap-1 rounded-full border border-tinta p-1" style={{ gridAutoColumns: '1fr' }}>
+    <div className="mt-2 grid grid-flow-col gap-1 rounded-md border border-tinta p-1" style={{ gridAutoColumns: '1fr' }}>
       {opciones.map(([v, l]) => (
         <label
           key={v}
-          className={`flex min-h-11 min-w-0 cursor-pointer items-center justify-center rounded-full px-2 text-center text-[0.875rem] font-bold sm:px-3 sm:text-[0.9375rem] transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 ${valor === v ? 'bg-tinta text-arena' : 'text-tinta hover:bg-arena-profunda'}`}
+          className={`flex min-h-11 min-w-0 cursor-pointer items-center justify-center rounded px-2 text-center text-[0.875rem] font-bold sm:px-3 sm:text-[0.9375rem] transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 ${valor === v ? 'bg-tinta text-arena' : 'text-tinta hover:bg-arena-profunda'}`}
         >
           <input type="radio" name={nombre} value={v} checked={valor === v} onChange={() => onChange(v)} className="sr-only" />
           {t(l)}
@@ -265,11 +265,11 @@ export function TarjetaTabla({ tabla }: { tabla: Tabla }) {
   return (
     <Link
       to={`/tablas/${tabla.slug}`}
-      className="group flex flex-col rounded-2xl border border-linea bg-espuma p-4 transition-colors hover:border-tinta"
+      className="group flex flex-col rounded-md border border-linea bg-espuma p-4 transition-colors hover:border-tinta"
     >
       <h3 className="line-clamp-2 min-h-[2.65rem] font-display text-[1.0625rem] font-extrabold leading-[1.25] text-tinta">{nombreTabla(tabla, u)}</h3>
 
-      <div className="relative mt-3 flex h-48 items-center justify-center overflow-hidden rounded-xl bg-arena">
+      <div className="relative mt-3 flex h-48 items-center justify-center overflow-hidden rounded-md bg-arena">
         {conFoto[0] ? (
           <img
             src={conFoto[0].fotoChica}
@@ -282,7 +282,7 @@ export function TarjetaTabla({ tabla }: { tabla: Tabla }) {
           <span className="w-full px-3"><SiluetaHorizontal tabla={tabla} /></span>
         )}
         {tabla.stock === 1 && (
-          <span className="ancho-condensado absolute left-2 top-2 rounded-full bg-sol px-2.5 py-0.5 text-[0.8125rem] font-bold text-tinta">{t('Última unidad')}</span>
+          <span className="ancho-condensado absolute left-2 top-2 rounded bg-sol px-2.5 py-0.5 text-[0.8125rem] font-bold text-tinta">{t('Última unidad')}</span>
         )}
       </div>
 
@@ -324,19 +324,19 @@ export function TarjetaTabla({ tabla }: { tabla: Tabla }) {
           </p>
         </div>
         {/* el nivel ("Principiante") es el dato más largo: su columna es más ancha */}
-        <dl className="mt-3 grid grid-cols-[1fr_0.85fr_1.3fr] divide-x divide-linea rounded-xl bg-arena py-2 text-center">
+        <dl className="mt-3 grid grid-cols-[1fr_0.85fr_1.3fr] divide-x divide-linea rounded-md bg-arena py-2 text-center">
 
           <div className="min-w-0 px-1">
-            <dt className="ancho-condensado text-[0.75rem] font-bold uppercase tracking-[0.08em] text-roca">{t('Largo')}</dt>
+            <dt className="-mx-1 ancho-condensado text-[0.75rem] font-semibold text-roca">{t('Largo')}</dt>
             <dd className="truncate text-[0.9375rem] font-bold tabular-nums text-tinta">{u === 'metrico' ? `${tabla.largoCm} cm` : tabla.largo}</dd>
             <dd className="truncate text-[0.75rem] tabular-nums text-roca">{u === 'metrico' ? tabla.largo : `${tabla.largoCm} cm`}</dd>
           </div>
           <div className="min-w-0 px-1">
-            <dt className="ancho-condensado text-[0.75rem] font-bold uppercase tracking-[0.08em] text-roca">{t('Volumen')}</dt>
+            <dt className="-mx-1 ancho-condensado text-[0.75rem] font-semibold text-roca">{t('Volumen')}</dt>
             <dd className="truncate text-[0.9375rem] font-bold tabular-nums text-tinta">{tabla.litros} L</dd>
           </div>
           <div className="min-w-0 px-1">
-            <dt className="ancho-condensado text-[0.75rem] font-bold uppercase tracking-[0.08em] text-roca">{t('Nivel')}</dt>
+            <dt className="-mx-1 ancho-condensado text-[0.75rem] font-semibold text-roca">{t('Nivel')}</dt>
             <dd className="ancho-condensado truncate text-[0.9375rem] font-bold text-tinta">{t(tabla.nivel)}</dd>
           </div>
         </dl>
@@ -379,7 +379,7 @@ export function EstadoVacio({ titulo, texto, as = 'p' }: { titulo: string; texto
   const { t } = useIdioma();
   const Encabezado = as;
   return (
-    <div className="rounded-2xl border-2 border-dashed border-linea p-10 text-center">
+    <div className="rounded-md border-2 border-dashed border-linea p-10 text-center">
       <Encabezado className="font-display text-xl font-extrabold text-tinta">{t(titulo)}</Encabezado>
       <p className="mt-2 text-roca">{t(texto)}</p>
     </div>
@@ -388,7 +388,7 @@ export function EstadoVacio({ titulo, texto, as = 'p' }: { titulo: string; texto
 
 export function AlertaError({ children }: { children: ReactNode }) {
   return (
-    <div role="alert" className="rounded-lg border-l-4 border-peligro bg-espuma p-4 text-[0.9375rem] text-peligro">
+    <div role="alert" className="rounded-md border-l-4 border-peligro bg-espuma p-4 text-[0.9375rem] text-peligro">
       {children}
     </div>
   );

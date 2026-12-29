@@ -8,7 +8,7 @@ export function Esperando({ error, onReintentar }: { error: boolean; onReintenta
       <p className="max-w-sm font-semibold">
         {error ? t('No pudimos conectar con el servidor. Revisa tu conexión y prueba de nuevo.') : t('Cargando… La primera vez puede tardar cerca de un minuto.')}
       </p>
-      {error && <button type="button" onClick={onReintentar} className="min-h-11 rounded-full bg-tinta px-5 font-bold text-arena">{t('Reintentar')}</button>}
+      {error && <button type="button" onClick={onReintentar} className="min-h-11 rounded-md bg-tinta px-5 font-bold text-arena">{t('Reintentar')}</button>}
     </div>
   );
 }

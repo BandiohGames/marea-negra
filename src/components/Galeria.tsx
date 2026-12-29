@@ -83,7 +83,7 @@ function Visor({ unidades, indice, onCambiar, onCerrar, titulo }: {
       </div>
       <div className="relative flex min-h-0 flex-1 items-center justify-center px-2 pb-2 md:px-20">
         {u.foto ? (
-          <img key={u.foto} src={u.foto} alt={`${titulo}, ${t('diseño')} ${t(u.nombre)}`} className="aviso-entra max-h-full max-w-full rounded-lg object-contain" />
+          <img key={u.foto} src={u.foto} alt={`${titulo}, ${t('diseño')} ${t(u.nombre)}`} className="aviso-entra max-h-full max-w-full rounded-md object-contain" />
         ) : null}
         {unidades.length > 1 && (
           <>
@@ -123,7 +123,7 @@ export function Galeria({ tabla, unidadId, libres, onElegir }: {
           <button
             type="button"
             onClick={() => setVisor(indiceVisor)}
-            className="group relative block w-full overflow-hidden rounded-2xl bg-espuma"
+            className="group relative block w-full overflow-hidden rounded-md bg-espuma"
             aria-label={`${t('Ver en grande')}: ${t(actual.nombre)}`}
           >
             {/* Las fotos verticales dejaban franjas vacías a los lados: detrás va la misma foto,
@@ -137,14 +137,14 @@ export function Galeria({ tabla, unidadId, libres, onElegir }: {
               height={actual.alto}
               className="aviso-entra relative mx-auto h-[22rem] w-full object-contain drop-shadow-[0_10px_18px_rgba(15,42,48,0.3)] md:h-[30rem]"
             />
-            <span className="absolute bottom-3 right-3 inline-flex min-h-10 items-center gap-2 rounded-full bg-tinta/85 px-4 text-[0.875rem] font-bold text-arena transition-colors group-hover:bg-tinta">
+            <span className="absolute bottom-3 right-3 inline-flex min-h-10 items-center gap-2 rounded-md bg-tinta/85 px-4 text-[0.875rem] font-bold text-arena transition-colors group-hover:bg-tinta">
               <Expand size={16} aria-hidden="true" /> {t('Ver en grande')}
             </span>
           </button>
           <figcaption className="mt-2"><Credito unidad={actual} /></figcaption>
         </figure>
       ) : (
-        <div className="rounded-2xl bg-espuma px-4 py-8 md:px-6">
+        <div className="rounded-md bg-espuma px-4 py-8 md:px-6">
           <SiluetaHorizontal tabla={tabla} />
           <p className="mt-4 text-center text-[0.875rem] font-semibold text-roca">{t('Foto real pendiente: este modelo todavía no tiene fotos de sus unidades.')}</p>
         </div>
@@ -161,7 +161,7 @@ export function Galeria({ tabla, unidadId, libres, onElegir }: {
             return (
               <label
                 key={u.id}
-                className={`relative flex w-36 shrink-0 snap-start cursor-pointer flex-col overflow-hidden rounded-xl border-2 bg-espuma transition-colors sm:w-auto has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 ${elegida ? 'border-tinta' : 'border-transparent hover:border-linea'} ${!libre ? 'opacity-70' : ''}`}
+                className={`relative flex w-36 shrink-0 snap-start cursor-pointer flex-col overflow-hidden rounded-md border-2 bg-espuma transition-colors sm:w-auto has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 ${elegida ? 'border-tinta' : 'border-transparent hover:border-linea'} ${!libre ? 'opacity-70' : ''}`}
               >
                 <input type="radio" name="unidad" value={u.id} checked={elegida} onChange={() => onElegir(u.id)} className="sr-only" />
                 {u.fotoChica ? (

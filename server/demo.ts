@@ -30,6 +30,8 @@ export async function mantener(db: Db, hoy: string) {
     await q('LOCK TABLE reservas IN SHARE ROW EXCLUSIVE MODE');
     await q(`DELETE FROM reservas WHERE origen = 'simulada'`);
     await q('DELETE FROM bloques_clase WHERE ocupados = 0');
+    // Los daños que anotaron los visitantes duran lo que dura el día simulado
+    await q(`UPDATE unidades SET estado = 'bien' WHERE estado <> 'bien'`);
     const tomados = new Map(
       (await q<{ k: string; n: number }>(`SELECT programa || '|' || fecha || '|' || horario AS k, ocupados AS n FROM bloques_clase`)).map((b) => [b.k, b.n]),
     );

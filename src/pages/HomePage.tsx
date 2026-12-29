@@ -190,7 +190,7 @@ export default function HomePage() {
             <ol className="relative ml-[1.1rem] grid gap-8 border-l-2 border-dashed border-sol/60 pl-7 md:ml-0 md:grid-cols-2 md:gap-x-6 md:border-0 md:pl-0 lg:grid-cols-4">
               {PROGRAMAS.map((p, i) => (
                 <li key={p.slug} className="relative">
-                  <span className="absolute -left-[2.85rem] top-0 flex h-9 w-9 items-center justify-center rounded-full bg-sol font-display text-[1rem] font-black text-tinta ring-4 ring-cochayuyo md:static" aria-hidden="true">{i + 1}</span>
+                  <span className="absolute -left-[2.85rem] top-0 flex h-9 w-9 items-center justify-center rounded-full bg-sol font-display text-[1rem] font-black text-tinta ring-4 ring-cochayuyo md:static" aria-hidden="true">{p.nivel === 'Todos' ? <span className="h-2.5 w-2.5 rounded-full bg-tinta" /> : i + 1}</span>
                   <Link to={`/reservar?tipo=clase&ref=${p.slug}`} className="group mt-0 block md:mt-5">
                     <span className="ancho-condensado block text-[0.9375rem] font-bold text-sol">{t(p.nivel)}</span>
                     <span className="mt-1 block font-display text-[1.25rem] font-extrabold leading-tight group-hover:text-sol">{t(p.nombre).replace(/(\d)-(\w)-(\d)/g, '$1‑$2‑$3')}</span>
@@ -206,12 +206,9 @@ export default function HomePage() {
             <h3 className="ancho-condensado text-[0.9375rem] font-bold text-sol">{t('Quiénes te enseñan')}</h3>
             <ul className="mt-4 grid gap-4 md:grid-cols-2">
               {INSTRUCTORES.map((i) => (
-                <li key={i.nombre} className="flex items-center gap-4">
-                  <span className="ancho-max flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-sol text-[1.125rem] font-black text-tinta" aria-hidden="true">
-                    {t(i.nombre).trim().slice(-1)}
-                  </span>
+                <li key={i.nombre}>
                   <p className="text-[0.9375rem] leading-snug text-arena/85">
-                    <span className="block font-display text-[1.0625rem] font-extrabold text-arena">{t(i.nombre)}</span>
+                    <span className="block font-display text-[1.0625rem] font-extrabold text-arena">{i.nombre}</span>
                     {t(i.rol)}, {i.anios} {t('años')}. {t(i.idiomas)}.
                   </p>
                 </li>

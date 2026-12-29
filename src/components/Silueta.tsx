@@ -169,7 +169,7 @@ export function SiluetaPlana({ tabla, escala, color, opacidad = 1 }: { tabla: Ta
 /** Foto real de la tabla para el rack, ya enderezada y ajustada a su contorno exacto (script desde
  *  la foto más de frente de sus unidades, ver fotos/tablas/CREDITOS.md). Los modelos sin foto
  *  se dibujan. */
-const FOTO_RACK: Record<string, string> = Object.fromEntries(
+export const FOTO_RACK: Record<string, string> = Object.fromEntries(
   [
     'fish-5-10',
     'fish-5-7',
@@ -186,6 +186,16 @@ const FOTO_RACK: Record<string, string> = Object.fromEntries(
     'softboard-infantil-170',
   ].map((slug) => [slug, `/fotos/tablas/rack/${slug}.webp`]),
 );
+
+/** Qué diseño del modelo muestra el recorte, cuando no es el primero (ver fotos/tablas/CREDITOS.md). */
+const DISENO_RACK: Record<string, string> = {
+  'softboard-7-0': 'u2',
+  'softboard-8-0': 'u2',
+  'mid-7-6': 'u3',
+  'shortboard-6-0': 'u2',
+  'longboard-9-2': 'u3',
+};
+export const disenoDelRack = (tabla: Tabla) => tabla.unidades.find((u) => u.id === DISENO_RACK[tabla.slug]) ?? tabla.unidades[0];
 
 /** Tabla de pie (nariz arriba), dibujada a `escala` píxeles por centímetro. */
 export function SiluetaVertical({ tabla, escala, resaltada = false, className = '' }: { tabla: Tabla; escala: number; resaltada?: boolean; className?: string }) {

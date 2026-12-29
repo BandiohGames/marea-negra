@@ -5,7 +5,7 @@ import { chromium, type Browser, type Page } from 'playwright-core';
 import { levantar } from './ayuda.ts';
 import { TABLAS } from '../../src/data.ts';
 import type { Disponibilidad } from '../../src/lib/reservas.ts';
-import { sumarDias } from '../../src/lib/simulacion.ts';
+import { sumarDias, unidadesPanel } from '../../src/lib/simulacion.ts';
 
 let s: Awaited<ReturnType<typeof levantar>>;
 let chrome: Browser;
@@ -89,6 +89,25 @@ it('un cliente reserva y lo ven el dueño y el trabajador', async () => {
   await otro.locator('#telefono').fill('+55 48 90000-0000');
   await otro.getByRole('button', { name: 'Enviar solicitud' }).click();
   await otro.getByText('Esa unidad ya está reservada para esas fechas').waitFor();
+
+  // Vuelve rota: queda bloqueada para el cliente y para el mostrador
+  const codigoTabla = unidadesPanel().find((u) => u.clave === `${libre.t.slug}:${libre.u.id}`)!.codigo;
+  await mostrador.getByRole('navigation').getByRole('button', { name: 'Recibir' }).click();
+  await mostrador.locator('#codigo-manual').fill(codigoTabla);
+  await mostrador.getByRole('button', { name: 'Buscar' }).click();
+  for (const caja of await mostrador.locator('main input[type=checkbox]').all()) await caja.check();
+  await mostrador.getByRole('button', { name: 'Necesita reparación' }).click();
+  await mostrador.getByRole('button', { name: 'Confirmar devolución' }).click();
+  await mostrador.getByText(`${codigoTabla} quedó en reparación`).waitFor();
+  await otro.getByRole('button', { name: 'Enviar solicitud' }).click();
+  await otro.getByText('Esa tabla no está disponible por ahora').waitFor();
+
+  // El dueño la da por reparada y el cliente ya puede reservarla
+  await dueno.goto('/admin');
+  await dueno.getByRole('button', { name: `Marcar como reparada: ${codigoTabla}` }).click();
+  await dueno.getByText('Tablas con daños').waitFor({ state: 'detached' });
+  await otro.getByRole('button', { name: 'Enviar solicitud' }).click();
+  await otro.waitForURL(/reserva-confirmada/);
 }, 60_000);
 
 it('un carrito de dos tablas queda reservado entero', async () => {

@@ -1,6 +1,6 @@
 import { api, crear } from './api';
 import type { Estado } from './reservas';
-import { diasEntre, type ReservaPanel, type UnidadPanel } from './simulacion';
+import { diasEntre, type Dano, type ReservaPanel, type UnidadPanel } from './simulacion';
 
 // Lógica del mostrador (el trabajador en el local). Los datos son los mismos que ve el dueño en su panel.
 
@@ -32,8 +32,9 @@ export function disponibilidad(u: UnidadPanel, reservas: ReservaPanel[], hoy: st
   const suyas = reservas.filter((r) => deUnidad(r, u) && vigente(r));
   const ocupadaPor = suyas.find((r) => r.estado === 'ACTIVA' || (r.fechaInicio <= hoy && r.fechaFin >= hoy));
   const proxima = suyas.filter((r) => r.fechaInicio > hoy).sort((a, b) => a.fechaInicio.localeCompare(b.fechaInicio))[0];
-  const maxDias = ocupadaPor ? 0 : proxima ? Math.min(MAX_DIAS, diasEntre(hoy, proxima.fechaInicio)) : MAX_DIAS;
-  return { libre: !ocupadaPor, ocupadaPor, proxima, maxDias };
+  const bloqueada = u.dano === 'reparar';
+  const maxDias = ocupadaPor || bloqueada ? 0 : proxima ? Math.min(MAX_DIAS, diasEntre(hoy, proxima.fechaInicio)) : MAX_DIAS;
+  return { libre: !ocupadaPor && !bloqueada, ocupadaPor, proxima, maxDias };
 }
 
 /** Arriendo que tiene la tabla ahora (para recibirla). */
@@ -41,9 +42,14 @@ export function arriendoActivo(u: UnidadPanel, reservas: ReservaPanel[]) {
   return reservas.find((r) => deUnidad(r, u) && r.estado === 'ACTIVA');
 }
 
-export function cambiarEstado(codigo: string, estado: Estado) {
-  return api<ReservaPanel>('PATCH', `/reservas/${codigo}`, { estado });
+export function cambiarEstado(codigo: string, estado: Estado, dano?: Dano) {
+  return api<ReservaPanel>('PATCH', `/reservas/${codigo}`, { estado, dano });
 }
+export function marcarReparada(codigo: string) {
+  return api<void>('POST', `/tablas/${codigo}/reparada`);
+}
+/** Suma a cada tabla cómo volvió, según el servidor. */
+export const conDanos = (unidades: UnidadPanel[], danos: Record<string, Dano> = {}) => unidades.map((u) => ({ ...u, dano: danos[u.clave] }));
 
 /** Registra un arriendo hecho en el local: parte hoy y queda "en curso" (la tabla sale en ese momento). */
 export function registrarEnPersona(d: {

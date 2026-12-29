@@ -68,6 +68,7 @@ Corren contra un PostgreSQL real y desechable, no contra una imitación. Entre o
 - **Una tabla física no se arrienda dos veces en fechas que se cruzan.** Lo impide una restricción de exclusión de PostgreSQL (`sin_doble_arriendo`), así que vale aunque lleguen dos solicitudes en el mismo instante.
 - **Una clase no pasa de su cupo.** También lo impide la base (`sin_sobrecupo`).
 - **Una tabla que no ha vuelto no se entrega a otra persona.**
+- **Una tabla que volvió para reparar queda bloqueada.** No se reserva, no se arrienda ni se entrega hasta que alguien del local la marca reparada. Las reservas que ya tenía se conservan.
 - El servidor calcula el precio e ignora el que mande el navegador.
 - Un carrito se reserva entero o no se reserva nada.
 - Repetir un envío (doble clic, reintento) no duplica la reserva.
@@ -82,7 +83,8 @@ Corren contra un PostgreSQL real y desechable, no contra una imitación. Entre o
 | `POST /api/sesion`, `DELETE /api/sesion/:rol` | Todos | Entrar y salir |
 | `GET /api/mostrador` | Trabajador, dueño | Arriendos vigentes, sin montos ni correos |
 | `POST /api/mostrador/arriendos` | Trabajador, dueño | Arriendo en el local |
-| `PATCH /api/reservas/:codigo` | Trabajador, dueño | Cambia el estado. El trabajador solo entrega y recibe |
+| `PATCH /api/reservas/:codigo` | Trabajador, dueño | Cambia el estado. El trabajador solo entrega y recibe. Al recibir acepta `dano`: `leve` o `reparar` |
+| `POST /api/tablas/:codigo/reparada` | Trabajador, dueño | Da por reparada una tabla y la desbloquea |
 | `GET /api/panel` | Dueño | Todas las reservas y las visitas simuladas |
 
 ## Seguridad y privacidad
@@ -95,7 +97,7 @@ Corren contra un PostgreSQL real y desechable, no contra una imitación. Entre o
 ## Cómo se mantiene limpia la demo
 
 - Las reservas de visitantes se borran a las 24 horas, y hay un tope de 500 a la vez.
-- Los datos simulados se rehacen cada día, sin pisar lo que reservó un visitante.
+- Los datos simulados se rehacen cada día, sin pisar lo que reservó un visitante. Los daños anotados en las tablas se borran al mismo tiempo.
 
 La limpieza ocurre cuando alguien usa la app; no necesita un proceso aparte.
 

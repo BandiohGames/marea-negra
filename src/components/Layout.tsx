@@ -296,7 +296,7 @@ export function MenuMoneda({ claro = false }: { claro?: boolean }) {
   }
 
   // Símbolo y código juntos dentro de la píldora amarilla: se leen como una sola etiqueta
-  const ficha = 'inline-flex h-7 shrink-0 items-center justify-center gap-1 rounded-full bg-sol px-2.5 text-[0.8125rem] font-black tabular-nums text-tinta';
+  const ficha = 'inline-flex h-7 shrink-0 items-center justify-center gap-1 rounded-md bg-sol px-2.5 text-[0.8125rem] font-black tabular-nums text-tinta';
   // En la píldora basta "$" + código: "R$ BRL" o "US$ USD" repetían la moneda dos veces.
   // (En los precios del sitio sí va el símbolo completo, R$ 85, para no confundirlos.)
   const contenido = (m: (typeof MONEDAS)[number]) => (
@@ -316,7 +316,7 @@ export function MenuMoneda({ claro = false }: { claro?: boolean }) {
         aria-label={`${t('Moneda')}: ${t(actual.nombre)}`}
         onClick={() => (abierto ? setAbierto(false) : abrir())}
         onKeyDown={(e) => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); abrir(); } }}
-        className={`inline-flex min-h-11 items-center gap-1.5 rounded-full py-1 pl-1.5 pr-2.5 text-[0.8125rem] font-bold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-sol ${
+        className={`inline-flex min-h-11 items-center gap-1.5 rounded-md py-1 pl-1.5 pr-2.5 text-[0.8125rem] font-bold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-sol ${
           claro ? 'border border-tinta text-tinta hover:bg-arena-profunda' : `text-arena ${abierto ? 'bg-arena/15' : 'hover:bg-arena/10'}`
         }`}
       >
@@ -331,7 +331,7 @@ export function MenuMoneda({ claro = false }: { claro?: boolean }) {
           role="listbox"
           aria-label={t('Moneda')}
           onKeyDown={teclas}
-          className={`zona-oscura aviso-entra absolute z-50 mt-2 w-[17rem] overflow-hidden rounded-2xl border border-arena/15 bg-tinta p-1.5 text-arena shadow-[0_14px_40px_rgba(15,42,48,0.35)] right-0`}
+          className={`zona-oscura aviso-entra absolute z-50 mt-2 w-[17rem] overflow-hidden rounded-md border border-arena/15 bg-tinta p-1.5 text-arena shadow-[0_14px_40px_rgba(15,42,48,0.35)] right-0`}
         >
           {MONEDAS.map((m, i) => {
             const elegida = m.valor === moneda;
@@ -344,7 +344,7 @@ export function MenuMoneda({ claro = false }: { claro?: boolean }) {
                 tabIndex={-1}
                 onClick={() => elegir(i)}
                 onMouseEnter={() => setActiva(i)}
-                className={`flex cursor-pointer items-center gap-3 rounded-xl px-2.5 py-2 text-[0.875rem] outline-none ${i === activa ? 'bg-arena/15' : ''}`}
+                className={`flex cursor-pointer items-center gap-3 rounded-md px-2.5 py-2 text-[0.875rem] outline-none ${i === activa ? 'bg-arena/15' : ''}`}
               >
                 {/* Ancho fijo en la lista para que los nombres queden alineados */}
                 <span className={`${ficha} w-[5.5rem]`} aria-hidden="true">{contenido(m)}</span>
@@ -438,9 +438,9 @@ function AjustesMovil() {
   const hoy = usePronostico().dias[0];
   const m = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(hoy.olasM);
   const nivel = sonando ? volumen : 0;
-  const titulo = 'ancho-condensado mb-2 text-[0.75rem] font-bold uppercase tracking-[0.16em] text-roca';
+  const titulo = 'ancho-condensado mb-2 text-[0.9375rem] font-bold text-roca';
   const opcion = (activa: boolean) =>
-    `flex min-h-11 items-center justify-center rounded-full px-3 text-[0.875rem] font-bold transition-colors ${activa ? 'bg-tinta text-arena' : 'text-tinta hover:bg-arena-profunda'}`;
+    `flex min-h-11 items-center justify-center rounded px-3 text-[0.875rem] font-bold transition-colors ${activa ? 'bg-tinta text-arena' : 'text-tinta hover:bg-arena-profunda'}`;
   const idiomas: { valor: Idioma; nombre: string; lang: string }[] = [
     { valor: 'es', nombre: 'Español', lang: 'es-CL' },
     { valor: 'pt', nombre: 'Português', lang: 'pt-BR' },
@@ -449,7 +449,7 @@ function AjustesMovil() {
   return (
     <div className="space-y-6 pb-6 pt-2">
       {/* Hoy en la playa: lo que en escritorio dice la barra de arriba */}
-      <section aria-labelledby="ajustes-hoy" className="rounded-2xl bg-arena-profunda/60 p-4">
+      <section aria-labelledby="ajustes-hoy" className="rounded-md bg-arena-profunda/60 p-4">
         <h2 id="ajustes-hoy" className={titulo}>{t('Hoy en la playa')} · {t(NEGOCIO.ciudad)}</h2>
         <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-[0.9375rem]">
           <div><dt className="text-[0.8125rem] text-roca">{t('Agua')}</dt><dd className="font-bold">{hoy.aguaC} °C</dd></div>
@@ -459,18 +459,17 @@ function AjustesMovil() {
             <dt className="text-[0.8125rem] text-roca">{t('Horario')}</dt>
             <dd className="flex items-center gap-2 font-bold">
               {CONDICIONES.horario}
-              <span className={`rounded-full px-2 py-0.5 text-[0.75rem] font-bold ${abierto ? 'bg-cochayuyo/15 text-cochayuyo' : 'bg-tinta/10 text-roca'}`}>
+              <span className={`text-[0.875rem] font-bold ${abierto ? 'text-cochayuyo' : 'text-roca'}`}>
                 {abierto ? t('Abierto ahora') : t('Cerrado ahora')}
               </span>
             </dd>
           </div>
         </dl>
-        <span className="sr-only">{t('Datos de ejemplo')}</span>
       </section>
 
       <section aria-labelledby="ajustes-idioma">
         <h2 id="ajustes-idioma" className={titulo}>{t('Idioma')}</h2>
-        <div role="group" aria-labelledby="ajustes-idioma" className="grid grid-cols-3 gap-1 rounded-full border border-linea p-1">
+        <div role="group" aria-labelledby="ajustes-idioma" className="grid grid-cols-3 gap-1 rounded-md border border-linea p-1">
           {idiomas.map((o) => (
             <button key={o.valor} type="button" lang={o.lang} aria-pressed={idioma === o.valor} onClick={() => cambiar(o.valor)} className={opcion(idioma === o.valor)}>
               {o.nombre}
@@ -489,7 +488,7 @@ function AjustesMovil() {
               aria-pressed={moneda === x.valor}
               aria-label={t(x.nombre)}
               onClick={() => cambiarMoneda(x.valor)}
-              className={`flex min-h-11 items-center justify-center rounded-full border text-[0.875rem] font-black tabular-nums transition-colors ${moneda === x.valor ? 'border-sol bg-sol text-tinta' : 'border-linea text-tinta hover:bg-arena-profunda'}`}
+              className={`flex min-h-11 items-center justify-center rounded-md border text-[0.875rem] font-black tabular-nums transition-colors ${moneda === x.valor ? 'border-sol bg-sol text-tinta' : 'border-linea text-tinta hover:bg-arena-profunda'}`}
             >
               {x.valor}
             </button>
@@ -505,7 +504,7 @@ function AjustesMovil() {
             const I = ICONO_TEMA[x];
             const activa = tema === x;
             return (
-              <button key={x} type="button" aria-pressed={activa} onClick={() => cambiarTema(x)} className="flex min-h-11 flex-col items-center gap-1.5 rounded-xl py-1.5">
+              <button key={x} type="button" aria-pressed={activa} onClick={() => cambiarTema(x)} className="flex min-h-11 flex-col items-center gap-1.5 rounded-md py-1.5">
                 <span className={`relative h-11 w-11 overflow-hidden rounded-full ring-2 ring-offset-2 ring-offset-arena ${activa ? 'ring-tinta' : 'ring-transparent'}`} aria-hidden="true">
                   <span className="absolute inset-0" style={{ background: MUESTRA[x] }} />
                   <I size={17} strokeWidth={2.3} className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 ${x === 'dia' ? 'text-[#0F2A30]' : 'text-white'}`} />
@@ -575,14 +574,14 @@ function MenuTema({ claro = false }: { claro?: boolean }) {
         aria-label={`${t('Iluminación')}: ${t(NOMBRE_TEMA[tema])}`}
         title={t('Iluminación')}
         onClick={() => setAbierto(!abierto)}
-        className={`flex min-h-11 items-center rounded-full px-1.5 ${claro ? 'text-tinta hover:bg-arena-profunda' : 'text-arena/80 hover:text-arena'}`}
+        className={`flex min-h-11 items-center rounded-md px-1.5 ${claro ? 'text-tinta hover:bg-arena-profunda' : 'text-arena/80 hover:text-arena'}`}
       >
         <span className={`flex h-7 w-7 items-center justify-center rounded-full ${claro ? 'bg-tinta/10' : 'bg-arena/15'}`} aria-hidden="true">
           <Icono size={15} strokeWidth={2.2} />
         </span>
       </button>
       {abierto && (
-        <div role="group" aria-label={t('Iluminación')} className="zona-oscura aviso-entra absolute right-0 z-50 mt-2 w-52 rounded-2xl border border-arena/15 bg-tinta p-1.5 text-arena shadow-[0_14px_40px_rgba(15,42,48,0.35)]">
+        <div role="group" aria-label={t('Iluminación')} className="zona-oscura aviso-entra absolute right-0 z-50 mt-2 w-52 rounded-md border border-arena/15 bg-tinta p-1.5 text-arena shadow-[0_14px_40px_rgba(15,42,48,0.35)]">
           {TEMAS.map((x) => {
             const I = ICONO_TEMA[x];
             return (
@@ -591,7 +590,7 @@ function MenuTema({ claro = false }: { claro?: boolean }) {
                 type="button"
                 aria-pressed={tema === x}
                 onClick={() => { cambiar(x); setAbierto(false); }}
-                className={`flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-left text-[0.875rem] font-semibold hover:bg-arena/15 ${tema === x ? 'bg-arena/15' : ''}`}
+                className={`flex w-full items-center gap-3 rounded-md px-2.5 py-2 text-left text-[0.875rem] font-semibold hover:bg-arena/15 ${tema === x ? 'bg-arena/15' : ''}`}
               >
                 {/* muestra de la luz: el color de la capa sobre la arena */}
                 <span className="relative h-6 w-6 shrink-0 overflow-hidden rounded-full bg-[#e6ece9] ring-1 ring-arena/30" aria-hidden="true">
@@ -699,7 +698,7 @@ function BotonSonido({ claro = false }: { claro?: boolean }) {
           setAbierto(!abierto);
         }}
         // abierta, el botón queda por encima de la pastilla (que dibuja su fondo) y se funden
-        className={`relative flex min-h-11 items-center rounded-full px-1.5 ${abierto ? 'z-[61]' : ''} ${claro ? `text-tinta ${abierto ? '' : 'hover:bg-arena-profunda'}` : 'text-arena/80 hover:text-arena'}`}
+        className={`relative flex min-h-11 items-center rounded-md px-1.5 ${abierto ? 'z-[61]' : ''} ${claro ? `text-tinta ${abierto ? '' : 'hover:bg-arena-profunda'}` : 'text-arena/80 hover:text-arena'}`}
       >
         <span
           ref={circulo}
@@ -771,7 +770,7 @@ function BotonAnimaciones({ claro = false }: { claro?: boolean }) {
       aria-label={t('Pausar animaciones')}
       onClick={() => cambiar(!activas)}
       title={activas ? t('Pausar animaciones') : t('Activar animaciones')}
-      className={`flex min-h-11 items-center gap-1.5 rounded-full px-1.5 ${claro ? 'text-tinta hover:bg-arena-profunda' : 'text-arena/80 hover:text-arena'}`}
+      className={`flex min-h-11 items-center gap-1.5 rounded-md px-1.5 ${claro ? 'text-tinta hover:bg-arena-profunda' : 'text-arena/80 hover:text-arena'}`}
     >
       {/* Pausa / reproducir: el símbolo que todos conocen para el movimiento */}
       <span className={`flex h-7 w-7 items-center justify-center rounded-full ${activas ? (claro ? 'bg-tinta text-arena' : 'bg-arena/15') : claro ? 'bg-tinta/10' : 'bg-arena/10'}`} aria-hidden="true">
@@ -841,7 +840,6 @@ function BarraCondiciones() {
           {datos.map((d, i) => (
             <span key={d.id} data-dato={d.id} className={ocultos.has(d.id) ? 'hidden' : 'shrink-0'} style={{ order: i }}>{d.texto}</span>
           ))}
-          <span className="sr-only">{t('Datos de ejemplo')}</span>
         </div>
         {/* pr-1: el último botón queda centrado con el carrito / menú de la barra de abajo */}
         <div className="shrink-0 pr-1">
@@ -859,7 +857,7 @@ function IconoCuenta() {
   const cuenta = useCuenta();
   if (!cuenta) {
     return (
-      <Link to="/cuenta/ingresar" aria-label={t('Ingresar')} className="inline-flex h-12 w-11 items-center justify-center rounded-full text-tinta hover:bg-arena-profunda min-[360px]:w-12">
+      <Link to="/cuenta/ingresar" aria-label={t('Ingresar')} className="inline-flex h-12 w-11 items-center justify-center rounded-full text-tinta hover:bg-arena-profunda min-[390px]:w-12">
         <CircleUserRound size={23} strokeWidth={1.9} aria-hidden="true" />
       </Link>
     );
@@ -871,7 +869,7 @@ function IconoCuenta() {
       aria-label={`${t('Mi cuenta')}: ${cuenta.nombre}, ${t('Tienes {n} Olas').replace('{n}', String(cuenta.olas))}`}
       className="inline-flex h-12 items-center"
     >
-      <span className="inline-flex h-9 items-center gap-2 rounded-full border border-linea bg-espuma p-1 text-tinta transition-colors hover:border-tinta sm:pl-3">
+      <span className="inline-flex h-9 items-center gap-2 rounded-md border border-linea bg-espuma p-1 text-tinta transition-colors hover:border-tinta sm:pl-3">
         <span className="hidden items-center gap-1.5 whitespace-nowrap text-[0.8125rem] font-bold tabular-nums sm:inline-flex" aria-hidden="true">
           <SimboloOla size={16} className="text-cochayuyo" />
           {cuenta.olas}
@@ -888,10 +886,10 @@ function IconoCarrito() {
   const { t } = useIdioma();
   const items = useCarrito();
   return (
-    <Link to="/carrito" aria-label={`${t('Carrito')}: ${items.length}`} className="relative inline-flex h-12 w-11 items-center justify-center rounded-full text-tinta hover:bg-arena-profunda min-[360px]:w-12">
+    <Link to="/carrito" aria-label={`${t('Carrito')}: ${items.length}`} className="relative inline-flex h-12 w-11 items-center justify-center rounded-full text-tinta hover:bg-arena-profunda min-[390px]:w-12">
       <ShoppingBag size={22} aria-hidden="true" />
       {items.length > 0 && (
-        <span className="absolute right-0.5 top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-copihue px-1 text-[0.6875rem] font-bold text-espuma" aria-hidden="true">
+        <span className="absolute right-0.5 top-0.5 flex h-5 min-w-5 items-center justify-center rounded-md bg-copihue px-1 text-[0.6875rem] font-bold text-espuma" aria-hidden="true">
           {items.length}
         </span>
       )}
@@ -922,7 +920,7 @@ function Cabecera() {
   return (
     <header className="sticky top-0 z-40 border-b border-linea bg-arena">
       <BarraCondiciones />
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-2.5 md:py-3">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-2.5 min-[390px]:gap-4 md:py-3">
         <Link to="/" aria-label={t('Quila Surf Club, inicio')} className="shrink-0">
           <Logo />
         </Link>
@@ -933,7 +931,7 @@ function Cabecera() {
               key={n.to}
               to={n.to}
               className={({ isActive }) =>
-                `whitespace-nowrap rounded-full px-2.5 py-2 text-[0.9063rem] font-semibold transition-colors ${isActive ? 'bg-tinta text-arena' : 'text-tinta hover:bg-arena-profunda'}`
+                `whitespace-nowrap border-b-[3px] px-2.5 py-2 text-[0.9063rem] font-semibold text-tinta transition-colors ${isActive ? 'border-copihue' : 'border-transparent hover:border-linea'}`
               }
             >
               {t(n.label)}
@@ -942,7 +940,7 @@ function Cabecera() {
         </nav>
 
         <div className="hidden items-center gap-3 xl:flex">
-          <Link to="/consultar" className="whitespace-nowrap rounded-full px-3 py-2.5 text-[0.875rem] font-bold text-tinta underline decoration-2 underline-offset-4 hover:decoration-copihue">
+          <Link to="/consultar" className="whitespace-nowrap rounded-md px-3 py-2.5 text-[0.875rem] font-bold text-tinta underline decoration-2 underline-offset-4 hover:decoration-copihue">
             {t('Consultar reserva')}
           </Link>
           <Link to="/reservar" className="whitespace-nowrap rounded-md bg-copihue px-5 py-2.5 text-[0.875rem] font-bold text-espuma hover:bg-copihue-oscuro">
@@ -952,12 +950,23 @@ function Cabecera() {
           <IconoCarrito />
         </div>
 
-        <div className="flex items-center gap-0 min-[360px]:gap-1 xl:hidden">
+        <div className="flex items-center gap-0 sm:gap-1 xl:hidden">
+          {/* En celular y tablet va aquí y no flotando: sin márgenes a los lados, flotando siempre tapaba
+              algo. En los teléfonos muy angostos no cabe: queda en el menú y en el pie */}
+          <a
+            href={enlaceWhatsApp(t('Hola, tengo una consulta.'))}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={t('Escribir por WhatsApp')}
+            className="hidden h-12 w-11 items-center justify-center text-whatsapp min-[360px]:inline-flex"
+          >
+            <IconoWhatsApp size={24} />
+          </a>
           <IconoCuenta />
           <IconoCarrito />
           <button
             type="button"
-            className="inline-flex h-12 w-11 items-center justify-center text-tinta min-[360px]:w-12"
+            className="inline-flex h-12 w-11 items-center justify-center text-tinta min-[390px]:w-12"
             aria-expanded={abierto}
             aria-controls="menu-movil"
             aria-label={abierto ? t('Cerrar menú') : t('Abrir menú')}
@@ -979,6 +988,9 @@ function Cabecera() {
             <Link to="/consultar" className="flex min-h-14 items-center border-b border-linea font-display text-lg font-bold text-tinta">
               {t('Consultar reserva')}
             </Link>
+            <a href={enlaceWhatsApp(t('Hola, tengo una consulta.'))} target="_blank" rel="noopener noreferrer" className="flex min-h-14 items-center border-b border-linea font-display text-lg font-bold text-tinta">
+              {t('Escribir por WhatsApp')}
+            </a>
             <Link to="/reservar" className="my-4 flex min-h-12 items-center justify-center rounded-md bg-copihue text-base font-bold text-espuma">
               {t('Reservar ahora')}
             </Link>
@@ -1005,7 +1017,7 @@ function PieDePagina() {
     ['Aprender', [['/escuela', 'Escuela de surf'], ['/club', 'Membresía'], ['/nosotros', 'Nosotros']]],
     ['Ayuda', [['/preguntas-frecuentes', 'Preguntas frecuentes'], ['/contacto', 'Contacto'], ['/terminos', 'Términos y condiciones'], ['/privacidad', 'Privacidad'], ['/creditos', 'Créditos de fotos']]],
   ];
-  const tituloCol = 'ancho-condensado mb-2 text-[0.875rem] font-bold uppercase tracking-[0.14em] text-sol';
+  const tituloCol = 'ancho-condensado mb-2 text-[1.0625rem] font-bold text-sol';
   const dato = (etiqueta: string, valor: string) => (
     <span className="whitespace-nowrap">
       <span className="text-[#f6d97c]">{etiqueta}</span> {valor}
@@ -1048,7 +1060,7 @@ function PieDePagina() {
           <p>{t(NEGOCIO.direccion)}</p>
           <p className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1">
             <span className="whitespace-nowrap">{CONDICIONES.horario}</span>
-            <span className={`inline-flex items-center gap-1.5 rounded-full px-2 py-px text-[0.8125rem] font-bold ${abierto ? 'bg-[#7fd1a3]/15 text-[#9fe0bb]' : 'bg-arena/10 text-arena/70'}`}>
+            <span className={`inline-flex items-center gap-1.5 text-[0.875rem] font-bold ${abierto ? 'text-[#9fe0bb]' : 'text-arena/70'}`}>
               <span className={`h-1.5 w-1.5 rounded-full ${abierto ? 'bg-[#9fe0bb]' : 'bg-arena/50'}`} aria-hidden="true" />
               {abierto ? t('Abierto ahora') : t('Cerrado ahora')}
             </span>
@@ -1073,7 +1085,7 @@ function PieDePagina() {
             </span>
           </Link>
           <p className="text-[0.8125rem] text-arena/70 md:text-right">
-            © {new Date().getFullYear()} {NEGOCIO.nombre}. {t('Demostración: precios, datos y opiniones son ilustrativos.')}{' '}
+            © {new Date().getFullYear()} {NEGOCIO.nombre}. {t('Demostración: el negocio, las personas y los precios son ficticios.')}{' '}
             <Link to="/admin" className="underline underline-offset-2 hover:text-arena">{t('Panel del dueño')}</Link>{' · '}
             <Link to="/mostrador" className="underline underline-offset-2 hover:text-arena">{t('Mostrador')}</Link>
           </p>
@@ -1083,7 +1095,8 @@ function PieDePagina() {
   );
 }
 
-// Botón flotante de WhatsApp. En la ficha, el carrito y la reserva hay enlaces propios,
+// Botón flotante de WhatsApp, solo en pantallas anchas: ahí cabe en el margen, al lado del contenido.
+// En las demás va en la barra de arriba. En la ficha, el carrito y la reserva hay enlaces propios,
 // así que ahí se oculta para no tapar la calculadora, la barra inferior ni los botones.
 // También se esconde mientras haya otro botón de WhatsApp a la vista (los marcados con
 // data-whatsapp: el del pie y el del cierre de la portada), para no mostrar dos iguales.
@@ -1126,11 +1139,9 @@ function WhatsAppFlotante() {
       aria-label={t('Escribir por WhatsApp')}
       aria-hidden={otroVisible}
       tabIndex={otroVisible ? -1 : 0}
-      className={`no-imprimir fixed bottom-4 right-4 z-30 inline-flex h-14 items-center gap-2 rounded-full bg-whatsapp px-4 font-bold lg:w-14 lg:justify-center lg:px-0 text-white shadow-[0_6px_20px_rgba(15,42,48,0.35)] transition duration-200 hover:brightness-110 md:bottom-6 md:right-6 ${otroVisible ? 'pointer-events-none translate-y-4 opacity-0' : 'opacity-100'}`}
+      className={`no-imprimir fixed bottom-6 right-3 z-30 hidden h-14 w-14 items-center justify-center rounded-full bg-whatsapp text-white shadow-[0_6px_20px_rgba(15,42,48,0.35)] transition duration-200 hover:brightness-110 xl:inline-flex min-[1360px]:right-6 ${otroVisible ? 'pointer-events-none translate-y-4 opacity-0' : 'opacity-100'}`}
     >
       <IconoWhatsApp size={26} />
-      {/* En escritorio solo el ícono: con el texto tapaba contenido del borde derecho */}
-      <span className="hidden sm:inline lg:hidden">WhatsApp</span>
     </a>
   );
 }

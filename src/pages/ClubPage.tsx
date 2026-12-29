@@ -57,25 +57,24 @@ export default function ClubPage() {
     <div>
       {/* Cabecera */}
       <section className="relative isolate overflow-hidden bg-[linear-gradient(180deg,rgb(var(--velo))_0%,rgb(var(--velo-2))_100%)] text-[#fff4e0]">
-        <div className="mx-auto max-w-6xl px-4 pb-14 pt-8 md:pb-20">
-          <p className="ancho-condensado text-[0.9375rem] font-bold uppercase tracking-[0.22em]">{t('Membresía Quila')}</p>
-          <h1 className="font-retro mt-3 max-w-3xl text-[2.75rem] leading-[1.02] [text-shadow:0_3px_0_rgba(15,42,48,0.18)] sm:text-[3.75rem]">
+        <div className="mx-auto max-w-6xl px-4 pb-14 pt-12 md:pb-20">
+          <h1 className="font-retro max-w-3xl text-[2.75rem] leading-[1.02] [text-shadow:0_3px_0_rgba(15,42,48,0.18)] sm:text-[3.75rem]">
             {t('Tu quiver, sin cargar tablas.')}
           </h1>
           <p className="mt-5 max-w-xl text-[1.0625rem] text-[#fff4e0]/90">
             {t('Una cuota al mes y las tablas del club salen incluidas: cambias de tabla cuando quieras y tienes descuento en clases.')}
           </p>
-          <div role="group" aria-label={t('Forma de pago')} className="mt-8 inline-flex rounded-full bg-[#fff4e0]/15 p-1">
+          <div role="group" aria-label={t('Forma de pago')} className="mt-8 inline-flex rounded-md bg-[#fff4e0]/15 p-1">
             {[[false, 'Mes a mes'], [true, 'Anual']].map(([v, texto]) => (
               <button
                 key={String(v)}
                 type="button"
                 aria-pressed={anual === v}
                 onClick={() => setAnual(v as boolean)}
-                className={`min-h-11 rounded-full px-5 text-[0.9375rem] font-bold transition-colors ${anual === v ? 'bg-[#fff4e0] text-tinta' : 'text-[#fff4e0]'}`}
+                className={`min-h-11 rounded px-5 text-[0.9375rem] font-bold transition-colors ${anual === v ? 'bg-[#fff4e0] text-tinta' : 'text-[#fff4e0]'}`}
               >
                 {t(texto as string)}
-                {v === true && <span className="ml-2 rounded-full bg-sol px-2 py-0.5 text-[0.75rem] text-tinta">-16 %</span>}
+                {v === true && <span className="ml-2 tabular-nums">−16 %</span>}
               </button>
             ))}
           </div>
@@ -124,9 +123,9 @@ export default function ClubPage() {
                         </span>
                       </span>
                       {id === 'pro' ? (
-                        <span className="rounded-full bg-[linear-gradient(135deg,#9c7a3f,#f3dfa2_45%,#b89654_70%,#f7e9bf)] px-2.5 py-0.5 font-mono text-[0.75rem] font-black tracking-[0.18em] text-[#2a2110] shadow-[0_1px_0_rgba(255,255,255,0.4)_inset]">VIP</span>
+                        <span className="rounded bg-[linear-gradient(135deg,#9c7a3f,#f3dfa2_45%,#b89654_70%,#f7e9bf)] px-2.5 py-0.5 font-mono text-[0.75rem] font-black tracking-[0.18em] text-[#2a2110] shadow-[0_1px_0_rgba(255,255,255,0.4)_inset]">VIP</span>
                       ) : (
-                        <span className="rounded-full border border-cochayuyo/40 px-2.5 py-0.5 font-mono text-[0.75rem] font-bold tracking-[0.18em] text-cochayuyo">CLUB</span>
+                        <span className="rounded border border-cochayuyo/40 px-2.5 py-0.5 font-mono text-[0.75rem] font-bold tracking-[0.18em] text-cochayuyo">CLUB</span>
                       )}
                     </div>
                     {/* Las tablas van en una columna del MISMO ancho en los dos carnés (el de Pro, que

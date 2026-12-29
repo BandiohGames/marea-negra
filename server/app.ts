@@ -37,6 +37,7 @@ const pedidoWeb = z.object({
 });
 const pedidoLocal = z.object({ solicitud: z.uuid(), ...contacto, pago: z.enum(['efectivo', 'pix', 'tarjeta']), pedido: arriendo.omit({ tipo: true, inicio: true }) });
 const codigo = z.string().trim().toUpperCase().regex(/^QS-(ARR|CLS)-[A-Z0-9]{4,8}$/);
+const codigoTabla = z.string().regex(/^[A-Z]{2,4}-\d{3}-[A-Z]$/);
 const estado = z.enum(['PENDIENTE', 'CONFIRMADA', 'ACTIVA', 'COMPLETADA', 'CANCELADA']);
 const acceso = z.discriminatedUnion('rol', [
   z.object({ rol: z.literal('dueno'), correo: z.string().trim().toLowerCase().max(120), clave: z.string().min(1).max(200) }),
@@ -170,10 +171,10 @@ export function crearApp(db: Db, { web, ahora = () => new Date(), reservasPorHor
   app.get('/api/panel', permitir('dueno'), async (_req, res) => {
     const hoy = hoyISO(ahora());
     if (visitas?.hoy !== hoy) visitas = { hoy, lista: generar(hoy).visitas }; // las visitas a la web siguen siendo simuladas
-    res.json({ hoy, reservas: await reservas.todas(db), visitas: visitas.lista });
+    res.json({ hoy, reservas: await reservas.todas(db), danos: await reservas.danos(db), visitas: visitas.lista });
   });
   app.get('/api/mostrador', permitir('trabajador', 'dueno'), async (_req, res) => {
-    res.json({ hoy: hoyISO(ahora()), reservas: await reservas.paraMostrador(db) });
+    res.json({ hoy: hoyISO(ahora()), reservas: await reservas.paraMostrador(db), danos: await reservas.danos(db) });
   });
   app.post('/api/mostrador/arriendos', permitir('trabajador', 'dueno'), async (req, res) => {
     const d = pedidoLocal.parse(req.body);
@@ -183,8 +184,13 @@ export function crearApp(db: Db, { web, ahora = () => new Date(), reservasPorHor
     res.status(201).json(r);
   });
   app.patch('/api/reservas/:codigo', permitir('dueno', 'trabajador'), async (req, res) => {
-    const d = z.object({ estado }).parse(req.body);
-    res.json(await reservas.cambiarEstado(db, res.locals.rol, codigo.parse(req.params.codigo), d.estado));
+    // El daño solo se anota al recibir la tabla
+    const d = z.object({ estado, dano: z.enum(['leve', 'reparar']).optional() }).refine((x) => !x.dano || x.estado === 'COMPLETADA').parse(req.body);
+    res.json(await reservas.cambiarEstado(db, res.locals.rol, codigo.parse(req.params.codigo), d.estado, d.dano));
+  });
+  app.post('/api/tablas/:codigo/reparada', permitir('dueno', 'trabajador'), async (req, res) => {
+    await reservas.marcarReparada(db, codigoTabla.parse(req.params.codigo));
+    res.status(204).end();
   });
 
   app.use('/api', () => { throw new ErrorUso(404, 'No existe'); });

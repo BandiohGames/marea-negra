@@ -1,9 +1,12 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
+import { Link } from 'react-router-dom';
 import { HORARIOS, PROGRAMAS } from '../../data';
 import { useIdioma } from '../../i18n/idioma';
 import { diasEntre, sumarDias, type ReservaPanel, type UnidadPanel, type VisitasDia } from '../../lib/simulacion';
-import { BarrasApiladas, BarrasHorizontales, Cupo, Kpi, Leyenda, SERIE } from '../../components/admin/Graficos';
-import { EtiquetaEstado, fecha, Filtro, Tarjeta } from './comun';
+import { CalendarioIngresos, type IngresoDia } from '../../components/admin/CalendarioIngresos';
+import { TablasConDano } from '../../components/TablasConDano';
+import { RackDelDia } from '../../components/admin/RackDelDia';
+import { fecha, Filtro } from './comun';
 
 type Datos = { hoy: string; reservas: ReservaPanel[]; visitas: VisitasDia[]; unidades: UnidadPanel[] };
 
@@ -36,10 +39,44 @@ function metricas(d: Datos, desde: string, hasta: string) {
   };
 }
 
-const variacion = (a: number, b: number) => (b ? ((a - b) / b) * 100 : null);
+const TITULO = 'text-[1.5rem] text-balance font-extrabold leading-tight tracking-tight md:text-[2.125rem] font-display';
 
-export default function Resumen({ datos }: { datos: Datos }) {
-  const { t, precio, precioCompacto } = useIdioma();
+/** Lista con título: filas separadas por líneas, sin caja. */
+function Lista({ titulo, nota, children }: { titulo: string; nota?: ReactNode; children: ReactNode }) {
+  return (
+    <section className="min-w-0">
+      <h2 className="font-display text-[1.1875rem] font-extrabold">{titulo}</h2>
+      <ul className="mt-3 divide-y divide-linea border-y border-linea">{children}</ul>
+      {nota && <p className="mt-3 text-[0.875rem] text-roca">{nota}</p>}
+    </section>
+  );
+}
+
+/** Fila de dos líneas: qué es a la izquierda, el dato a la derecha. */
+function Fila({ a, b, c, d }: { a: string; b: string; c: string; d: string }) {
+  return (
+    <li className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 gap-y-0.5 py-2.5">
+      <span className="font-bold">{a}</span>
+      <span className="text-right font-bold tabular-nums">{b}</span>
+      <span className="text-[0.875rem] text-roca">{c}</span>
+      <span className="text-right text-[0.875rem] tabular-nums text-roca">{d}</span>
+    </li>
+  );
+}
+
+/** Fila de una línea: nombre, dato secundario y valor en columnas fijas. */
+function Dato({ nombre, extra, valor }: { nombre: string; extra?: string; valor: string }) {
+  return (
+    <li className="grid h-14 grid-cols-[minmax(0,1fr)_auto_5.5rem] content-center items-baseline gap-x-3">
+      <span className="font-bold leading-tight [overflow-wrap:anywhere]">{nombre}</span>
+      <span className="text-right text-[0.875rem] tabular-nums text-roca">{extra}</span>
+      <span className="text-right font-bold tabular-nums">{valor}</span>
+    </li>
+  );
+}
+
+export default function Resumen({ datos, onCambio }: { datos: Datos; onCambio: () => Promise<void> }) {
+  const { t, precio } = useIdioma();
   const [rango, setRango] = useState<7 | 30 | 60>(30);
   const { hoy } = datos;
   const desde = sumarDias(hoy, -(rango - 1));
@@ -50,19 +87,18 @@ export default function Resumen({ datos }: { datos: Datos }) {
   // El período anterior completo solo existe en los datos para 7 y 30 días
   const ant = useMemo(() => (rango <= 30 ? metricas(datos, desdeAnt, hastaAnt) : null), [datos, desdeAnt, hastaAnt, rango]);
   const num = new Intl.NumberFormat('es-CL');
-  const pct = (x: number) => `${(x * 100).toFixed(x < 0.1 ? 1 : 0)} %`;
+  const pct = (x: number) => `${new Intl.NumberFormat('es-CL', { maximumFractionDigits: x < 0.1 ? 1 : 0 }).format(x * 100)} %`;
 
-  const diario = useMemo(() => {
-    const filas: { clave: string; valores: number[] }[] = [];
-    for (let f = desde; f <= hoy; f = sumarDias(f, 1)) filas.push({ clave: f, valores: [0, 0] });
-    const idx = new Map(filas.map((f, i) => [f.clave, i]));
+  const porDia = useMemo(() => {
+    const dias = new Map<string, IngresoDia>();
     for (const r of datos.reservas) {
       if (!vigente(r)) continue;
-      const i = idx.get(r.fechaInicio);
-      if (i != null) filas[i].valores[r.tipo === 'arriendo' ? 0 : 1] += r.total;
+      const d = dias.get(r.fechaInicio) ?? { arriendo: 0, clases: 0 };
+      d[r.tipo === 'arriendo' ? 'arriendo' : 'clases'] += r.total;
+      dias.set(r.fechaInicio, d);
     }
-    return filas;
-  }, [datos, desde, hoy]);
+    return dias;
+  }, [datos]);
 
   const topTablas = useMemo(() => {
     const porModelo = new Map<string, { nombre: string; dias: number; ingresos: number }>();
@@ -89,10 +125,16 @@ export default function Resumen({ datos }: { datos: Datos }) {
     return { paises: Object.entries(suma).sort((a, b) => b[1] - a[1]), movil: total ? movil / total : 0, total };
   }, [datos, desde]);
 
-  // Hoy en la playa
-  const salen = datos.reservas.filter((r) => r.tipo === 'arriendo' && vigente(r) && r.fechaInicio === hoy);
-  const vuelven = datos.reservas.filter((r) => r.tipo === 'arriendo' && vigente(r) && r.fechaFin === hoy && r.fechaInicio !== hoy);
-  const fuera = datos.reservas.filter((r) => r.tipo === 'arriendo' && r.estado === 'ACTIVA').length;
+  // Hoy: qué tablas están afuera, cuáles faltan por entregar y cuáles tienen que volver
+  const arriendos = datos.reservas.filter((r) => r.tipo === 'arriendo');
+  const activos = arriendos.filter((r) => r.estado === 'ACTIVA');
+  const afuera = new Map(activos.map((r) => [`${r.referencia}:${r.unidad}`, r]));
+  const deHoy = arriendos.filter((r) => vigente(r) && r.fechaInicio === hoy);
+  const porEntregar = deHoy.filter((r) => r.estado === 'PENDIENTE' || r.estado === 'CONFIRMADA');
+  const entregadas = deHoy.length - porEntregar.length;
+  const porRecibir = activos.filter((r) => r.fechaFin <= hoy);
+  const pendientes = datos.reservas.filter((r) => r.estado === 'PENDIENTE');
+  const proxima = pendientes.filter((r) => r.fechaInicio >= hoy).sort((a, b) => a.fechaInicio.localeCompare(b.fechaInicio))[0];
   const clasesHoy = HORARIOS.map((h) => {
     const rs = datos.reservas.filter((r) => r.tipo === 'clase' && vigente(r) && r.fechaInicio === hoy && r.horario === h);
     const prog = PROGRAMAS.find((p) => p.slug === rs[0]?.referencia);
@@ -100,97 +142,93 @@ export default function Resumen({ datos }: { datos: Datos }) {
   });
   const proximos7 = metricas(datos, sumarDias(hoy, 1), sumarDias(hoy, 7));
 
+  /** Cambio contra el período anterior, en palabras. */
+  const cambio = (k: keyof typeof m) => {
+    if (!ant || !ant[k]) return undefined;
+    const x = Math.round(((m[k] - ant[k]) / ant[k]) * 100);
+    return x === 0 ? t('igual') : t(x > 0 ? '{n} % más' : '{n} % menos').replace('{n}', String(Math.abs(x)));
+  };
+  const diferencia = ant ? m.ingresos - ant.ingresos : 0;
+  const enLocal = datos.unidades.length - afuera.size;
+
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-[0.9375rem] text-roca">
-          {t('Del')} <span className="font-semibold text-tinta">{fecha(desde)}</span>{' '}{t('al')}{' '}<span className="font-semibold text-tinta">{fecha(hoy)}</span>
-          {ant && <> · {t('comparado con los {n} días anteriores').replace('{n}', String(rango))}</>}
-        </p>
-        <Filtro etiqueta={t('Período')} valor={rango} onCambio={setRango} opciones={[[7, '7 días'], [30, '30 días'], [60, '60 días']] as const} />
-      </div>
+    <div className="space-y-12 md:space-y-14">
+      <section>
+        <h1 className={TITULO}>{t(afuera.size === 1 ? '1 tabla afuera, {m} en el local' : '{n} tablas afuera, {m} en el local').replace('{n}', String(afuera.size)).replace('{m}', String(enLocal))}</h1>
+        <p className="mt-2 text-roca first-letter:uppercase">{fecha(hoy, { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+        <div className="mt-3"><RackDelDia unidades={datos.unidades} afuera={afuera} hoy={hoy} /></div>
 
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
-        <Kpi etiqueta={t('Ingresos')} valor={precioCompacto(m.ingresos)} valorExacto={precio(m.ingresos)} variacion={ant && variacion(m.ingresos, ant.ingresos)} />
-        <Kpi etiqueta={t('Reservas')} valor={num.format(m.reservas)} variacion={ant && variacion(m.reservas, ant.reservas)} />
-        <Kpi etiqueta={t('Ocupación de tablas')} valor={pct(m.ocupacion)} variacion={ant && variacion(m.ocupacion, ant.ocupacion)} detalle={t('{n} tablas').replace('{n}', String(datos.unidades.length))} />
-        <Kpi etiqueta={t('Alumnos en clases')} valor={num.format(m.alumnos)} variacion={ant && variacion(m.alumnos, ant.alumnos)} />
-        <Kpi etiqueta={t('Ticket medio')} valor={precioCompacto(m.ticket)} valorExacto={precio(m.ticket)} variacion={ant && variacion(m.ticket, ant.ticket)} />
-        <Kpi etiqueta={t('Visitas a la web')} valor={num.format(m.visitas)} variacion={ant && variacion(m.visitas, ant.visitas)} detalle={t('{n} reserva').replace('{n}', pct(m.conversion))} />
-      </div>
-
-      <div className="grid gap-5 xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
-        <Tarjeta titulo={t('Ingresos por día')} accion={<Leyenda items={[{ nombre: t('Arriendo de tablas'), color: SERIE.arriendo }, { nombre: t('Clases'), color: SERIE.clases }]} />}>
-          <BarrasApiladas
-            titulo={t('Ingresos por día, arriendo y clases')}
-            datos={diario}
-            series={[{ nombre: t('Arriendo'), color: SERIE.arriendo }, { nombre: t('Clases'), color: SERIE.clases }]}
-            formato={(n) => precio(n)}
-            formatoEje={(n) => precioCompacto(n)}
-            etiquetaFecha={(c) => fecha(c)}
-            alto={typeof window !== 'undefined' && window.innerWidth < 768 ? 260 : 420}
-          />
-        </Tarjeta>
-
-        <Tarjeta titulo={t('Hoy, {fecha}').replace('{fecha}', fecha(hoy, { weekday: 'long', day: 'numeric', month: 'long' }))}>
-          <div className="grid grid-cols-3 gap-2 text-center">
-            {[
-              ['Salen tablas', salen.length],
-              ['Vuelven tablas', vuelven.length],
-              ['Fuera ahora tablas', fuera],
-            ].map(([k, v]) => (
-              <div key={k} className="rounded-xl bg-arena px-2 py-2.5">
-                <p className="font-display text-[1.5rem] font-extrabold leading-none tabular-nums">{v}</p>
-                <p className="mt-1 text-[0.75rem] font-semibold text-roca">{t(String(k))}</p>
-              </div>
+        <div className="mt-10 grid gap-10 lg:grid-cols-3">
+          <Lista titulo={t('Por entregar')} nota={entregadas > 0 && t('Entregadas hoy: {n}').replace('{n}', String(entregadas))}>
+            {porEntregar.map((r) => (
+              <Fila key={r.codigo} a={r.nombre} b={r.modo === 'medio' ? t('medio día') : t('hasta el {fecha}').replace('{fecha}', fecha(r.fechaFin))} c={r.referenciaNombre} d={precio(r.total)} />
             ))}
+            {porEntregar.length === 0 && <li className="py-3 text-roca">{t('No queda ninguna por entregar.')}</li>}
+          </Lista>
+          <Lista titulo={t('Clases')}>
+            {clasesHoy.map((c) => {
+              const max = c.prog?.maxAlumnos ?? 0;
+              const libres = Math.max(0, max - c.alumnos);
+              return c.prog
+                ? <Fila key={c.h} a={c.h} b={t('{n} de {max}').replace('{n}', String(c.alumnos)).replace('{max}', String(max))} c={t(c.prog.nombre)} d={libres ? t('Cupos libres: {n}').replace('{n}', String(libres)) : t('Completa')} />
+                : <Fila key={c.h} a={c.h} b="0" c={t('Sin reservas')} d="" />;
+            })}
+          </Lista>
+          <Lista titulo={t('Por recibir')}>
+            {porRecibir.map((r) => (
+              <Fila key={r.codigo} a={r.nombre} b={t('salió el {fecha}').replace('{fecha}', fecha(r.fechaInicio))} c={r.referenciaNombre} d={precio(r.total)} />
+            ))}
+            {porRecibir.length === 0 && <li className="py-3 text-roca">{t('No vuelve ninguna hoy.')}</li>}
+          </Lista>
+        </div>
+
+        <TablasConDano unidades={datos.unidades} reservas={datos.reservas} hoy={hoy} onCambio={onCambio} className="mt-10" />
+
+        {pendientes.length > 0 && (
+          <div className="mt-10 flex flex-wrap items-center justify-between gap-4 rounded-md bg-sol px-5 py-4 text-tinta">
+            <p className="max-w-[46rem]">
+              <strong className="font-bold">{t('Reservas sin confirmar: {n}.').replace('{n}', String(pendientes.length))}</strong>{' '}
+              {proxima && t('La más próxima es para el {fecha}: {nombre}, {que}.').replace('{fecha}', fecha(proxima.fechaInicio)).replace('{nombre}', proxima.nombre).replace('{que}', proxima.tipo === 'clase' ? t(proxima.referenciaNombre) : proxima.referenciaNombre)}
+            </p>
+            <Link to="/admin?vista=reservas&estado=PENDIENTE" className="inline-flex min-h-12 items-center rounded-md bg-tinta px-6 font-bold text-arena hover:bg-cochayuyo">{t('Revisar pendientes')}</Link>
           </div>
-          <h3 className="mt-4 text-[0.8125rem] font-bold uppercase tracking-wide text-roca">{t('Clases de hoy')}</h3>
-          <ul className="mt-2 divide-y divide-linea">
-            {clasesHoy.map((c) => (
-              <li key={c.h} className="flex items-center justify-between gap-3 py-2 text-[0.875rem]">
-                <span><span className="font-bold tabular-nums">{c.h}</span> <span className="text-roca">{c.prog ? t(c.prog.nombre) : t('Sin reservas')}</span></span>
-                {c.prog ? <Cupo usados={c.alumnos} max={c.prog.maxAlumnos} /> : <span className="text-roca">—</span>}
-              </li>
-            ))}
-          </ul>
-          <h3 className="mt-4 text-[0.8125rem] font-bold uppercase tracking-wide text-roca">{t('Salen hoy')}</h3>
-          <ul className="mt-2 space-y-1.5 text-[0.875rem]">
-            {salen.slice(0, 5).map((r) => (
-              <li key={r.codigo} className="flex items-center justify-between gap-2">
-                <span className="truncate"><span className="font-semibold">{r.nombre}</span> <span className="text-roca">· {r.referenciaNombre}</span></span>
-                <EtiquetaEstado estado={r.estado} />
-              </li>
-            ))}
-            {salen.length === 0 && <li className="text-roca">{t('Ningún retiro programado.')}</li>}
-          </ul>
-          <p className="mt-4 rounded-xl bg-arena px-3 py-2 text-[0.8125rem] text-roca">
-            {/* La frase se arma con marcadores para que cada idioma ordene sus palabras */}
-            {t('Próximos 7 días: {ocupacion} de ocupación ya reservada y {alumnos} alumnos inscritos.')
-              .split(/(\{ocupacion\}|\{alumnos\})/)
-              .map((parte, i) =>
-                parte === '{ocupacion}' ? <span key={i} className="font-bold text-tinta">{pct(proximos7.ocupacion)}</span>
-                : parte === '{alumnos}' ? <span key={i} className="font-bold text-tinta">{proximos7.alumnos}</span>
-                : parte,
-              )}
-          </p>
-        </Tarjeta>
-      </div>
+        )}
+      </section>
 
-      <div className="grid gap-5 lg:grid-cols-2">
-        <Tarjeta titulo={t('Tablas que más venden')}>
-          <BarrasHorizontales
-            items={topTablas.map((x) => ({ etiqueta: x.nombre, valor: x.ingresos, detalle: t('{n} días').replace('{n}', num.format(x.dias)) }))}
-            formato={(n) => precio(n)}
-          />
-        </Tarjeta>
-        <Tarjeta titulo={t('De dónde vienen las visitas')} accion={<span className="text-[0.8125rem] text-roca">{t('{n} desde el celular').replace('{n}', pct(origen.movil))}</span>}>
-          <BarrasHorizontales
-            items={origen.paises.map(([p, k]) => ({ etiqueta: t(p), valor: k, detalle: pct(k / origen.total) }))}
-            formato={(n) => num.format(n)}
-          />
-        </Tarjeta>
-      </div>
+      <section>
+        <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+          <div>
+            <h2 className={TITULO}>{t('{precio} en {n} días').replace('{precio}', precio(m.ingresos)).replace('{n}', String(rango))}</h2>
+            <p className="mt-2 text-roca">
+              {ant
+                ? t(diferencia >= 0 ? '{precio} más que en los {n} anteriores' : '{precio} menos que en los {n} anteriores').replace('{precio}', precio(Math.abs(diferencia))).replace('{n}', String(rango))
+                : `${t('Del')} ${fecha(desde)} ${t('al')} ${fecha(hoy)}`}
+            </p>
+          </div>
+          <Filtro etiqueta={t('Período')} valor={rango} onCambio={setRango} opciones={[[7, '7 días'], [30, '30 días'], [60, '60 días']] as const} />
+        </div>
+        <div className="mt-6"><CalendarioIngresos desde={desde} hoy={hoy} ingresos={porDia} /></div>
+
+        <div className="mt-12 grid gap-10 lg:grid-cols-3">
+          <Lista titulo={t('El período en cifras')} nota={ant && <span className="first-letter:uppercase inline-block">{t('comparado con los {n} días anteriores').replace('{n}', String(rango))}</span>}>
+            <Dato nombre={t('Reservas')} extra={cambio('reservas')} valor={num.format(m.reservas)} />
+            <Dato nombre={t('Ocupación de tablas')} extra={cambio('ocupacion')} valor={pct(m.ocupacion)} />
+            <Dato nombre={t('Alumnos en clases')} extra={cambio('alumnos')} valor={num.format(m.alumnos)} />
+            <Dato nombre={t('Promedio por reserva')} extra={cambio('ticket')} valor={precio(m.ticket)} />
+            <Dato nombre={t('Visitas a la web')} extra={cambio('visitas')} valor={num.format(m.visitas)} />
+            <Dato nombre={t('Visitas que reservan')} valor={pct(m.conversion)} />
+          </Lista>
+          <Lista
+            titulo={t('Tablas que más venden')}
+            nota={t('Próximos 7 días: {ocupacion} de ocupación ya reservada y {alumnos} alumnos inscritos.').replace('{ocupacion}', pct(proximos7.ocupacion)).replace('{alumnos}', String(proximos7.alumnos))}
+          >
+            {topTablas.map((x) => <Dato key={x.nombre} nombre={x.nombre.replace(/ cm$/, '\u00a0cm')} extra={t('{n} días').replace('{n}', num.format(x.dias))} valor={precio(x.ingresos)} />)}
+          </Lista>
+          <Lista titulo={t('De dónde vienen las visitas')} nota={t('{n} desde el celular').replace('{n}', pct(origen.movil))}>
+            {origen.paises.map(([p, k]) => <Dato key={p} nombre={t(p)} extra={pct(k / origen.total)} valor={num.format(k)} />)}
+          </Lista>
+        </div>
+      </section>
     </div>
   );
 }

@@ -6,7 +6,7 @@ import type { Rol } from './accesos.ts';
 import { HORARIOS, PROGRAMAS, TABLAS } from '../src/data.ts';
 import { calcularArriendo } from '../src/lib/precios.ts';
 import { fechaFinDe, type Disponibilidad, type Estado } from '../src/lib/reservas.ts';
-import { sumarDias, type ReservaPanel } from '../src/lib/simulacion.ts';
+import { sumarDias, type Dano, type ReservaPanel } from '../src/lib/simulacion.ts';
 
 export interface PedidoArriendo {
   tipo: 'arriendo';
@@ -95,16 +95,28 @@ export async function paraMostrador(db: Db): Promise<ReservaPanel[]> {
   return filas.map((f) => ({ ...aReserva(f), email: '', total: 0 }));
 }
 
-/** Fechas ocupadas y cupos tomados desde hoy, sin datos de personas. Una tabla atrasada cuenta como ocupada hoy. */
+/** Fechas ocupadas y cupos tomados desde hoy, sin datos de personas. Una tabla atrasada cuenta como ocupada hoy, y una por reparar, siempre. */
 export async function disponibilidad(db: Db, hoy: string): Promise<Disponibilidad> {
   const [ocupadas, bloques] = await Promise.all([
     db.query<Disponibilidad['ocupadas'][number]>(
       `SELECT u.slug, u.unidad, r.fecha_inicio AS inicio, greatest(r.fecha_fin, $1::date) AS fin ${DESDE}
-       WHERE r.tipo = 'arriendo' AND r.estado IN ${VIGENTES} AND (r.fecha_fin >= $1::date OR r.estado = 'ACTIVA') ORDER BY 1, 2, 3`, [hoy]),
+       WHERE r.tipo = 'arriendo' AND r.estado IN ${VIGENTES} AND (r.fecha_fin >= $1::date OR r.estado = 'ACTIVA')
+       UNION ALL SELECT slug, unidad, $1::date, $2::date FROM unidades WHERE estado = 'reparar' ORDER BY 1, 2, 3`, [hoy, sumarDias(hoy, DIAS_A_FUTURO + 7)]),
     db.query<Disponibilidad['bloques'][number]>(
       `SELECT programa, fecha, horario, ocupados FROM bloques_clase WHERE fecha >= $1 AND ocupados > 0 ORDER BY fecha, horario, programa`, [hoy]),
   ]);
   return { hoy, ocupadas, bloques };
+}
+
+/** Tablas que volvieron con daños, por "modelo:unidad". Las que están bien no aparecen. */
+export async function danos(db: Db): Promise<Record<string, Dano>> {
+  const filas = await db.query<{ clave: string; estado: Dano }>(`SELECT slug || ':' || unidad AS clave, estado FROM unidades WHERE estado <> 'bien' ORDER BY codigo`);
+  return Object.fromEntries(filas.map((f) => [f.clave, f.estado]));
+}
+
+export async function marcarReparada(db: Db, codigo: string) {
+  const hechas = await db.query(`UPDATE unidades SET estado = 'bien' WHERE codigo = $1 RETURNING id`, [codigo]);
+  if (!hechas.length) throw new ErrorUso(404, 'No encontramos esa tabla.');
 }
 
 function revisarFecha(fecha: string, hoy: string) {
@@ -125,15 +137,19 @@ async function insertarArriendo(q: Consulta, c: Contacto, p: PedidoArriendo, x: 
   const candidatas = p.unidad ? [p.unidad] : tabla.unidades.map((u) => u.id);
   for (const unidad of candidatas) {
     // DO NOTHING: si la tabla está tomada no falla, simplemente no inserta. Si otra solicitud la está
-    // reservando en este mismo instante, espera a que termine y recién ahí decide.
+    // reservando en este mismo instante, espera a que termine y recién ahí decide. FOR SHARE hace lo mismo
+    // con el estado: si la están recibiendo con daños, espera a saber si queda en reparación.
     const [f] = await q<{ codigo: string }>(
       `INSERT INTO reservas (codigo, tipo, estado, origen, solicitud, fecha_inicio, fecha_fin, nombre, email, telefono, notas, total, unidad_id, modo, dias, traje, talla, botines, pago)
-       SELECT $1, 'arriendo', $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, u.id, $12, $13, $14, $15, $16, $17 FROM unidades u WHERE u.slug = $18 AND u.unidad = $19
+       SELECT $1, 'arriendo', $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, u.id, $12, $13, $14, $15, $16, $17 FROM unidades u WHERE u.slug = $18 AND u.unidad = $19 AND u.estado <> 'reparar' FOR SHARE
        ON CONFLICT DO NOTHING RETURNING codigo`,
       [codigoNuevo('arriendo'), x.estado, x.origen, x.solicitud, p.inicio, fin, c.nombre, c.email, c.telefono, x.notas, d.total,
         p.modo, d.dias, p.traje, p.traje ? p.talla : null, p.botines, x.pago ?? null, p.slug, unidad],
     );
     if (f) return f.codigo;
+  }
+  if (p.unidad && (await q(`SELECT 1 FROM unidades WHERE slug = $1 AND unidad = $2 AND estado = 'reparar'`, [p.slug, p.unidad])).length) {
+    throw new ErrorUso(409, 'Esa tabla no está disponible por ahora. Elige otro diseño.');
   }
   throw new ErrorUso(409, p.unidad
     ? 'Esa unidad ya está reservada para esas fechas. Elige otro diseño o cambia las fechas.'
@@ -191,18 +207,27 @@ export async function arrendarEnLocal(db: Db, solicitud: string, contacto: Conta
 // El trabajador solo entrega y recibe tablas; confirmar, cancelar o corregir es del dueño.
 const PASOS_TRABAJADOR: Partial<Record<Estado, Estado[]>> = { ACTIVA: ['PENDIENTE', 'CONFIRMADA'], COMPLETADA: ['ACTIVA'] };
 
-export async function cambiarEstado(db: Db, rol: Rol, codigo: string, estado: Estado): Promise<ReservaPanel> {
+/** Cambia el estado de una reserva. Al recibir una tabla se anota además cómo volvió: o quedan las dos cosas, o ninguna. */
+export async function cambiarEstado(db: Db, rol: Rol, codigo: string, estado: Estado, dano?: Dano): Promise<ReservaPanel> {
   const desde = rol === 'dueno' ? null : PASOS_TRABAJADOR[estado];
   if (desde === undefined) throw new ErrorUso(403, 'Ese cambio solo lo puede hacer el dueño.');
   try {
-    const hechas = await db.query(
-      `UPDATE reservas SET estado = $2 WHERE codigo = $1 AND ($3::text[] IS NULL OR (tipo = 'arriendo' AND estado = ANY($3))) RETURNING codigo`,
-      [codigo, estado, desde],
-    );
-    const [r] = await porCodigos(db.query, [codigo]);
-    if (!r) throw new ErrorUso(404, 'No encontramos esa reserva');
-    if (!hechas.length) throw new ErrorUso(409, 'Esa reserva cambió mientras tanto. Revisa la lista actualizada.');
-    return r;
+    return await db.transaccion(async (q) => {
+      // Se aparta la tabla antes de mirar su estado: así no se entrega justo cuando otro la recibe rota
+      const [tabla] = await q<{ id: number; estado: string }>(
+        `SELECT id, estado FROM unidades WHERE id = (SELECT unidad_id FROM reservas WHERE codigo = $1) FOR NO KEY UPDATE`, [codigo]);
+      if (estado === 'ACTIVA' && tabla?.estado === 'reparar') throw new ErrorUso(409, 'No se puede: esa tabla está en reparación.');
+      const hechas = await q(
+        `UPDATE reservas SET estado = $2 WHERE codigo = $1 AND ($3::text[] IS NULL OR (tipo = 'arriendo' AND estado = ANY($3))) RETURNING codigo`,
+        [codigo, estado, desde],
+      );
+      const [r] = await porCodigos(q, [codigo]);
+      if (!r) throw new ErrorUso(404, 'No encontramos esa reserva');
+      if (!hechas.length) throw new ErrorUso(409, 'Esa reserva cambió mientras tanto. Revisa la lista actualizada.');
+      // Un golpe leve no levanta un bloqueo anterior
+      if (dano && tabla) await q(`UPDATE unidades SET estado = $2 WHERE id = $1 AND estado <> 'reparar'`, [tabla.id, dano]);
+      return r;
+    });
   } catch (e) {
     const regla = (e as { constraint?: string }).constraint;
     if (regla === 'sin_doble_arriendo') throw new ErrorUso(409, 'No se puede: esa tabla ya tiene otro arriendo en esas fechas.');

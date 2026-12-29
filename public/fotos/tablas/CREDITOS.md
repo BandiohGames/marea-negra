@@ -31,18 +31,15 @@ Fotos de referencia con licencia libre. Reemplazar por fotografías de las tabla
 - `longboard-9-2-2.jpg`: Liverpool FC surfboard signed by Craig Johnson, por Ben Sutherland. Licencia CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/). Fuente: https://www.flickr.com/photos/60179301@N00/3630703984
 - `longboard-9-2-3.jpg`: Board, por rowland_rick. Licencia CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/). Fuente: https://www.flickr.com/photos/98056884@N00/2764472276
 
-## Rack de la portada (`rack/*.webp`)
+## Tablas recortadas, catálogo y portada (`rack/*.webp`)
 
 Cada una sale de una foto de arriba (mismo autor y licencia): la tabla recortada del fondo, enderezada y
 ajustada fila por fila al contorno exacto de su modelo (largo y ancho reales), con la exposición nivelada.
 Fuente por archivo: fish-5-10 ← fish-5-10-1, shortboard-5-11 ← shortboard-5-11-1, shortboard-6-0 ← shortboard-6-0-2,
 mid-7-2 ← mid-7-2-1 y mid-7-6 ← mid-7-6-3 (centradas por el alma), softboard-6-6 ← softboard-6-6-1,
 softboard-infantil-150 ← softboard-infantil-150-1, softboard-infantil-170 ← softboard-infantil-170-1 (sin la cola con el leash).
-- `longboard-9-2.webp`: foto aparte, "Aw yeah! #new #surfboard", por derekadk. Licencia CC BY-SA 2.0
-  (https://creativecommons.org/licenses/by-sa/2.0/). Fuente: https://www.flickr.com/photos/85378100@N00/8285555433. Recortada y ajustada.
-- Fotos de Unsplash (licencia de Unsplash, https://unsplash.com/license; uso libre, sin atribución obligatoria),
-  recortadas y ajustadas: `fish-5-7.webp` ← https://unsplash.com/es/fotos/una-tabla-de-surf-blanca-descansa-sobre-hierba-verde-QOVQoqLfxyc (sin el leash),
-  `longboard-9-0.webp` ← https://unsplash.com/es/fotos/mujer-con-camisa-de-manga-larga-a-rayas-grises-y-blancas-sosteniendo-una-tabla-de-surf-marron-0yEgAmO5TGk (sin las manos de quien la sostiene, alma centrada),
-  `softboard-8-0.webp` ← https://unsplash.com/es/fotos/una-tabla-de-remo-verde-azulado-se-apoya-contra-un-edificio-gZ_xpytOWp8 (es una tabla de remo inflable; de frente sirve como blanda).
-  `softboard-7-0.webp` ← https://unsplash.com/es/fotos/tabla-de-surf-roja-en-la-orilla-de-la-playa-durante-el-dia-yG9x3th3GYI (cola enterrada en la arena: recortada; esquinas de cielo en la nariz rellenadas).
-Los 13 modelos tienen foto.
+fish-5-7 ← fish-5-7-1, softboard-8-0 ← softboard-8-0-2 (sin la viñeta oscura), longboard-9-2 ← longboard-9-2-3,
+longboard-9-0 ← longboard-9-0-1 (sin la quilla; la cola se rellenó con el blanco de la misma tabla).
+Los recortes de fotos CC BY-SA mantienen la licencia de su foto.
+- `softboard-7-0.webp` no es una foto: es un dibujo con el celeste medido en softboard-7-0-2, porque en las fotos de
+  ese modelo la tabla se ve casi de canto. Cambiarlo cuando haya una foto de frente con licencia libre.

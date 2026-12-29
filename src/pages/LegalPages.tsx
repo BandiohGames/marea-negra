@@ -8,7 +8,7 @@ function Pagina({ titulo, children }: { titulo: string; etiqueta?: string; child
     <div className="mx-auto max-w-3xl px-4 py-10 md:py-16">
       <Titulo as="h1">{t(titulo)}</Titulo>
       <p className="mt-4 border-l-2 border-aviso pl-4 text-[0.875rem] text-roca">
-        {t('Borrador de demostración. Revisar con un abogado antes de publicar.')}
+        {t('Texto de demostración, sin validez legal.')}
       </p>
       <div className="mt-10 space-y-5 text-[1rem] leading-[1.65] text-roca">{children}</div>
     </div>

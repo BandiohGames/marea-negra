@@ -393,7 +393,7 @@ export const PROGRAMAS: Programa[] = [
     maxAlumnos: 4,
     precioBrl: 190,
     resumen: 'Pulir técnica con revisión de video en la playa. Pensado para surfistas que surfean una o dos veces al mes.',
-    temario: ['Revisión de video en la arena', 'Cambio de dirección y recortes', 'Elección de tabla según el reporte', 'Lectura de corrientes en la playa de ejemplo'],
+    temario: ['Revisión de video en la arena', 'Cambio de dirección y recortes', 'Elección de tabla según el reporte', 'Lectura de corrientes desde la arena'],
     incluye: ['Lycra con protección UV', 'Mid-length o fish', 'Leash', 'Seguro de la clase'],
   },
   {
@@ -421,26 +421,21 @@ export interface Instructor {
 
 export const INSTRUCTORES: Instructor[] = [
   {
-    nombre: 'Instructor de ejemplo 1',
+    nombre: 'Rafael Moreira',
     rol: 'Jefe de escuela',
     anios: 10,
     especialidad: 'Lectura de olas y seguridad',
     idiomas: 'Portugués, español e inglés',
-    bio: 'Texto de ejemplo. Aquí va la historia real del instructor: dónde aprendió, qué olas conoce.',
+    bio: 'Antes de entrar te hace mirar la playa: dónde rompe la ola, dónde corre el agua y por dónde se sale.',
   },
   {
-    nombre: 'Instructor de ejemplo 2',
+    nombre: 'Joana Prates',
     rol: 'Instructora',
     anios: 6,
     especialidad: 'Principiantes y niños',
     idiomas: 'Portugués y español',
-    bio: 'Texto de ejemplo. Describir el enfoque de enseñanza y la experiencia en la playa.',
+    bio: 'Enseña en la espuma, con el agua a la cintura. Con los niños, la clase parte jugando en la orilla.',
   },
-];
-
-export const TESTIMONIOS = [
-  { autor: 'Nombre de ejemplo', origen: 'Ciudad de ejemplo', servicio: 'Bautismo en Espuma', texto: 'Texto de ejemplo: opinión de alumno para reemplazar con testimonios reales.' },
-  { autor: 'Nombre de ejemplo', origen: 'Ciudad de ejemplo', servicio: 'Arriendo Mid-Length 218 cm', texto: 'Texto de ejemplo: opinión de arrendatario para reemplazar con testimonios reales.' },
 ];
 
 export const FAQ = [
@@ -463,10 +458,10 @@ export const CONDICIONES = {
 export const NEGOCIO = {
   nombre: 'Quila Surf Club',
   descriptor: 'Quiver Club & Escuela de Surf',
-  ciudad: 'Playa de ejemplo, Brasil',
-  direccion: 'Av. Ejemplo 123, playa de ejemplo (dirección de ejemplo)',
-  telefono: '+00 00 0000 0000 (reemplazar)',
-  email: 'hola@ejemplo.com.br (reemplazar)',
+  ciudad: 'Praia da Ferrugem, Brasil',
+  direccion: 'Frente a la playa, Praia da Ferrugem, Garopaba',
+  telefono: '+55 48 90000-0000',
+  email: 'hola@quilasurf.demo',
   // Número de WhatsApp en formato internacional, solo dígitos (reemplazar por el real).
   whatsapp: '5500000000000',
   precioTrajeDia: 15,

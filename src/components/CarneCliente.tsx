@@ -49,9 +49,9 @@ export function CarneCliente({ nombre, olas, plan = null, desde, cupon = true }:
             </span>
           </span>
           {pro ? (
-            <span className="rounded-full bg-[linear-gradient(135deg,#9c7a3f,#f3dfa2_45%,#b89654_70%,#f7e9bf)] px-2.5 py-0.5 font-mono text-[0.75rem] font-black tracking-[0.18em] text-[#2a2110] shadow-[0_1px_0_rgba(255,255,255,0.4)_inset]">VIP</span>
+            <span className="rounded bg-[linear-gradient(135deg,#9c7a3f,#f3dfa2_45%,#b89654_70%,#f7e9bf)] px-2.5 py-0.5 font-mono text-[0.75rem] font-black tracking-[0.18em] text-[#2a2110] shadow-[0_1px_0_rgba(255,255,255,0.4)_inset]">VIP</span>
           ) : (
-            <span className="rounded-full border border-cochayuyo/40 px-2.5 py-0.5 font-mono text-[0.75rem] font-bold tracking-[0.18em] text-cochayuyo">{etiqueta}</span>
+            <span className="rounded border border-cochayuyo/40 px-2.5 py-0.5 font-mono text-[0.75rem] font-bold tracking-[0.18em] text-cochayuyo">{etiqueta}</span>
           )}
         </div>
         <div className="relative px-5 pt-2">

@@ -53,7 +53,7 @@ function Confirmados({ codigos }: { codigos: string[] }) {
   ].join('\n');
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 md:py-16">
-      <div className="rounded-2xl bg-cochayuyo p-6 text-arena md:p-8">
+      <div className="rounded-md bg-cochayuyo p-6 text-arena md:p-8">
         <p role="status" className="ancho-condensado text-[0.9375rem] font-bold text-sol">{t('Solicitud enviada')}</p>
         <h1 className="mt-2 font-display text-[1.875rem] font-extrabold leading-[1.1] md:text-[2.25rem]">{t('Recibimos tus solicitudes')}</h1>
         <p className="mt-3 text-arena/90">{t('Cada tabla tiene su propio código. Guárdalos: sirven para consultar cada reserva.')}</p>
@@ -106,7 +106,7 @@ function ArticuloCarrito({ it, problema }: { it: ItemCarrito; problema: Problema
       </div>
       <div className="mt-3 flex items-center gap-4">
         {unidadActual?.fotoChica ? (
-          <img src={unidadActual.fotoChica} alt="" loading="lazy" className="h-24 w-24 shrink-0 rounded-xl bg-arena object-contain p-1" />
+          <img src={unidadActual.fotoChica} alt="" loading="lazy" className="h-24 w-24 shrink-0 rounded-md bg-arena object-contain p-1" />
         ) : (
           <div className="w-40 shrink-0"><SiluetaHorizontal tabla={tabla} /></div>
         )}
@@ -172,7 +172,7 @@ function ArticuloCarrito({ it, problema }: { it: ItemCarrito; problema: Problema
         </div>
       </div>
 
-      {problema && <p role="alert" className="mt-4 rounded-lg bg-peligro/10 p-3 text-[0.9375rem] font-semibold text-peligro">{t(TEXTO_PROBLEMA[problema])}</p>}
+      {problema && <p role="alert" className="mt-4 rounded-md bg-peligro/10 p-3 text-[0.9375rem] font-semibold text-peligro">{t(TEXTO_PROBLEMA[problema])}</p>}
 
       <button
         type="button"

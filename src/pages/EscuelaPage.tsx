@@ -60,11 +60,11 @@ export default function EscuelaPage() {
           {programas.map((p, i) => (
             <li key={p.slug} className="relative pb-12 last:pb-0">
               <span className="absolute -left-[3.3rem] top-0 flex h-10 w-10 items-center justify-center rounded-full bg-cochayuyo font-display text-[1.0625rem] font-black text-sol ring-4 ring-arena md:-left-[4.3rem]" aria-hidden="true">
-                {PROGRAMAS.indexOf(p) + 1}
+                {p.nivel === 'Todos' ? <span className="h-2.5 w-2.5 rounded-full bg-sol" /> : PROGRAMAS.indexOf(p) + 1}
               </span>
               <div className="grid gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)_auto] lg:items-start lg:gap-10">
                 <div>
-                  <p className="ancho-condensado text-[0.9375rem] font-bold uppercase tracking-[0.12em] text-cochayuyo">{t(p.nivel)}</p>
+                  <p className="ancho-condensado text-[0.9375rem] font-bold text-cochayuyo">{t(p.nivel)}</p>
                   <h2 className="mt-1 font-display text-[1.625rem] font-extrabold leading-tight">{t(p.nombre).replace(/(\d)-(\w)-(\d)/g, '$1‑$2‑$3')}</h2>
                   <p className="mt-1 text-[0.9375rem] text-roca">
                     {p.duracionMin} min, {t(p.modalidad).toLowerCase()}, {t('máx.')} {p.maxAlumnos} {p.maxAlumnos === 1 ? t('alumno') : t('alumnos')}
@@ -110,7 +110,7 @@ export default function EscuelaPage() {
           </div>
           {proxima && (
             <div className="self-start rounded-md bg-cochayuyo p-6 text-arena md:p-8">
-              <p className="ancho-condensado text-[0.875rem] font-bold uppercase tracking-[0.16em] text-sol">{t('Próxima clase con cupo')}</p>
+              <p className="ancho-condensado text-[1.0625rem] font-bold text-sol">{t('Próxima clase con cupo')}</p>
               <p className="mt-3 font-display text-[2rem] font-extrabold leading-tight first-letter:uppercase">
                 {cuando}, <span className="font-mono">{proxima.hora}</span>
               </p>
@@ -135,7 +135,7 @@ export default function EscuelaPage() {
           <div className="mt-8 grid gap-6 md:grid-cols-2">
             {INSTRUCTORES.map((i) => (
               <article key={i.nombre} className="border-l-4 border-sol pl-5">
-                <h3 className="text-[1.125rem] font-bold">{t(i.nombre)}</h3>
+                <h3 className="text-[1.125rem] font-bold">{i.nombre}</h3>
                 <p className="text-[0.875rem] text-roca">{t(i.rol)} · {i.anios} {t('años')}</p>
                 <p className="mt-3 text-roca">{t(i.bio)}</p>
                 <p className="mt-3 text-[0.875rem] text-tinta">{t('Especialidad')}: {t(i.especialidad)} · {t('Idiomas')}: {t(i.idiomas)}</p>

@@ -1,4 +1,4 @@
-import { Check } from 'lucide-react';
+import { Check, MapPin } from 'lucide-react';
 import { CONDICIONES, NEGOCIO } from '../data';
 import { useIdioma } from '../i18n/idioma';
 
@@ -14,7 +14,7 @@ const PUNTOS = [
   { n: 5, x: 14, y: 37, titulo: 'Salvavidas', texto: 'Puesto de salvavidas de 08:00 a 18:00.' },
 ];
 
-const COLUMNA = 'ancho-condensado text-[0.9375rem] font-bold uppercase tracking-[0.14em] text-copihue-oscuro';
+const COLUMNA = 'font-display text-[1.125rem] font-extrabold';
 
 const INCLUYE = ['Leash revisado', 'Quillas puestas', 'Parafina', 'Lugar seguro para dejar tus cosas'];
 const TRAER = ['Protector solar resistente al agua', 'Agua para tomar', 'Toalla', 'Documento de identidad (queda como garantía)'];
@@ -24,13 +24,13 @@ const TRAER = ['Protector solar resistente al agua', 'Agua para tomar', 'Toalla'
  * (la foto no se modifica) y en %, así quedan en su sitio en cualquier ancho.
  * Foto: "Praia da Ferrugem -Garopaba-SC" de António João, CC BY-SA 3.0 (Wikimedia Commons).
  */
-export function FotoPlaya({ leyenda, puntos, leyendaDerecha = false }: { leyenda: React.ReactNode; /** Solo estos marcadores (por defecto todos) */ puntos?: number[]; /** La leyenda abajo a la derecha (si a la izquierda tapa un marcador) */ leyendaDerecha?: boolean }) {
+export function FotoPlaya({ leyenda, soloLocal = false }: { leyenda?: React.ReactNode; /** Solo el marcador del local, con un pin en vez de número (no hay lista que lo explique) */ soloLocal?: boolean }) {
   const { t } = useIdioma();
   return (
     <figure className="m-0">
       {/* z-[36]: por encima de la capa de luz del tema (CapaLuz, z-35) y por debajo del menú (z-40):
           la foto se ve tal cual en todos los temas */}
-      <div className="relative z-[36] overflow-hidden rounded-2xl bg-arena">
+      <div className="relative z-[36] overflow-hidden rounded-md bg-arena">
         <img
           src="/fotos/playa-ferrugem.jpg"
           width={1632}
@@ -40,22 +40,22 @@ export function FotoPlaya({ leyenda, puntos, leyendaDerecha = false }: { leyenda
           alt={t('Playa con arena a la izquierda, olas rompiendo y un cerro verde al fondo; en primer plano, una casa de madera')}
           className="block h-auto w-full"
         />
-        {PUNTOS.filter((p) => !puntos || puntos.includes(p.n)).map((p) => (
+        {PUNTOS.filter((p) => !soloLocal || p.n === 1).map((p) => (
           <span
             key={p.n}
             className="absolute flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center marcador-playa rounded-full border-2 text-[0.9375rem] font-black"
             style={{ left: `${p.x}%`, top: `${p.y}%` }}
             aria-hidden="true"
           >
-            {p.n}
+            {soloLocal ? <MapPin size={18} strokeWidth={2.4} /> : p.n}
           </span>
         ))}
         {/* En pantallas grandes, el título va dentro de la foto, como la leyenda de un mapa
             (abajo a la izquierda, sobre las palmeras: ahí no hay marcadores) */}
-        <div className={`hidden lg:absolute lg:bottom-4 ${leyendaDerecha ? 'lg:right-4' : 'lg:left-4'} lg:block lg:max-w-[16rem] lg:rounded-md lg:bg-espuma/95 lg:p-4 lg:shadow-[0_6px_20px_rgba(15,42,48,0.25)]`}>{leyenda}</div>
+        {leyenda && <div className="hidden lg:absolute lg:bottom-4 lg:left-4 lg:block lg:max-w-[16rem] lg:rounded-md lg:bg-espuma/95 lg:p-4 lg:shadow-[0_6px_20px_rgba(15,42,48,0.25)]">{leyenda}</div>}
       </div>
       <figcaption className="mt-2 text-[0.8125rem] text-roca">
-        {t('Playa de referencia: Praia da Ferrugem, Garopaba (SC). Foto de António João,')}{' '}
+        {soloLocal ? t('Praia da Ferrugem, Garopaba (SC). La ubicación es ilustrativa. Foto de António João,') : t('Praia da Ferrugem, Garopaba (SC). Los puntos son ilustrativos. Foto de António João,')}{' '}
         <a href="https://commons.wikimedia.org/wiki/File:Praia_da_Ferrugem_-Garopaba-SC_-_panoramio.jpg" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-tinta">CC BY-SA 3.0</a>.
       </figcaption>
     </figure>

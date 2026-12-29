@@ -3,13 +3,13 @@ import { KG_POR_LIBRA, useUnidades } from '../lib/estatura';
 import { useSearchParams } from 'react-router-dom';
 import { CATEGORIAS, TABLAS, type Nivel } from '../data';
 import { rangoLitros } from '../lib/precios';
-import { campo, ControlEstatura, SelectorUnidades, EstadoVacio, TarjetaTabla, Titulo } from '../components/ui';
+import { campo, ControlEstatura, SelectorUnidades, EstadoVacio, Titulo } from '../components/ui';
 import { useIdioma } from '../i18n/idioma';
 import { QuiverDePie } from '../components/Encabezados';
+import { ReglaCatalogo } from '../components/ReglaCatalogo';
 import { SlidersHorizontal } from 'lucide-react';
 
 const NIVELES: Nivel[] = ['Principiante', 'Intermedio', 'Avanzado'];
-const ORDEN_CATEGORIA = new Map(CATEGORIAS.map((c, i) => [c.id, i]));
 
 // Franja amarilla: calcula los litros que te sirven y, con un botón, los deja puestos como filtro.
 function AsistenteLitros({ onAplicar }: { onAplicar: (min: number, max: number) => void }) {
@@ -35,7 +35,7 @@ function AsistenteLitros({ onAplicar }: { onAplicar: (min: number, max: number) 
   const pesoMostrado = `${Math.round(escrito)} ${u === 'imperial' ? 'lb' : 'kg'}`;
 
   return (
-    <div className="rounded-2xl bg-sol p-5">
+    <div className="rounded-md bg-sol p-5">
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1.1fr)_200px_190px_minmax(0,1.3fr)] lg:items-start">
         <div>
           {/* en el celular el título ya va en el botón que la despliega */}
@@ -131,8 +131,7 @@ export default function TablasPage() {
     document.getElementById('resultados')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
-  // Una sola grilla (por categoría y largo) en vez de una sección por categoría: con 2 o 3 tablas
-  // por categoría quedaban filas a medio llenar y había que bajar mucho.
+  // De la más corta a la más larga, como se leen sobre la regla.
   const tablas = useMemo(() => {
     const min = Number(lmin) || 0;
     const max = Number(lmax) || Infinity;
@@ -142,7 +141,7 @@ export default function TablasPage() {
       if (q && !`${tb.nombre} ${tb.largo} ${tb.descripcion} ${tb.categoria}`.toLowerCase().includes(q.toLowerCase())) return false;
       if (tb.litros < min || tb.litros > max) return false;
       return true;
-    }).sort((a, b) => (ORDEN_CATEGORIA.get(a.categoria) ?? 0) - (ORDEN_CATEGORIA.get(b.categoria) ?? 0) || a.largoCm - b.largoCm);
+    }).sort((a, b) => a.largoCm - b.largoCm);
   }, [nivel, q, categoriaParam, lmin, lmax]);
 
   const categoria = CATEGORIAS.find((c) => c.id === categoriaParam);
@@ -161,7 +160,7 @@ export default function TablasPage() {
             type="button"
             aria-pressed={activa}
             onClick={() => fijar('categoria', c.id)}
-            className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border px-4 text-[0.9375rem] font-bold transition-colors ${activa ? 'border-tinta bg-tinta text-arena' : 'border-linea text-tinta hover:border-tinta'}`}
+            className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-md border px-4 text-[0.9375rem] font-bold transition-colors ${activa ? 'border-tinta bg-tinta text-arena' : 'border-linea text-tinta hover:border-tinta'}`}
           >
             {c.id ? t(c.id) : t('Todas')}
             <span className={`text-[0.8125rem] ${activa ? 'text-arena/75' : 'text-roca'}`}>{c.n}</span>
@@ -178,7 +177,7 @@ export default function TablasPage() {
       <div className="grid gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:items-end">
         <div>
           <Titulo as="h1">{t('Elige tu tabla')}</Titulo>
-          <p className="mt-3 max-w-2xl text-roca">{t('Medidas en centímetros, con su equivalente en pies y pulgadas. Precios ilustrativos para esta demostración.')}</p>
+          <p className="mt-3 max-w-2xl text-roca">{t('Medidas en centímetros, con su equivalente en pies y pulgadas.')}</p>
         </div>
         <QuiverDePie />
       </div>
@@ -201,14 +200,14 @@ export default function TablasPage() {
         >
           <SlidersHorizontal size={19} strokeWidth={2.2} aria-hidden="true" />
           {activosDetalle > 0 && (
-            <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-copihue px-1 text-[0.75rem] font-bold text-espuma" aria-hidden="true">{activosDetalle}</span>
+            <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-md bg-copihue px-1 text-[0.75rem] font-bold text-espuma" aria-hidden="true">{activosDetalle}</span>
           )}
         </button>
       </div>
 
       {/* Filtros: categoría como botones; búsqueda, nivel, volumen y tu estatura. En el celular el panel
           solo se abre con el botón de la barra (las categorías ya van en ella) */}
-      <div id="panel-filtros" className={`mt-4 scroll-mt-36 rounded-2xl bg-espuma p-4 md:mt-8 md:block md:p-5 ${masFiltros ? '' : 'hidden'}`}>
+      <div id="panel-filtros" className={`mt-4 scroll-mt-36 rounded-md bg-espuma p-4 md:mt-8 md:block md:p-5 ${masFiltros ? '' : 'hidden'}`}>
         <div className="hidden md:block">{categorias('', undefined)}</div>
         <div id="filtros-detalle" className="grid gap-4 sm:grid-cols-2 md:mt-4 lg:grid-cols-[minmax(0,1fr)_160px_230px_minmax(0,1.3fr)] lg:items-start">
           <div>
@@ -238,9 +237,9 @@ export default function TablasPage() {
         </div>
       </div>
 
-      {/* Celular: la estatura no se pliega con los filtros, porque cada tarjeta dice «más alta/baja que
+      {/* Celular: la estatura no se pliega con los filtros, porque cada fila dice «más alta/baja que
           tú» y sin la barra a la vista no se entiende contra qué se compara */}
-      <div className="mt-4 rounded-2xl bg-espuma p-4 md:hidden">
+      <div className="mt-4 rounded-md bg-espuma p-4 md:hidden">
         <p className="text-[0.875rem] font-semibold text-roca">{t('Cada tabla se compara contigo')}</p>
         <ControlEstatura className="mt-2" />
       </div>
@@ -251,7 +250,7 @@ export default function TablasPage() {
           aria-expanded={asistente}
           aria-controls="asistente-litros"
           onClick={() => setAsistente((v) => !v)}
-          className="flex min-h-12 w-full items-center justify-between gap-3 rounded-2xl bg-sol px-4 text-left text-tinta md:hidden"
+          className="flex min-h-12 w-full items-center justify-between gap-3 rounded-md bg-sol px-4 text-left text-tinta md:hidden"
         >
           <span>
             <span className="block font-display text-[1rem] font-extrabold">{t('¿Qué tabla me corresponde?')}</span>
@@ -287,9 +286,7 @@ export default function TablasPage() {
         {tablas.length === 0 ? (
           <EstadoVacio titulo="No hay tablas con esos filtros" texto="Prueba quitando algún filtro." />
         ) : (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {tablas.map((tb) => <TarjetaTabla key={tb.slug} tabla={tb} />)}
-          </div>
+          <ReglaCatalogo tablas={tablas} />
         )}
       </div>
     </div>

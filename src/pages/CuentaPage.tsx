@@ -27,7 +27,7 @@ function Copiable({ texto }: { texto: string }) {
         setListo(true);
         window.setTimeout(() => setListo(false), 1600);
       }}
-      className="inline-flex min-h-10 items-center gap-2 rounded-full border-2 border-dashed border-tinta/40 bg-espuma px-3 font-mono text-[0.9375rem] font-bold tracking-wide hover:border-tinta"
+      className="inline-flex min-h-10 items-center gap-2 rounded-md border-2 border-dashed border-tinta/40 bg-espuma px-3 font-mono text-[0.9375rem] font-bold tracking-wide hover:border-tinta"
     >
       {texto} <Copy size={15} aria-hidden="true" />
       <span className="sr-only">{t('Copiar')}</span>
@@ -99,7 +99,7 @@ export default function CuentaPage() {
         <div className="ticket-cuerpo relative min-w-0 flex-1 rounded-t-md bg-[#fffaf2] p-5 sm:rounded-l-md sm:rounded-tr-none">
           <div className="flex items-start justify-between gap-3">
             <p className="ancho-condensado text-[0.75rem] font-bold uppercase tracking-[0.2em] text-roca">{r.tipo === 'clase' ? t('Clase') : t('Arriendo')}</p>
-            <span className={`rounded-full px-2 py-0.5 text-[0.75rem] font-bold ${r.estado === 'CONFIRMADA' || r.estado === 'ACTIVA' ? 'bg-ok/10 text-ok' : 'bg-sol/30 text-tinta'}`}>{t(NOMBRE_ESTADO[r.estado])}</span>
+            <span className={`text-[0.8125rem] font-bold ${r.estado === 'CONFIRMADA' || r.estado === 'ACTIVA' ? 'text-ok' : 'text-aviso'}`}>{t(NOMBRE_ESTADO[r.estado])}</span>
           </div>
           <p className="mt-2 font-display text-[1.25rem] font-extrabold leading-tight">{t(r.referenciaNombre)}</p>
           {r.unidadNombre && <p className="text-[0.875rem] text-roca">{t(r.unidadNombre)}</p>}

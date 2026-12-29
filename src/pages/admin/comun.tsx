@@ -27,15 +27,15 @@ export const NOMBRE_ESTADO: Record<Estado, string> = {
 export function EtiquetaEstado({ estado }: { estado: Estado }) {
   const { t } = useIdioma();
   const estilos: Record<Estado, string> = {
-    PENDIENTE: 'bg-sol/30 text-tinta',
-    CONFIRMADA: 'bg-[#00869F]/10 text-[#005f71]',
-    ACTIVA: 'bg-[#00869F] text-white',
-    COMPLETADA: 'bg-arena text-roca',
-    CANCELADA: 'bg-peligro/10 text-peligro',
+    PENDIENTE: 'text-aviso',
+    CONFIRMADA: 'text-[#005f71]',
+    ACTIVA: 'text-tinta',
+    COMPLETADA: 'text-roca',
+    CANCELADA: 'text-peligro',
   };
   const icono: Record<Estado, string> = { PENDIENTE: '◷', CONFIRMADA: '✓', ACTIVA: '●', COMPLETADA: '✓', CANCELADA: '✕' };
   return (
-    <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[0.75rem] font-bold ${estilos[estado]}`}>
+    <span className={`inline-flex items-center gap-1 whitespace-nowrap text-[0.8125rem] font-bold ${estilos[estado]}`}>
       <span aria-hidden="true">{icono[estado]}</span>
       {t(NOMBRE_ESTADO[estado])}
     </span>
@@ -44,7 +44,7 @@ export function EtiquetaEstado({ estado }: { estado: Estado }) {
 
 export function Tarjeta({ titulo, accion, children, className = '' }: { titulo?: string; accion?: React.ReactNode; children: React.ReactNode; className?: string }) {
   return (
-    <section className={`rounded-2xl border border-linea bg-espuma p-4 md:p-5 ${className}`}>
+    <section className={`rounded-md border border-linea bg-espuma p-4 md:p-5 ${className}`}>
       {(titulo || accion) && (
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           {titulo && <h2 className="font-display text-[1.0625rem] font-extrabold text-tinta">{titulo}</h2>}
@@ -65,14 +65,14 @@ export function Filtro<T extends string | number>({ valor, opciones, onCambio, e
 }) {
   const { t } = useIdioma();
   return (
-    <div role="group" aria-label={etiqueta} className="inline-flex rounded-full border border-linea bg-espuma p-0.5">
+    <div role="group" aria-label={etiqueta} className="flex rounded-md border border-linea bg-espuma p-0.5 md:inline-flex">
       {opciones.map(([v, nombre]) => (
         <button
           key={String(v)}
           type="button"
           aria-pressed={valor === v}
           onClick={() => onCambio(v)}
-          className={`min-h-9 rounded-full px-3 text-[0.8125rem] font-bold transition-colors ${valor === v ? 'bg-tinta text-arena' : 'text-roca hover:text-tinta'}`}
+          className={`min-h-11 flex-1 whitespace-nowrap rounded px-3 md:min-h-9 md:flex-none text-[0.8125rem] font-bold transition-colors ${valor === v ? 'bg-tinta text-arena' : 'text-roca hover:text-tinta'}`}
         >
           {t(nombre)}
         </button>
@@ -91,10 +91,10 @@ export function GuiaEstados() {
     ['COMPLETADA', 'devolvió la tabla o terminó la clase'],
   ];
   return (
-    <ol className="flex flex-wrap items-center gap-x-2 gap-y-2 rounded-2xl bg-espuma px-4 py-3 text-[0.8125rem] text-roca">
+    <ol className="space-y-2 rounded-md bg-espuma px-4 py-3 text-[0.8125rem] text-roca md:flex md:flex-wrap md:items-center md:gap-x-2 md:gap-y-2 md:space-y-0">
       {pasos.map(([e, texto], i) => (
-        <li key={e} className="flex items-center gap-2">
-          {i > 0 && <span aria-hidden="true" className="text-roca/60">→</span>}
+        <li key={e} className="grid grid-cols-[6.5rem_minmax(0,1fr)] items-baseline gap-2 md:flex md:items-center">
+          {i > 0 && <span aria-hidden="true" className="hidden text-roca/60 md:inline">→</span>}
           <EtiquetaEstado estado={e} />
           <span>{t(texto)}</span>
         </li>

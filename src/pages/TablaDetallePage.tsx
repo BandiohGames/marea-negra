@@ -114,9 +114,9 @@ export default function TablaDetallePage() {
         <aside ref={calcRef} id="calculadora" className="min-w-0 scroll-mt-28 lg:sticky lg:top-24 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start" aria-label={t('Arrienda esta tabla')}>
           <div className={`p-5 md:p-6 ${panel} border-tinta`}>
             <h2 className="font-display text-[1.25rem] font-extrabold">{t('Arrienda esta tabla')}</h2>
-            <div className="mt-3 flex items-center gap-3 rounded-xl bg-arena p-2">
+            <div className="mt-3 flex items-center gap-3 rounded-md bg-arena p-2">
               {unidad.fotoChica ? (
-                <img src={unidad.fotoChica} alt="" className="h-14 w-14 shrink-0 rounded-lg bg-espuma object-contain" />
+                <img src={unidad.fotoChica} alt="" className="h-14 w-14 shrink-0 rounded-md bg-espuma object-contain" />
               ) : null}
               <p className="text-[0.9375rem] leading-tight">
                 <span className="block text-[0.8125rem] text-roca">{t('Diseño elegido')}</span>
@@ -199,7 +199,7 @@ export default function TablaDetallePage() {
             {traje && !talla && <p className="mt-4 text-[0.875rem] font-semibold text-aviso">{t('Elige la talla de la lycra para continuar.')}</p>}
 
             {agregado ? (
-              <div className="aviso-entra mt-4 rounded-xl bg-cochayuyo p-4 text-arena" role="status">
+              <div className="aviso-entra mt-4 rounded-md bg-cochayuyo p-4 text-arena" role="status">
                 <p className="flex items-center gap-2 font-bold">
                   <Check size={18} aria-hidden="true" /> {resultado === 'ya-estaba' ? t('Ya estaba en tu carrito: lo actualizamos.') : t('Agregada al carrito')}
                 </p>
@@ -235,7 +235,7 @@ export default function TablaDetallePage() {
                 <IconoWhatsApp size={20} /> {t('Preguntar por WhatsApp')}
               </a>
             </div>
-            <p className="mt-3 text-[0.75rem] text-roca">{t('Valores ilustrativos. Se paga en el local.')}</p>
+            <p className="mt-3 text-[0.75rem] text-roca">{t('Se paga en el local.')}</p>
           </div>
         </aside>
 
@@ -254,7 +254,7 @@ export default function TablaDetallePage() {
           </dl>
 
           <h2 className="mt-10 font-display text-[1.5rem] font-extrabold">{t('Medidas a escala')}</h2>
-          <div className="mt-4 grid gap-6 rounded-2xl bg-espuma px-4 py-6 sm:grid-cols-[auto_1fr] sm:items-end md:px-6">
+          <div className="mt-4 grid gap-6 rounded-md bg-espuma px-4 py-6 sm:grid-cols-[auto_1fr] sm:items-end md:px-6">
             {/* Tú de pie al lado de la tabla */}
             <TuYLaTabla tabla={tabla} estatura={estatura} pxPorCm={0.8} className="mx-auto sm:mx-0" />
             <div className="min-w-0">
@@ -278,7 +278,7 @@ export default function TablaDetallePage() {
               <p className="mt-2 text-roca">
                 {t('Cuidado: enjuaga la tabla con agua dulce después de cada sesión y guárdala a la sombra. Pequeños golpes en el arriendo son normales.')}
               </p>
-              <p className="mt-3 text-[0.875rem] text-roca">{t('Retiro en el local: Playa de ejemplo. Descuentos: 10 % desde 3 días y 20 % desde 7 días.')}</p>
+              <p className="mt-3 text-[0.875rem] text-roca">{t('Se retira en el local. Descuentos: 10 % desde 3 días y 20 % desde 7 días.')}</p>
             </div>
           </div>
         </div>

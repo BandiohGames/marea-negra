@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { NEGOCIO, TABLAS } from '../data';
+import { TABLAS } from '../data';
 import { useIdioma } from '../i18n/idioma';
 import { btnPrimario, Comparacion, ControlEstatura } from './ui';
 import { formatoLargo, nombreTabla, useEstatura, useUnidades } from '../lib/estatura';
-import { SiluetaVertical } from './Silueta';
+import { disenoDelRack, SiluetaVertical } from './Silueta';
 import { FondoPortada, GEOMETRIA } from './FondoPortada';
 
 const ORDENADAS = [...TABLAS].sort((a, b) => a.largoCm - b.largoCm);
@@ -64,11 +64,6 @@ export function HeroEditorial() {
         {/* Titular y texto en crema sobre el azul profundo del cielo */}
         <div className="mx-auto max-w-5xl px-4 pb-14 pt-14 text-center md:pb-24 md:pt-20">
           {/* en el celular, marca y lugar en dos líneas a propósito (antes se partía a la mitad del lugar) */}
-          <p className="ancho-condensado text-[0.875rem] font-bold uppercase tracking-[0.18em] text-[#fff4e0] sm:text-[0.9375rem] sm:tracking-[0.22em]">
-            <span className="block sm:inline">{NEGOCIO.nombre}</span>
-            <span className="hidden sm:inline"> · </span>
-            <span className="block sm:inline">{t(NEGOCIO.ciudad)}</span>
-          </p>
           <h1
             id="titulo-portada"
             className="font-retro mx-auto mt-4 max-w-4xl [text-wrap:balance] text-[2.75rem] leading-[1.02] text-[#fff4e0] [text-shadow:0_3px_0_rgba(15,42,48,0.18),0_10px_30px_rgba(15,42,48,0.25)] sm:text-[3.75rem] lg:text-[5rem]"
@@ -76,7 +71,7 @@ export function HeroEditorial() {
             {conAire(t('Mídete con el quiver antes de salir al agua.'))}
           </h1>
           <p className="mx-auto mt-6 max-w-xl text-[1.0625rem] font-medium leading-[1.6] text-[#fff4e0]/90">
-            {t('Arrienda una tabla o toma una clase en la playa de ejemplo. Cada tabla se revisa antes de salir y las clases incluyen lycra con protección UV.')}
+            {t('Arrienda una tabla o toma una clase en Praia da Ferrugem. Cada tabla se revisa antes de salir y las clases incluyen lycra con protección UV.')}
           </p>
           <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row sm:flex-wrap">
             <Link to="/tablas" className={`${btnPrimario} whitespace-nowrap`}>{t('Explorar quiver en arriendo')}</Link>
@@ -91,12 +86,12 @@ export function HeroEditorial() {
 
         {/* Encabezado del rack */}
         <div className="relative z-10 mx-auto flex max-w-6xl flex-col gap-3 px-4 pb-4 sm:flex-row sm:items-end sm:justify-between">
-          <div className="rounded-2xl bg-espuma/90 px-4 py-3">
+          <div className="rounded-md bg-espuma/90 px-4 py-3">
             <h2 className="font-display text-[1.25rem] font-extrabold tracking-[-0.01em]">{t('El rack completo, a escala')}</h2>
             <p className="mt-1 max-w-xl text-[0.9375rem] text-tinta/80">{t('Cada tabla está dibujada con su largo y ancho reales. Toca una para ver sus datos.')}</p>
             <p className="ancho-condensado mt-1 text-[0.875rem] font-bold text-cochayuyo md:hidden" aria-hidden="true">{t('Desliza para ver las 13 tablas')} →</p>
           </div>
-          <ControlEstatura className="rounded-2xl bg-espuma/90 px-3 py-1 sm:w-[27rem]" />
+          <ControlEstatura className="rounded-md bg-espuma/90 px-3 py-1 sm:w-[27rem]" />
         </div>
 
         {/* El rack: las tablas paradas en la arena, con el mar detrás */}
@@ -120,7 +115,7 @@ export function HeroEditorial() {
                 style={{ bottom: ALTO_ETIQUETA + estatura * escala }}
                 aria-hidden="true"
               >
-                <span className="ancho-condensado absolute -top-7 left-0 rounded-full bg-espuma/85 px-2 py-0.5 text-[0.8125rem] font-bold">
+                <span className="ancho-condensado absolute -top-7 left-0 rounded-md bg-espuma/85 px-2 py-0.5 text-[0.8125rem] font-bold">
                   {t('Tú')}, {formatoLargo(estatura, u)}
                 </span>
               </div>
@@ -157,7 +152,7 @@ export function HeroEditorial() {
                   <span className="pointer-events-none absolute left-1/2 h-2 w-[120%] -translate-x-1/2 rounded-[50%] bg-tinta/25 blur-[3px]" style={{ bottom: ALTO_ETIQUETA - 4 }} aria-hidden="true" />
                   <span className="flex items-center" style={{ height: ALTO_ETIQUETA }} aria-hidden="true">
                     <span
-                      className={`ancho-condensado rounded-full px-2 py-0.5 text-[0.8125rem] tabular-nums transition-colors ${activa ? 'bg-tinta font-black text-arena' : 'bg-[#fff4e0]/80 font-bold text-tinta'}`}
+                      className={`ancho-condensado rounded-md px-2 py-0.5 text-[0.8125rem] tabular-nums transition-colors ${activa ? 'bg-tinta font-black text-arena' : 'bg-[#fff4e0]/80 font-bold text-tinta'}`}
                     >
                       {u === 'metrico' ? tb.largoCm : tb.largo}
                     </span>
@@ -172,10 +167,10 @@ export function HeroEditorial() {
 
       {/* Ficha breve de la tabla elegida, en un panel claro sobre la arena de la foto */}
       <div className="relative z-10 px-4 pb-8 pt-2">
-        <div className="mx-auto grid max-w-[70rem] gap-4 rounded-2xl bg-espuma/95 p-4 shadow-[0_8px_30px_rgba(15,42,48,0.12)] md:grid-cols-[1.3fr_1fr_auto] md:items-center md:p-5" aria-live="polite">
+        <div className="mx-auto grid max-w-[70rem] gap-4 rounded-md bg-espuma/95 p-4 shadow-[0_8px_30px_rgba(15,42,48,0.12)] md:grid-cols-[1.3fr_1fr_auto] md:items-center md:p-5" aria-live="polite">
           <div className="flex items-center gap-4">
-            {tabla.unidades[0]?.fotoChica && (
-              <img key={tabla.slug} src={tabla.unidades[0].fotoChica} alt="" className="aviso-entra h-20 w-28 shrink-0 rounded-xl bg-arena object-cover" />
+            {disenoDelRack(tabla)?.fotoChica && (
+              <img key={tabla.slug} src={disenoDelRack(tabla).fotoChica} alt="" className="aviso-entra h-20 w-28 shrink-0 rounded-md bg-arena object-cover" />
             )}
             <div>
               <p className="ancho-condensado text-[0.875rem] font-semibold text-roca">{t(tabla.categoria)}, {t(tabla.nivel).toLowerCase()}</p>

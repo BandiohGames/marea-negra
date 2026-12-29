@@ -85,25 +85,25 @@ export function Escaner({ unidades, onUnidad, titulo }: { unidades: UnidadPanel[
   }
 
   return (
-    <section className="rounded-3xl border border-linea bg-espuma p-4 md:p-6" aria-label={titulo}>
+    <section className="rounded-md border border-linea bg-espuma p-4 md:p-6" aria-label={titulo}>
       <h2 className="font-display text-[1.25rem] font-extrabold">{titulo}</h2>
 
       {/* Cámara */}
-      <div className={`relative mt-4 overflow-hidden rounded-2xl bg-tinta ${camara === 'apagada' ? 'hidden' : ''}`}>
+      <div className={`relative mt-4 overflow-hidden rounded-md bg-tinta ${camara === 'apagada' ? 'hidden' : ''}`}>
         <video ref={video} className="aspect-[4/3] w-full object-cover" muted playsInline />
         {camara === 'iniciando' && <p className="absolute inset-0 flex items-center justify-center text-arena">{t('Abriendo la cámara…')}</p>}
       </div>
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
         {camara === 'apagada' ? (
-          <button type="button" onClick={encender} className="inline-flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-tinta px-4 text-[1rem] font-bold text-arena hover:bg-tinta/85">
+          <button type="button" onClick={encender} className="inline-flex min-h-14 items-center justify-center gap-2 rounded-md bg-tinta px-4 text-[1rem] font-bold text-arena hover:bg-tinta/85">
             <Camera size={22} aria-hidden="true" /> {t('Escanear QR con la cámara')}
           </button>
         ) : (
-          <button type="button" onClick={apagar} className="inline-flex min-h-14 items-center justify-center gap-2 rounded-2xl border-2 border-tinta px-4 text-[1rem] font-bold">
+          <button type="button" onClick={apagar} className="inline-flex min-h-14 items-center justify-center gap-2 rounded-md border-2 border-tinta px-4 text-[1rem] font-bold">
             <CameraOff size={22} aria-hidden="true" /> {t('Apagar cámara')}
           </button>
         )}
-        <label className="inline-flex min-h-14 cursor-pointer items-center justify-center gap-2 rounded-2xl border-2 border-tinta px-4 text-[1rem] font-bold hover:bg-arena">
+        <label className="inline-flex min-h-14 cursor-pointer items-center justify-center gap-2 rounded-md border-2 border-tinta px-4 text-[1rem] font-bold hover:bg-arena">
           <ImageUp size={22} aria-hidden="true" /> {t('Sacar foto a la etiqueta')}
           <input type="file" accept="image/*" capture="environment" className="sr-only" onChange={(e) => { desdeFoto(e.target.files?.[0]); e.target.value = ''; }} />
         </label>
@@ -123,17 +123,17 @@ export function Escaner({ unidades, onUnidad, titulo }: { unidades: UnidadPanel[
             autoCapitalize="characters"
             spellCheck={false}
             placeholder="SB-244-A"
-            className="min-h-14 min-w-0 flex-1 rounded-2xl border-2 border-linea bg-white px-4 font-mono text-[1.25rem] font-bold uppercase tracking-wide focus:border-tinta"
+            className="min-h-14 min-w-0 flex-1 rounded-md border-2 border-linea bg-white px-4 font-mono text-[1.25rem] font-bold uppercase tracking-wide focus:border-tinta"
           />
-          <button type="submit" className="min-h-14 rounded-2xl bg-copihue px-5 text-[1rem] font-bold text-espuma hover:bg-copihue-oscuro">{t('Buscar')}</button>
+          <button type="submit" className="min-h-14 rounded-md bg-copihue px-5 text-[1rem] font-bold text-espuma hover:bg-copihue-oscuro">{t('Buscar')}</button>
         </div>
         {sugerencias.length > 0 && (
-          <ul className="mt-2 grid gap-2 sm:grid-cols-2" aria-label={t('Coincidencias')}>
+          <ul className="mt-2 grid grid-cols-[minmax(0,1fr)] gap-2 sm:grid-cols-[repeat(2,minmax(0,1fr))]" aria-label={t('Coincidencias')}>
             {sugerencias.map((u) => (
               <li key={u.clave}>
-                <button type="button" onClick={() => { setTexto(''); onUnidad(u); }} className="flex w-full items-center gap-3 rounded-xl border border-linea bg-white px-3 py-2.5 text-left hover:border-tinta">
-                  <span className="rounded bg-tinta px-1.5 py-0.5 font-mono text-[0.8125rem] font-bold text-arena">{u.codigo}</span>
-                  <span className="min-w-0 truncate text-[0.875rem]"><span className="font-semibold">{u.tabla.nombre}</span> · {t(u.unidadNombre)}</span>
+                <button type="button" onClick={() => { setTexto(''); onUnidad(u); }} className="flex min-h-12 w-full items-center gap-3 rounded-md border border-linea bg-white px-3 py-2.5 text-left hover:border-tinta">
+                  <span className="shrink-0 whitespace-nowrap rounded bg-tinta px-1.5 py-0.5 font-mono text-[0.8125rem] font-bold text-arena">{u.codigo}</span>
+                  <span className="min-w-0 text-[0.875rem] leading-snug"><span className="font-semibold">{u.tabla.nombre}</span> · {t(u.unidadNombre)}</span>
                 </button>
               </li>
             ))}

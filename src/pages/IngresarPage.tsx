@@ -49,7 +49,7 @@ export default function IngresarPage() {
           <Titulo as="h1">{modo === 'crear' ? t('Crea tu cuenta') : t('Ingresa a tu cuenta')}</Titulo>
           <p className="mt-3 max-w-md text-roca">{t('Es opcional: puedes arrendar y tomar clases sin cuenta.')}</p>
 
-          <div role="tablist" aria-label={t('Ingresar o crear cuenta')} className="mt-6 inline-flex rounded-full border border-tinta p-1">
+          <div role="tablist" aria-label={t('Ingresar o crear cuenta')} className="mt-6 inline-flex rounded-md border border-tinta p-1">
             {(['ingresar', 'crear'] as const).map((m) => (
               <button
                 key={m}
@@ -57,7 +57,7 @@ export default function IngresarPage() {
                 role="tab"
                 aria-selected={modo === m}
                 onClick={() => { setModo(m); setError(''); }}
-                className={`min-h-10 rounded-full px-4 text-[0.9375rem] font-bold ${modo === m ? 'bg-tinta text-arena' : 'text-tinta'}`}
+                className={`min-h-10 rounded px-4 text-[0.9375rem] font-bold ${modo === m ? 'bg-tinta text-arena' : 'text-tinta'}`}
               >
                 {m === 'ingresar' ? t('Ingresar') : t('Crear cuenta')}
               </button>
@@ -87,7 +87,7 @@ export default function IngresarPage() {
             </div>
             {/* El título va DENTRO de la caja (como legend se montaba sobre el borde y se salía) */}
             {modo === 'crear' && (
-              <div role="group" aria-labelledby="t-correos" className="rounded-2xl bg-espuma p-4">
+              <div role="group" aria-labelledby="t-correos" className="rounded-md bg-espuma p-4">
                 <p id="t-correos" className="text-[0.875rem] font-semibold">{t('¿Qué correos quieres recibir?')}</p>
                 {/* Desmarcadas por defecto: el consentimiento debe ser expreso (LGPD) */}
                 {([
@@ -115,7 +115,7 @@ export default function IngresarPage() {
             carnés de la membresía (cabecera, nombre del plan, cifra grande y titular abajo), con tu
             nombre mientras lo escribes, las Olas de bienvenida y el cupón de la primera reserva. */}
         <aside className="lg:sticky lg:top-36" aria-label={t('Con tu cuenta')}>
-          <p className="ancho-condensado text-[0.8125rem] font-bold uppercase tracking-[0.18em] text-roca">{t('Lo que te llevas al crearla')}</p>
+          <p className="ancho-condensado text-[1.0625rem] font-bold text-roca">{t('Lo que te llevas al crearla')}</p>
           <div className="mt-3">
             <CarneCliente nombre={nombre} olas={OLAS_BIENVENIDA} desde={new Date().getFullYear()} />
           </div>

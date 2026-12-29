@@ -61,7 +61,7 @@ export default function ConfirmacionPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 md:py-16">
 
-      <div className="rounded-2xl border-l-8 border-ok bg-espuma p-6">
+      <div className="rounded-md border-l-8 border-ok bg-espuma p-6">
         <p role="status" className="text-[0.875rem] font-semibold text-ok">{t('Solicitud enviada')}</p>
         <Titulo as="h1" className="mt-2">{t('¡Listo, recibimos tu solicitud!')}</Titulo>
         <p className="mt-3 text-roca">
@@ -69,7 +69,7 @@ export default function ConfirmacionPage() {
         </p>
       </div>
 
-      <div className="mt-8 overflow-hidden rounded-2xl border border-linea bg-espuma">
+      <div className="mt-8 overflow-hidden rounded-md border border-linea bg-espuma">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-linea px-6 py-4">
           <p className="text-[1.0625rem] font-semibold tracking-[0.04em]" aria-label={`${t('Código de reserva')} ${reserva.codigo}`}>{reserva.codigo}</p>
           <p className={`text-[0.875rem] font-semibold ${estado.clase}`}>{t(estado.texto)}</p>
@@ -108,7 +108,7 @@ export default function ConfirmacionPage() {
           </div>
           <div className="grid gap-1 py-4 sm:grid-cols-[160px_1fr]">
             <dt className="text-[0.875rem] font-semibold text-roca">{t('Total')}</dt>
-            <dd className="text-[1.0625rem] font-semibold">{precio(reserva.total)} <span className="text-[0.75rem] font-normal text-roca">({t('ilustrativo')})</span></dd>
+            <dd className="text-[1.0625rem] font-semibold">{precio(reserva.total)}</dd>
           </div>
         </dl>
       </div>

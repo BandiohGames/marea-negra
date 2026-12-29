@@ -314,7 +314,7 @@ export default function ReservarPage() {
                 <span className="ancho-condensado text-[0.75rem] font-bold uppercase tracking-[0.16em] text-roca">{t('Total')}</span>
                 <span className="font-display text-[1.625rem] font-extrabold tabular-nums">{tabla || programa ? precio(total) : '—'}</span>
               </div>
-              <p className="mt-1 text-right text-[0.75rem] text-roca">{t('Ilustrativo. Se paga en el local.')}</p>
+              <p className="mt-1 text-right text-[0.75rem] text-roca">{t('Se paga en el local.')}</p>
             </div>
             {/* Talón: el código y el QR llegan al enviar; mientras tanto, el hueco punteado */}
             <div className="ticket-talon-v flex items-center gap-4 rounded-b-md bg-[#fffaf2] px-6 py-5">

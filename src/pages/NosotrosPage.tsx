@@ -31,18 +31,18 @@ export default function NosotrosPage() {
           <Titulo as="h1" className="mt-6">{t('Un arriendo y una escuela frente al mar')}</Titulo>
           <div className="mt-6 space-y-4 text-[1.0625rem] text-roca">
             <p>
-              {t('Quila Surf Club nace frente a la playa de ejemplo, en el litoral de Brasil, donde se surfea todo el año: agua de 22 a 26 °C, fondo de arena con puntas de roca y un viento que cambia la ola cada día.')}
+              {t('Quila Surf Club está frente a Praia da Ferrugem, en Garopaba, al sur de Brasil. El fondo es de arena con puntas de roca, y el viento cambia la ola cada día.')}
             </p>
             <p>
               {t('Revisamos cada tabla antes de que salga, la reserva se hace en un par de minutos y el instructor te explica cómo viene el mar antes de entrar al agua.')}
             </p>
-            <p>{t('Este sitio es una demostración. La historia, las personas y los datos de contacto son de ejemplo.')}</p>
+            <p>{t('Este sitio es una demostración: el local, el equipo y los datos de contacto son ficticios.')}</p>
           </div>
         </div>
         <figure className="m-0">
           <img src="/fotos/tabla-rack.jpg" alt={t('Tablas de surf apoyadas en la pared de una tienda')} className="aspect-[4/5] w-full object-cover" loading="lazy" width={1400} height={2100} />
           <figcaption className="mt-2 text-[0.75rem] text-roca">
-            {t('Foto: Max Ducourneau, Unsplash (licencia Unsplash). Reemplazar por fotografía del local.')}
+            {t('Foto: Max Ducourneau, Unsplash (licencia Unsplash).')}
           </figcaption>
         </figure>
       </div>

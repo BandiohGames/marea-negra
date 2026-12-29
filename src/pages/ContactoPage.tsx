@@ -39,19 +39,10 @@ export default function ContactoPage() {
       <Titulo as="h1">{t('Escríbenos o pasa por el local')}</Titulo>
 
       <div className="mt-10 grid gap-12 lg:grid-cols-2 lg:items-start">
-        {/* Dónde estamos: la misma foto de la playa de la portada, con el local marcado */}
+        {/* Dónde estamos: la misma foto de la playa de la portada, con el local marcado y la dirección debajo (encima tapaba el marcador) */}
         <div>
-          <FotoPlaya
-            puntos={[1]}
-            leyendaDerecha
-            leyenda={
-              <>
-                <p className="font-display text-[1.25rem] font-extrabold leading-tight">{t('El local')}</p>
-                <p className="mt-1 text-[0.875rem] leading-snug text-roca">{t(NEGOCIO.direccion)}</p>
-              </>
-            }
-          />
-          <p className="mt-4 text-[0.9375rem] text-roca lg:hidden">
+          <FotoPlaya soloLocal />
+          <p className="mt-4 text-[0.9375rem] text-roca">
             <span className="font-semibold text-tinta">{t('El local')}:</span> {t(NEGOCIO.direccion)}
           </p>
 
@@ -59,7 +50,7 @@ export default function ContactoPage() {
             <li className="flex flex-wrap items-center gap-x-3 gap-y-1 py-3.5">
               <Clock size={20} className="shrink-0 text-roca" aria-hidden="true" />
               <span className="flex-1">{t('Lunes a domingo')} · <span className="whitespace-nowrap">{CONDICIONES.horario}</span></span>
-              <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[0.8125rem] font-bold ${abierto ? 'bg-ok/10 text-ok' : 'bg-tinta/10 text-roca'}`}>
+              <span className={`inline-flex items-center gap-1.5 text-[0.875rem] font-bold ${abierto ? 'text-ok' : 'text-roca'}`}>
                 <span className={`h-2 w-2 rounded-full ${abierto ? 'bg-ok' : 'bg-roca/60'}`} aria-hidden="true" />
                 {abierto ? t('Abierto ahora') : t('Cerrado ahora')}
               </span>
@@ -80,7 +71,6 @@ export default function ContactoPage() {
         <div className="relative rotate-[-0.6deg] rounded-[4px] bg-[#fffaf2] p-6 shadow-[0_2px_2px_rgba(15,42,48,0.08),0_18px_36px_-14px_rgba(15,42,48,0.4)] md:p-8">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <p className="ancho-condensado text-[0.8125rem] font-bold uppercase tracking-[0.18em] text-copihue-oscuro">{t('Postal')}</p>
               <p className="mt-1 font-display text-[1.125rem] font-extrabold">
                 <span className="font-normal text-roca">{t('Para')}:</span> {NEGOCIO.nombre}
               </p>
@@ -107,7 +97,7 @@ export default function ContactoPage() {
                 <legend className="text-[0.875rem] font-semibold text-roca">{t('Asunto')}</legend>
                 <div className="mt-2 flex flex-wrap gap-2">
                   {asuntos.map((a) => (
-                    <label key={a} className={`cursor-pointer rounded-full border-2 px-3.5 py-1.5 text-[0.9375rem] font-semibold transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-tinta ${asunto === a ? 'border-tinta bg-tinta text-arena' : 'border-tinta/20 text-tinta hover:border-tinta/50'}`}>
+                    <label key={a} className={`cursor-pointer rounded-md border-2 px-3.5 py-1.5 text-[0.9375rem] font-semibold transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-tinta ${asunto === a ? 'border-tinta bg-tinta text-arena' : 'border-tinta/20 text-tinta hover:border-tinta/50'}`}>
                       <input type="radio" name="asunto" value={a} checked={asunto === a} onChange={() => setAsunto(a)} className="sr-only" />
                       {t(a)}
                     </label>
