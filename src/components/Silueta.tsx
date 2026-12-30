@@ -211,8 +211,9 @@ export function Miniatura({ tabla, unidad, className = '' }: { tabla: Tabla; uni
   return (
     <span className={`flex shrink-0 items-center justify-center overflow-hidden rounded-md p-1.5 ${className}`}>
       {recorte ? (
-        // el recorte se estira a las medidas reales de la tabla, como en el rack
-        <img src={recorte} alt="" loading="lazy" decoding="async" className="h-full w-auto" style={{ aspectRatio: `${tabla.anchoCm} / ${tabla.largoCm}` }} />
+        // el recorte se estira a las medidas reales de la tabla, como en el rack; el contorno la separa del fondo
+        // (las blancas se perdían sobre el gris claro)
+        <img src={recorte} alt="" loading="lazy" decoding="async" className="h-full w-auto" style={{ aspectRatio: `${tabla.anchoCm} / ${tabla.largoCm}`, filter: 'drop-shadow(0 0 0.75px rgb(15 42 48 / 0.9)) drop-shadow(0 1px 2px rgb(15 42 48 / 0.35))' }} />
       ) : foto ? (
         <img src={foto} alt="" loading="lazy" decoding="async" className="max-h-full max-w-full rounded-sm" />
       ) : (
