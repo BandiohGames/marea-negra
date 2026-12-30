@@ -33,6 +33,8 @@ export function FotoPlaya({ leyenda, soloLocal = false }: { leyenda?: React.Reac
       <div className="relative z-[36] overflow-hidden rounded-md bg-arena">
         <img
           src="/fotos/playa-ferrugem.jpg"
+          srcSet="/fotos/playa-ferrugem-820.webp 820w, /fotos/playa-ferrugem.jpg 1632w"
+          sizes="(max-width: 1023px) 100vw, 60vw"
           width={1632}
           height={857}
           loading="lazy"

@@ -41,7 +41,7 @@ export default function NosotrosPage() {
         </div>
         <figure className="m-0">
           <img src="/fotos/tabla-rack.jpg" alt={t('Tablas de surf apoyadas en la pared de una tienda')} className="aspect-[4/5] w-full object-cover" loading="lazy" width={1400} height={2100} />
-          <figcaption className="mt-2 text-[0.75rem] text-roca">
+          <figcaption className="mt-2 text-[0.8125rem] text-roca">
             {t('Foto: Max Ducourneau, Unsplash (licencia Unsplash).')}
           </figcaption>
         </figure>

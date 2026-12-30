@@ -45,13 +45,13 @@ export function CarneCliente({ nombre, olas, plan = null, desde, cupon = true }:
             <span className={pro ? '[filter:sepia(1)_saturate(1.4)_brightness(1.05)]' : ''}><Isotipo size={26} /></span>
             <span className="leading-tight">
               <span className="block font-display text-[0.9375rem] font-extrabold">Quila Surf Club</span>
-              <span className="ancho-condensado block text-[0.75rem] font-bold uppercase tracking-[0.18em] opacity-80">{plan ? t('Carné de socio') : t('Cuenta de cliente')}</span>
+              <span className="ancho-condensado block text-[0.8125rem] font-bold uppercase tracking-[0.18em] opacity-80">{plan ? t('Carné de socio') : t('Cuenta de cliente')}</span>
             </span>
           </span>
           {pro ? (
-            <span className="rounded bg-[linear-gradient(135deg,#9c7a3f,#f3dfa2_45%,#b89654_70%,#f7e9bf)] px-2.5 py-0.5 font-mono text-[0.75rem] font-black tracking-[0.18em] text-[#2a2110] shadow-[0_1px_0_rgba(255,255,255,0.4)_inset]">VIP</span>
+            <span className="rounded bg-[linear-gradient(135deg,#9c7a3f,#f3dfa2_45%,#b89654_70%,#f7e9bf)] px-2.5 py-0.5 font-mono text-[0.8125rem] font-black tracking-[0.18em] text-[#2a2110] shadow-[0_1px_0_rgba(255,255,255,0.4)_inset]">VIP</span>
           ) : (
-            <span className="rounded border border-cochayuyo/40 px-2.5 py-0.5 font-mono text-[0.75rem] font-bold tracking-[0.18em] text-cochayuyo">{etiqueta}</span>
+            <span className="rounded border border-cochayuyo/40 px-2.5 py-0.5 font-mono text-[0.8125rem] font-bold tracking-[0.18em] text-cochayuyo">{etiqueta}</span>
           )}
         </div>
         <div className="relative px-5 pt-2">
@@ -74,7 +74,7 @@ export function CarneCliente({ nombre, olas, plan = null, desde, cupon = true }:
         </div>
         <div className={`relative mx-5 mb-5 mt-4 border-t pt-2.5 font-mono uppercase ${pro ? 'border-[#d8b56a]/35 text-[#e9d49b]' : 'border-tinta/15'}`} style={{ containerType: 'inline-size' }}>
           <p className="font-bold leading-tight tracking-[0.08em] [overflow-wrap:anywhere]" style={{ fontSize: `clamp(0.625rem, calc(100cqi / ${(Math.max(n.length, 1) * 0.7).toFixed(2)}), 0.9375rem)` }}>{n}</p>
-          <p className={`mt-0.5 text-[0.75rem] tracking-[0.12em] ${pro ? 'text-[#e9d49b]/70' : 'text-roca'}`}>
+          <p className={`mt-0.5 text-[0.8125rem] tracking-[0.12em] ${pro ? 'text-[#e9d49b]/70' : 'text-roca'}`}>
             {(plan ? t('Socio desde {anio}') : t('Cliente desde {anio}')).replace('{anio}', String(desde))}
           </p>
         </div>

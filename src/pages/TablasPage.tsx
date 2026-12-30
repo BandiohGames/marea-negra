@@ -184,7 +184,7 @@ export default function TablasPage() {
 
       {/* Celular: barra de categorías pegada bajo el menú mientras se baja por las tablas (se cambia de
           categoría sin volver arriba), con el botón de filtros y cuántos hay activos */}
-      <div className="sticky top-[4.25rem] z-20 -mx-4 mt-6 flex items-center gap-2 border-b border-linea bg-arena px-4 py-2 md:hidden">
+      <div className="sticky top-[4.25rem] z-20 [@media(max-height:500px)]:static -mx-4 mt-6 flex items-center gap-2 border-b border-linea bg-arena px-4 py-2 md:hidden">
         {categorias('min-w-0 flex-1', 'categorias')}
         <button
           type="button"
@@ -200,7 +200,7 @@ export default function TablasPage() {
         >
           <SlidersHorizontal size={19} strokeWidth={2.2} aria-hidden="true" />
           {activosDetalle > 0 && (
-            <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-md bg-copihue px-1 text-[0.75rem] font-bold text-espuma" aria-hidden="true">{activosDetalle}</span>
+            <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-md bg-copihue px-1 text-[0.8125rem] font-bold text-espuma" aria-hidden="true">{activosDetalle}</span>
           )}
         </button>
       </div>

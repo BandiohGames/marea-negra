@@ -156,7 +156,7 @@ function TransicionOla() {
   const contenido = (
     <UNSAFE_LocationContext.Provider value={vigente ? contextoVivo : { location: ubicacionVieja.current, navigationType: tipoNavegacion }}>
       {/* mientras carga la página nueva (rutas en trozos aparte) la ola la tapa; avisa al estar lista */}
-      <Suspense fallback={<div className="min-h-[60vh]" aria-busy="true" />}>
+      <Suspense fallback={<div className="min-h-screen" aria-busy="true" />}>
         <AvisoListo key={rutaMostrada} ruta={rutaMostrada} alListo={setLista} />
         {vigente ? outlet : ultimo.current}
       </Suspense>
@@ -817,7 +817,8 @@ function BarraCondiciones() {
       const visibles = new Set(datos.map((d) => d.id));
       const total = () => [...visibles].reduce((s2, id) => s2 + (anchos.get(id) ?? 0), 0) + gap * (visibles.size - 1);
       const fuera = new Set<string>();
-      for (const id of PRIORIDAD) {
+      // en el celular la ciudad se va antes que el agua y las olas
+      for (const id of disponible < 420 ? ['lycra', 'ciudad', 'swell', 'agua'] : PRIORIDAD) {
         if (total() <= disponible) break;
         visibles.delete(id);
         fuera.add(id);
@@ -831,8 +832,8 @@ function BarraCondiciones() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [clave]);
   return (
-    <div className="zona-oscura hidden bg-tinta text-arena md:block">
-      <div className="mx-auto flex max-w-6xl flex-nowrap items-center justify-between gap-x-6 px-4 py-1 text-[0.8125rem] font-semibold">
+    <div className="zona-oscura bg-tinta text-arena">
+      <div className="mx-auto flex max-w-6xl flex-nowrap items-center justify-between gap-x-4 px-4 text-[0.8125rem] font-semibold md:gap-x-6 md:py-1">
         {/* Una sola fila. Si falta espacio se ocultan datos ENTEROS, por prioridad (nunca uno cortado
             a la mitad ni los selectores): primero la lycra, después el swell, el agua y la ciudad. El
             horario es lo último que se va. */}
@@ -842,7 +843,11 @@ function BarraCondiciones() {
           ))}
         </div>
         {/* pr-1: el último botón queda centrado con el carrito / menú de la barra de abajo */}
-        <div className="shrink-0 pr-1">
+        {/* en el celular los selectores van en el menú, y acá queda lo que más se busca: reservar */}
+        <Link to="/reservar" className="inline-flex min-h-11 shrink-0 items-center font-bold text-sol underline decoration-2 underline-offset-4 md:hidden">
+          {t('Reservar ahora')}
+        </Link>
+        <div className="hidden shrink-0 pr-1 md:block">
           <SelectoresUtiles />
         </div>
       </div>
@@ -889,7 +894,7 @@ function IconoCarrito() {
     <Link to="/carrito" aria-label={`${t('Carrito')}: ${items.length}`} className="relative inline-flex h-12 w-11 items-center justify-center rounded-full text-tinta hover:bg-arena-profunda min-[390px]:w-12">
       <ShoppingBag size={22} aria-hidden="true" />
       {items.length > 0 && (
-        <span className="absolute right-0.5 top-0.5 flex h-5 min-w-5 items-center justify-center rounded-md bg-copihue px-1 text-[0.6875rem] font-bold text-espuma" aria-hidden="true">
+        <span className="absolute right-0.5 top-0.5 flex h-5 min-w-5 items-center justify-center rounded-md bg-copihue px-1 text-[0.8125rem] font-bold text-espuma" aria-hidden="true">
           {items.length}
         </span>
       )}
@@ -917,8 +922,10 @@ function Cabecera() {
     };
   }, [abierto]);
 
+  // En el celular la franja de condiciones (44 px) se va al bajar y solo el menú queda pegado.
+  // Con el teléfono acostado no se pega nada: taparía media pantalla.
   return (
-    <header className="sticky top-0 z-40 border-b border-linea bg-arena">
+    <header className="sticky -top-11 z-40 md:top-0 [@media(max-height:500px)]:static border-b border-linea bg-arena">
       <BarraCondiciones />
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-2.5 min-[390px]:gap-4 md:py-3">
         <Link to="/" aria-label={t('Quila Surf Club, inicio')} className="shrink-0">
@@ -978,7 +985,7 @@ function Cabecera() {
       </div>
 
       {abierto && (
-        <div id="menu-movil" className="max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-t border-linea bg-arena xl:hidden">
+        <div id="menu-movil" className="max-h-[calc(100dvh-7.25rem)] overflow-y-auto border-t border-linea bg-arena xl:hidden">
           <nav aria-label={t('Móvil')} className="mx-auto flex max-w-6xl flex-col px-4 py-2">
             {NAV_MOVIL.map((n) => (
               <Link key={n.to} to={n.to} className="flex min-h-14 items-center border-b border-linea font-display text-lg font-bold text-tinta">
@@ -1081,7 +1088,7 @@ function PieDePagina() {
             <Isotipo size={32} />
             <span className="leading-none">
               <span className="block font-display text-[1.125rem] font-extrabold text-arena">Quila</span>
-              <span className="mt-1 block text-[0.75rem] font-semibold text-arena/60">Surf Club · Brasil</span>
+              <span className="mt-1 block text-[0.8125rem] font-semibold text-arena/60">Surf Club · Brasil</span>
             </span>
           </Link>
           <p className="text-[0.8125rem] text-arena/70 md:text-right">

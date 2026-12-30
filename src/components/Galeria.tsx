@@ -12,7 +12,7 @@ export function Credito({ unidad, claro = false }: { unidad: Unidad; claro?: boo
   if (!c) return null;
   const enlace = `underline underline-offset-2 ${claro ? 'hover:text-sol' : 'hover:text-tinta'}`;
   return (
-    <p className={`text-[0.75rem] ${claro ? 'text-arena/75' : 'text-roca'}`}>
+    <p className={`text-[0.8125rem] ${claro ? 'text-arena/75' : 'text-roca'}`}>
       {t('Foto')}:{' '}
       {c.fuente ? <a href={c.fuente} target="_blank" rel="noopener noreferrer" className={enlace}>{c.autor}</a> : c.autor},{' '}
       {c.licenciaUrl ? <a href={c.licenciaUrl} target="_blank" rel="noopener noreferrer" className={enlace}>{c.licencia}</a> : c.licencia}

@@ -25,7 +25,7 @@ const IngresarPage = lazy(() => import('./pages/IngresarPage'));
 export default function App() {
   return (
     // Solo la portada va en el paquete inicial: cada página se descarga al visitarla
-    <Suspense fallback={<div className="min-h-[60vh]" aria-busy="true" />}>
+    <Suspense fallback={<div className="min-h-screen" aria-busy="true" />}>
     <Routes>
       {/* El panel del dueño tiene su propia barra: va fuera del diseño público */}
       <Route path="admin" element={<AdminPage />} />

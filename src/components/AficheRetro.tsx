@@ -117,7 +117,7 @@ export function AficheRetro({
         <div className="relative px-6 text-center">
           <span aria-hidden="true" className="absolute left-0 top-1/2 text-[1rem]" style={{ color: DORADO }}>★</span>
           <span aria-hidden="true" className="absolute right-0 top-1/2 text-[1rem]" style={{ color: DORADO }}>★</span>
-          <span className="ancho-condensado block text-[0.75rem] font-bold uppercase tracking-[0.24em]" style={{ color: PETROLEO }}>Quila Surf Club</span>
+          <span className="ancho-condensado block text-[0.8125rem] font-bold uppercase tracking-[0.24em]" style={{ color: PETROLEO }}>Quila Surf Club</span>
           {/* en dos líneas parejas («La tabla / del día»), nunca una palabra sola abajo */}
           <h3 className="mt-1 font-display text-[1.5rem] font-black uppercase leading-[0.95] tracking-[0.03em] [text-wrap:balance] sm:text-[1.75rem]" style={{ color: NARANJO_TEXTO }}>
             {t('La tabla del día')}
@@ -129,9 +129,9 @@ export function AficheRetro({
           <Lamina tabla={tabla} titulo={titulo} medida={medida} />
           <div className="absolute right-2 top-[44%] flex h-[5.5rem] w-[5.5rem] rotate-[-10deg] flex-col items-center justify-center rounded-full text-center shadow-[0_3px_0_rgba(0,0,0,0.18)]" style={{ backgroundColor: PETROLEO, color: PAPEL }}>
             <span className="absolute inset-1.5 rounded-full border-2 border-dashed" style={{ borderColor: `${PAPEL}88` }} aria-hidden="true" />
-            <span className="ancho-condensado text-[0.75rem] font-bold uppercase tracking-[0.12em]">{t('Desde')}</span>
+            <span className="ancho-condensado text-[0.8125rem] font-bold uppercase tracking-[0.12em]">{t('Desde')}</span>
             <span className="font-display text-[1.125rem] font-black leading-none tabular-nums">{precio(tabla.precioMedioDia)}</span>
-            <span className="text-[0.75rem] leading-tight">{t('Medio día').toLowerCase()}</span>
+            <span className="text-[0.8125rem] leading-tight">{t('Medio día').toLowerCase()}</span>
           </div>
         </div>
 
@@ -167,7 +167,7 @@ export function AficheRetro({
         </p>
         <div className="mt-4 flex items-end justify-between gap-3 border-t-2 pt-3" style={{ borderColor: `${PETROLEO}33` }}>
           <p className="leading-tight">
-            <span className="ancho-condensado block text-[0.75rem] font-bold uppercase tracking-[0.12em] opacity-75">{t('Día completo')}</span>
+            <span className="ancho-condensado block text-[0.8125rem] font-bold uppercase tracking-[0.12em] opacity-75">{t('Día completo')}</span>
             <span className="font-display text-[1.375rem] font-black tabular-nums">{precio(tabla.precioDia)}</span>
           </p>
           <Link to={`/tablas/${tabla.slug}`} className={`${btnPrimario} shrink-0`}>{t('Ver esta tabla')}</Link>

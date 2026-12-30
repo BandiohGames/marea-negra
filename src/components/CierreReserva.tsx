@@ -97,24 +97,24 @@ export function CierreReserva() {
           <div className={`ticket ${fase === 'entregada' ? 'ticket-cortado' : ''} [filter:drop-shadow(0_2px_1px_rgba(15,42,48,0.14))_drop-shadow(0_18px_20px_rgba(60,40,20,0.3))]`}>
             <div className="relative flex flex-col sm:flex-row">
               <div className="ticket-cuerpo relative min-w-0 flex-1 rounded-t-md bg-[#fffaf2] p-6 sm:rounded-l-md sm:rounded-tr-none">
-                <p className="ancho-condensado text-[0.75rem] font-bold uppercase tracking-[0.2em] text-roca">Quila Surf Club · {t('Comprobante')}</p>
+                <p className="ancho-condensado text-[0.8125rem] font-bold uppercase tracking-[0.2em] text-roca">Quila Surf Club · {t('Comprobante')}</p>
                 <p className="mt-4 font-display text-[1.375rem] font-extrabold leading-tight">{tabla.nombre}</p>
                 <p className="text-[0.9375rem] text-roca">{t('con lycra')} · SB-244-A</p>
                 <dl className="mt-5 grid grid-cols-2 gap-4 border-t border-dashed border-tinta/25 pt-4 text-[0.9375rem]">
                   <div>
-                    <dt className="text-[0.75rem] font-bold uppercase tracking-wide text-roca">{t('Retiro')}</dt>
+                    <dt className="text-[0.8125rem] font-bold uppercase tracking-wide text-roca">{t('Retiro')}</dt>
                     <dd className="font-semibold first-letter:uppercase">{dia(sabado)}</dd>
                   </div>
                   <div>
-                    <dt className="text-[0.75rem] font-bold uppercase tracking-wide text-roca">{t('Devolución')}</dt>
+                    <dt className="text-[0.8125rem] font-bold uppercase tracking-wide text-roca">{t('Devolución')}</dt>
                     <dd className="font-semibold first-letter:uppercase">{dia(domingo)}</dd>
                   </div>
                   <div>
-                    <dt className="text-[0.75rem] font-bold uppercase tracking-wide text-roca">{t('Total')}</dt>
+                    <dt className="text-[0.8125rem] font-bold uppercase tracking-wide text-roca">{t('Total')}</dt>
                     <dd className="font-semibold tabular-nums">{precio(total)}</dd>
                   </div>
                   <div>
-                    <dt className="text-[0.75rem] font-bold uppercase tracking-wide text-roca">{t('Código')}</dt>
+                    <dt className="text-[0.8125rem] font-bold uppercase tracking-wide text-roca">{t('Código')}</dt>
                     <dd className="font-mono font-black tracking-wide">{CODIGO_EJEMPLO}</dd>
                   </div>
                 </dl>

@@ -98,22 +98,22 @@ export default function CuentaPage() {
       <div className="relative flex flex-col sm:flex-row">
         <div className="ticket-cuerpo relative min-w-0 flex-1 rounded-t-md bg-[#fffaf2] p-5 sm:rounded-l-md sm:rounded-tr-none">
           <div className="flex items-start justify-between gap-3">
-            <p className="ancho-condensado text-[0.75rem] font-bold uppercase tracking-[0.2em] text-roca">{r.tipo === 'clase' ? t('Clase') : t('Arriendo')}</p>
+            <p className="ancho-condensado text-[0.8125rem] font-bold uppercase tracking-[0.2em] text-roca">{r.tipo === 'clase' ? t('Clase') : t('Arriendo')}</p>
             <span className={`text-[0.8125rem] font-bold ${r.estado === 'CONFIRMADA' || r.estado === 'ACTIVA' ? 'text-ok' : 'text-aviso'}`}>{t(NOMBRE_ESTADO[r.estado])}</span>
           </div>
           <p className="mt-2 font-display text-[1.25rem] font-extrabold leading-tight">{t(r.referenciaNombre)}</p>
           {r.unidadNombre && <p className="text-[0.875rem] text-roca">{t(r.unidadNombre)}</p>}
           <dl className="mt-3 grid grid-cols-3 gap-x-4 gap-y-2 border-t border-dashed border-tinta/25 pt-3 text-[0.875rem]">
             <div>
-              <dt className="ancho-condensado text-[0.6875rem] font-bold uppercase tracking-[0.14em] text-roca">{r.tipo === 'clase' ? t('Fecha') : t('Retiro')}</dt>
+              <dt className="ancho-condensado text-[0.8125rem] font-bold uppercase tracking-[0.14em] text-roca">{r.tipo === 'clase' ? t('Fecha') : t('Retiro')}</dt>
               <dd className="font-semibold">{fecha(r.fechaInicio)}{r.tipo === 'clase' && r.horario ? ` · ${r.horario}` : ''}</dd>
             </div>
             <div>
-              <dt className="ancho-condensado text-[0.6875rem] font-bold uppercase tracking-[0.14em] text-roca">{r.tipo === 'clase' ? t('Personas') : t('Devolución')}</dt>
+              <dt className="ancho-condensado text-[0.8125rem] font-bold uppercase tracking-[0.14em] text-roca">{r.tipo === 'clase' ? t('Personas') : t('Devolución')}</dt>
               <dd className="font-semibold">{r.tipo === 'clase' ? r.participantes ?? 1 : fecha(r.fechaFin)}</dd>
             </div>
             <div>
-              <dt className="ancho-condensado text-[0.6875rem] font-bold uppercase tracking-[0.14em] text-roca">{t('Total')}</dt>
+              <dt className="ancho-condensado text-[0.8125rem] font-bold uppercase tracking-[0.14em] text-roca">{t('Total')}</dt>
               <dd className="font-semibold tabular-nums">{precio(r.total)}</dd>
             </div>
           </dl>
@@ -122,7 +122,7 @@ export default function CuentaPage() {
           <span className="block h-20 w-20 shrink-0 [&>svg]:h-full [&>svg]:w-full" aria-hidden="true" dangerouslySetInnerHTML={{ __html: qrs[r.codigo] ?? '' }} />
           <span>
             <span className="block font-mono text-[0.8125rem] font-bold">{r.codigo}</span>
-            <span className="block text-[0.75rem] text-roca">{t('Muéstralo en el mostrador')}</span>
+            <span className="block text-[0.8125rem] text-roca">{t('Muéstralo en el mostrador')}</span>
           </span>
         </div>
       </div>
@@ -189,7 +189,7 @@ export default function CuentaPage() {
             ) : (
               // Sin reservas: el comprobante en blanco, punteado, esperando la primera
               <div className="mt-4 rounded-md border-2 border-dashed border-tinta/20 p-5">
-                <p className="ancho-condensado text-[0.75rem] font-bold uppercase tracking-[0.2em] text-roca">{t('Tu próximo comprobante')}</p>
+                <p className="ancho-condensado text-[0.8125rem] font-bold uppercase tracking-[0.2em] text-roca">{t('Tu próximo comprobante')}</p>
                 <p className="mt-2 text-roca">{t('Aún no tienes reservas. Las que hagas con este correo aparecerán aquí.')}</p>
                 <div className="mt-4 flex flex-wrap gap-3">
                   <Link to="/tablas" className={btnPrimario}>{t('Arrendar una tabla')}</Link>

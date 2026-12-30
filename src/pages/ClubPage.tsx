@@ -119,13 +119,13 @@ export default function ClubPage() {
                         <span className={id === 'pro' ? '[filter:sepia(1)_saturate(1.4)_brightness(1.05)]' : ''}><Isotipo size={26} /></span>
                         <span className="leading-tight">
                           <span className="block font-display text-[0.9375rem] font-extrabold normal-case tracking-normal">Quila Surf Club</span>
-                          <span className="ancho-condensado block text-[0.75rem] font-bold uppercase tracking-[0.18em] opacity-80">{t('Carné de socio')}</span>
+                          <span className="ancho-condensado block text-[0.8125rem] font-bold uppercase tracking-[0.18em] opacity-80">{t('Carné de socio')}</span>
                         </span>
                       </span>
                       {id === 'pro' ? (
-                        <span className="rounded bg-[linear-gradient(135deg,#9c7a3f,#f3dfa2_45%,#b89654_70%,#f7e9bf)] px-2.5 py-0.5 font-mono text-[0.75rem] font-black tracking-[0.18em] text-[#2a2110] shadow-[0_1px_0_rgba(255,255,255,0.4)_inset]">VIP</span>
+                        <span className="rounded bg-[linear-gradient(135deg,#9c7a3f,#f3dfa2_45%,#b89654_70%,#f7e9bf)] px-2.5 py-0.5 font-mono text-[0.8125rem] font-black tracking-[0.18em] text-[#2a2110] shadow-[0_1px_0_rgba(255,255,255,0.4)_inset]">VIP</span>
                       ) : (
-                        <span className="rounded border border-cochayuyo/40 px-2.5 py-0.5 font-mono text-[0.75rem] font-bold tracking-[0.18em] text-cochayuyo">CLUB</span>
+                        <span className="rounded border border-cochayuyo/40 px-2.5 py-0.5 font-mono text-[0.8125rem] font-bold tracking-[0.18em] text-cochayuyo">CLUB</span>
                       )}
                     </div>
                     {/* Las tablas van en una columna del MISMO ancho en los dos carnés (el de Pro, que
@@ -163,7 +163,7 @@ export default function ClubPage() {
                           </p>
                         );
                       })()}
-                      <p className={`mt-0.5 text-[0.75rem] tracking-[0.12em] ${id === 'pro' ? 'text-[#e9d49b]/70' : 'text-roca'}`}>
+                      <p className={`mt-0.5 text-[0.8125rem] tracking-[0.12em] ${id === 'pro' ? 'text-[#e9d49b]/70' : 'text-roca'}`}>
                         {t('Socio desde {anio}').replace('{anio}', String(new Date().getFullYear()))}
                       </p>
                     </div>

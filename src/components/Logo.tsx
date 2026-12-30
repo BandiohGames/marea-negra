@@ -48,7 +48,7 @@ export function Logo({ className = '', variante = 'completo' }: LogoProps) {
           Quila
         </span>
         {variante === 'completo' && (
-          <span className="mt-1 text-[0.75rem] font-semibold text-roca">
+          <span className="mt-1 text-[0.8125rem] font-semibold text-roca">
             Surf Club · Brasil
           </span>
         )}

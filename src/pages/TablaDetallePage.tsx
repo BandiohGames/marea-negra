@@ -242,7 +242,7 @@ export default function TablaDetallePage() {
                 <IconoWhatsApp size={20} /> {t('Preguntar por WhatsApp')}
               </a>
             </div>
-            <p className="mt-3 text-[0.75rem] text-roca">{t('Se paga en el local.')}</p>
+            <p className="mt-3 text-[0.8125rem] text-roca">{t('Se paga en el local.')}</p>
           </div>
         </aside>
 
