@@ -13,7 +13,7 @@ const lunesDe = (iso: string) => sumarDias(iso, -((new Date(`${iso}T12:00:00`).g
  * lo que falta de esta semana va más claro, con lo ya reservado. Se recorre con las flechas.
  */
 export function CalendarioIngresos({ desde, hoy, ingresos }: { desde: string; hoy: string; ingresos: Map<string, IngresoDia> }) {
-  const { t, precio: conSimbolo } = useIdioma();
+  const { t, precio: conSimbolo, idioma } = useIdioma();
   // Espacio fijo: el símbolo nunca queda en una línea y el monto en la otra
   const precio = (n: number) => conSimbolo(n).replace(/ /g, '\u00a0');
   const [elegido, setElegido] = useState(hoy);
@@ -80,8 +80,10 @@ export function CalendarioIngresos({ desde, hoy, ingresos }: { desde: string; ho
                     className={`relative flex items-start justify-between overflow-hidden rounded bg-espuma p-1 text-left md:px-2 md:py-1.5 ${bajas ? 'h-14 lg:h-[4.75rem]' : 'h-16 lg:h-28'} ${f === dia ? 'z-10 outline outline-2 outline-tinta' : 'hover:outline hover:outline-1 hover:outline-roca'} focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-tinta`}
                   >
                     <span className={`text-[0.75rem] tabular-nums lg:text-[0.8125rem] ${f === hoy ? 'rounded-sm bg-tinta px-1 font-bold text-arena' : 'text-roca'}`}>
+                      {/* En inglés el mes va antes del día (Dec 1), como en el resto del panel */}
+                      {conMes && idioma === 'en' && <span className="hidden md:inline lg:hidden xl:inline">{fecha(f, { month: 'short' })} </span>}
                       {Number(f.slice(8))}
-                      {conMes && <span className="hidden md:inline lg:hidden xl:inline"> {fecha(f, { month: 'short' }).replace('.', '')}</span>}
+                      {conMes && idioma !== 'en' && <span className="hidden md:inline lg:hidden xl:inline"> {fecha(f, { month: 'short' }).replace('.', '')}</span>}
                     </span>
                     <span className="hidden text-[0.875rem] font-bold tabular-nums text-tinta lg:block xl:text-[0.9375rem]">{soloNumero(suma(f))}</span>
                     {/* Se llena hasta dos tercios de la celda: arriba queda el número */}
