@@ -19,7 +19,7 @@ import { useDisponibilidad } from '../lib/disponibilidad';
 import { textoError } from '../lib/api';
 import { enlaceWhatsApp } from '../lib/whatsapp';
 import { AlertaError, btnPrimario, btnSecundario, campo, Contador, etiquetaCampo, panel, Segmentos, Titulo } from '../components/ui';
-import { SiluetaHorizontal } from '../components/Silueta';
+import { Miniatura } from '../components/Silueta';
 import { useIdioma } from '../i18n/idioma';
 import { QuiverDePie } from '../components/Encabezados';
 import { useNombreTabla } from '../lib/estatura';
@@ -34,6 +34,10 @@ const TEXTO_PROBLEMA: Record<Exclude<ProblemaItem, null>, string> = {
   'choca-en-carrito': 'Ya tienes esta tabla en el carrito para esos días y no quedan más unidades. Cambia la fecha de una de las dos.',
   'unidad-ocupada': 'Ese diseño está ocupado en esas fechas. Elige otro diseño libre o cambia la fecha.',
 };
+
+function MensajeError({ id, children }: { id: string; children: React.ReactNode }) {
+  return <p id={id} className="mt-1 text-[0.875rem] font-semibold text-peligro">{children}</p>;
+}
 
 function useFechaCorta() {
   const { locale } = useIdioma();
@@ -87,8 +91,8 @@ function Confirmados({ codigos }: { codigos: string[] }) {
   );
 }
 
-function ArticuloCarrito({ it, problema }: { it: ItemCarrito; problema: ProblemaItem }) {
-  const { t, precio } = useIdioma();
+function ArticuloCarrito({ it, problema, faltaTalla }: { it: ItemCarrito; problema: ProblemaItem; faltaTalla: boolean }) {
+  const { t, num, precio } = useIdioma();
   const nombreDe = useNombreTabla();
   const fecha = useFechaCorta();
   const { tabla, total, dias } = resumenItem(it);
@@ -100,16 +104,12 @@ function ArticuloCarrito({ it, problema }: { it: ItemCarrito; problema: Problema
       <div className="flex items-start justify-between gap-4">
         <div>
           <Link to={`/tablas/${tabla.slug}`} className="font-display text-[1.125rem] font-extrabold hover:underline">{nombreDe(tabla)}</Link>
-          <p className="text-[0.875rem] text-roca">{tabla.largoCm} cm, {tabla.litros} L</p>
+          <p className="text-[0.875rem] text-roca">{tabla.largoCm} cm, {num(tabla.litros)} L</p>
         </div>
         <p className="text-right text-[1.125rem] font-bold tabular-nums">{precio(total)}</p>
       </div>
       <div className="mt-3 flex items-center gap-4">
-        {unidadActual?.fotoChica ? (
-          <img src={unidadActual.fotoChica} alt="" loading="lazy" className="h-24 w-24 shrink-0 rounded-md bg-arena object-contain p-1" />
-        ) : (
-          <div className="w-40 shrink-0"><SiluetaHorizontal tabla={tabla} /></div>
-        )}
+        {unidadActual && <Miniatura tabla={tabla} unidad={unidadActual} className="h-24 w-24 bg-arena" />}
         {tabla.unidades.length > 1 ? (
           <div className="min-w-0 flex-1">
             <label htmlFor={`${p}-unidad`} className={etiquetaCampo}>{t('Diseño')}</label>
@@ -159,10 +159,11 @@ function ArticuloCarrito({ it, problema }: { it: ItemCarrito; problema: Problema
           {it.traje && (
             <div className="pb-2">
               <label htmlFor={`${p}-talla`} className="sr-only">{t('Talla de la lycra')}</label>
-              <select id={`${p}-talla`} className={`${campo} mt-0 ${!it.talla ? 'border-aviso' : ''}`} value={it.talla} onChange={(e) => actualizarItem(it.id, { talla: e.target.value })}>
+              <select id={`${p}-talla`} className={`${campo} mt-0 ${!it.talla ? 'border-aviso' : ''}`} aria-invalid={faltaTalla} aria-describedby={faltaTalla ? `${p}-talla-error` : undefined} value={it.talla} onChange={(e) => actualizarItem(it.id, { talla: e.target.value })}>
                 <option value="">{t('Talla de la lycra')}…</option>
                 {TALLAS.map((tl) => <option key={tl}>{tl}</option>)}
               </select>
+              {faltaTalla && <MensajeError id={`${p}-talla-error`}>{t('Elige la talla de la lycra.')}</MensajeError>}
             </div>
           )}
           <label className="flex min-h-11 cursor-pointer items-center gap-3 text-[0.9375rem]">
@@ -197,6 +198,8 @@ export default function CarritoPage() {
   const [email, setEmail] = useState('');
   const [telefono, setTelefono] = useState('');
   const [error, setError] = useState('');
+  // Al enviar se marcan TODOS los campos que faltan; cada aviso se va solo al corregir su campo
+  const [revisado, setRevisado] = useState(false);
   const [enviando, setEnviando] = useState(false);
   const disponibilidad = useDisponibilidad();
 
@@ -206,6 +209,13 @@ export default function CarritoPage() {
   const problemas = problemasDelCarrito(items, disponibilidad.datos.ocupadas);
   const conProblema = items.filter((it) => problemas[it.id]).length;
   const totalGeneral = items.reduce((suma, it) => suma + resumenItem(it).total, 0);
+
+  const faltas: Record<string, string> = {};
+  if (nombre.trim().length < 3) faltas['c-nombre-carrito'] = 'Escribe tu nombre completo.';
+  if (!EMAIL.test(email.trim())) faltas['c-email-carrito'] = 'Revisa el correo: falta algo como nombre@dominio.cl';
+  if (!/^\d{8,15}$/.test(telefono.replace(/[\s+()-]/g, ''))) faltas['c-tel-carrito'] = 'Ingresa un teléfono o WhatsApp válido (mínimo 8 dígitos).';
+  const falta = (id: string) => (revisado && faltas[id] ? faltas[id] : '');
+  const marca = (id: string) => ({ 'aria-invalid': !!falta(id), 'aria-describedby': falta(id) ? `${id}-error` : undefined });
 
   const mensajeWhatsApp = [
     t('Hola, quiero arrendar:'),
@@ -225,10 +235,13 @@ export default function CarritoPage() {
     if (enviando || items.length === 0) return;
     setError('');
     if (conProblema > 0) return setError('Hay tablas con problemas en el carrito. Corrígelas antes de reservar.');
-    if (items.some((it) => it.traje && !it.talla)) return setError('Elige la talla de la lycra en cada tabla que la necesite.');
-    if (nombre.trim().length < 3) return setError('Escribe tu nombre completo.');
-    if (!EMAIL.test(email.trim())) return setError('Revisa el correo: falta algo como nombre@dominio.cl');
-    if (!/^\d{8,15}$/.test(telefono.replace(/[\s+()-]/g, ''))) return setError('Ingresa un teléfono o WhatsApp válido (mínimo 8 dígitos).');
+    const sinTalla = items.find((it) => it.traje && !it.talla);
+    const primero = sinTalla ? `item-${sinTalla.id}-talla` : Object.keys(faltas)[0];
+    if (primero) {
+      setRevisado(true);
+      document.getElementById(primero)?.focus();
+      return;
+    }
 
     setEnviando(true);
     try {
@@ -276,7 +289,7 @@ export default function CarritoPage() {
       <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_360px]">
         <div>
           <ul className="space-y-4">
-            {items.map((it) => <ArticuloCarrito key={it.id} it={it} problema={problemas[it.id] ?? null} />)}
+            {items.map((it) => <ArticuloCarrito key={it.id} it={it} problema={problemas[it.id] ?? null} faltaTalla={revisado && it.traje && !it.talla} />)}
           </ul>
         </div>
 
@@ -293,15 +306,18 @@ export default function CarritoPage() {
           <p className="-mt-3 text-[0.8125rem] text-roca">{t('Es una demostración: usa datos inventados. Tu contacto se guarda tapado y la reserva se borra a las 24 horas.')}</p>
           <div>
             <label htmlFor="c-nombre-carrito" className={etiquetaCampo}>{t('Nombre completo')}</label>
-            <input id="c-nombre-carrito" autoComplete="name" className={campo} value={nombre} onChange={(e) => setNombre(e.target.value)} />
+            <input id="c-nombre-carrito" autoComplete="name" className={campo} value={nombre} onChange={(e) => setNombre(e.target.value)} {...marca('c-nombre-carrito')} />
+            {falta('c-nombre-carrito') && <MensajeError id="c-nombre-carrito-error">{t(falta('c-nombre-carrito'))}</MensajeError>}
           </div>
           <div>
             <label htmlFor="c-email-carrito" className={etiquetaCampo}>{t('Correo')}</label>
-            <input id="c-email-carrito" type="email" inputMode="email" autoComplete="email" className={campo} value={email} onChange={(e) => setEmail(e.target.value)} />
+            <input id="c-email-carrito" type="email" inputMode="email" autoComplete="email" className={campo} value={email} onChange={(e) => setEmail(e.target.value)} {...marca('c-email-carrito')} />
+            {falta('c-email-carrito') && <MensajeError id="c-email-carrito-error">{t(falta('c-email-carrito'))}</MensajeError>}
           </div>
           <div>
             <label htmlFor="c-tel-carrito" className={etiquetaCampo}>{t('Teléfono / WhatsApp')}</label>
-            <input id="c-tel-carrito" type="tel" inputMode="tel" autoComplete="tel" className={campo} value={telefono} onChange={(e) => setTelefono(e.target.value)} placeholder="+55 11 91234-5678" />
+            <input id="c-tel-carrito" type="tel" inputMode="tel" autoComplete="tel" className={campo} value={telefono} onChange={(e) => setTelefono(e.target.value)} placeholder="+55 11 91234-5678" {...marca('c-tel-carrito')} />
+            {falta('c-tel-carrito') && <MensajeError id="c-tel-carrito-error">{t(falta('c-tel-carrito'))}</MensajeError>}
           </div>
           {error && <AlertaError>{t(error)}</AlertaError>}
           <button type="submit" className={`${btnPrimario} w-full`} disabled={enviando}>

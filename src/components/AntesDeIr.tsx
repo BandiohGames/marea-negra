@@ -1,4 +1,4 @@
-import { Check, MapPin } from 'lucide-react';
+import { MapPin } from 'lucide-react';
 import { CONDICIONES, NEGOCIO } from '../data';
 import { useIdioma } from '../i18n/idioma';
 
@@ -99,27 +99,27 @@ export function AntesDeIr() {
           </ol>
         </div>
 
-        <div className="mt-12 grid border-t-2 border-tinta md:grid-cols-3">
-          <div className="py-6 md:pr-8">
+        <div className="mt-10 grid grid-cols-2 gap-x-8 gap-y-8 border-t-2 border-tinta pt-6 md:mt-12 md:grid-cols-3">
+          <div>
             <h3 className={COLUMNA}>{t('Qué incluye el arriendo')}</h3>
             <ul className="mt-3 space-y-2">
               {INCLUYE.map((x) => (
-                <li key={x} className="flex gap-2 text-[0.9375rem]"><Check size={18} className="mt-0.5 shrink-0 text-ok" aria-hidden="true" />{t(x)}</li>
+                <li key={x} className="text-[0.9375rem]">{t(x)}</li>
               ))}
             </ul>
           </div>
-          <div className="border-t border-linea py-6 md:border-l md:border-t-0 md:px-8">
+          <div>
             <h3 className={COLUMNA}>{t('Qué traer')}</h3>
             <ul className="mt-3 space-y-2">
               {TRAER.map((x) => (
-                <li key={x} className="flex gap-2 text-[0.9375rem]"><Check size={18} className="mt-0.5 shrink-0 text-ok" aria-hidden="true" />{t(x)}</li>
+                <li key={x} className="text-[0.9375rem]">{t(x)}</li>
               ))}
             </ul>
           </div>
-          <div className="border-t border-linea py-6 md:border-l md:border-t-0 md:pl-8">
+          <div className="col-span-2 md:col-span-1">
             <h3 className={COLUMNA}>{t('Dónde y cuándo')}</h3>
             <p className="mt-3 text-[0.9375rem]">{t(NEGOCIO.direccion)}</p>
-            <p className="mt-2 text-[0.9375rem]"><span className="font-semibold">{t('Abierto')}:</span> {CONDICIONES.horario}</p>
+            <p className="mt-2 text-[0.9375rem]"><span className="font-semibold">{t('Horario')}:</span> {CONDICIONES.horario}</p>
             <p className="mt-2 text-[0.875rem] text-roca">{t('Llega 15 minutos antes de tu clase para elegir la talla de la lycra.')}</p>
           </div>
         </div>

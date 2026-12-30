@@ -96,7 +96,7 @@ export function AficheRetro({
   alCambiarNivel: (n: NivelSurf) => void;
   porque: string;
 }) {
-  const { t, precio } = useIdioma();
+  const { t, num, precio } = useIdioma();
   const u = useUnidades();
   const medida = u === 'metrico' ? `${tabla.largoCm} CM` : tabla.largo;
   const titulo = t(tabla.categoria).toUpperCase();
@@ -163,7 +163,7 @@ export function AficheRetro({
 
         <p className="mt-4 text-[0.9375rem] leading-snug">{porque}</p>
         <p className="mt-2 text-[0.8125rem] font-semibold uppercase tracking-[0.06em]" style={{ color: PETROLEO }}>
-          {u === 'metrico' ? `${tabla.largoCm} × ${tabla.anchoCm} cm` : `${tabla.largo} × ${tabla.ancho}`} · {tabla.litros} L · {t('Ola ideal')}: {t(tabla.olaIdeal)}
+          {u === 'metrico' ? `${tabla.largoCm} × ${tabla.anchoCm} cm` : `${tabla.largo} × ${tabla.ancho}`} · {num(tabla.litros)} L · {t('Ola ideal')}: {t(tabla.olaIdeal)}
         </p>
         <div className="mt-4 flex items-end justify-between gap-3 border-t-2 pt-3" style={{ borderColor: `${PETROLEO}33` }}>
           <p className="leading-tight">

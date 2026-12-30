@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import type { Categoria, Tabla } from '../data';
+import type { Categoria, Tabla, Unidad } from '../data';
 
 // Plantilla de shaper: el contorno de cada tabla se dibuja con su largo y ancho reales (en cm)
 // y la forma típica de su categoría (nariz redonda o en punta, cola squash, redonda o swallow).
@@ -196,6 +196,31 @@ const DISENO_RACK: Record<string, string> = {
   'longboard-9-2': 'u3',
 };
 export const disenoDelRack = (tabla: Tabla) => tabla.unidades.find((u) => u.id === DISENO_RACK[tabla.slug]) ?? tabla.unidades[0];
+
+/** Diseños sin recorte cuya foto tiene mucho alrededor: su miniatura va ceñida a la tabla. */
+const CON_MINI = new Set([
+  'fish-5-10-2', 'fish-5-7-2', 'longboard-9-0-2', 'longboard-9-2-1', 'longboard-9-2-2', 'mid-7-2-2', 'mid-7-6-1', 'mid-7-6-2',
+  'shortboard-5-11-2', 'shortboard-5-11-3', 'shortboard-6-0-1', 'shortboard-6-0-3', 'softboard-7-0-1', 'softboard-8-0-1', 'softboard-infantil-170-2',
+]);
+
+/** Miniatura de un diseño con la tabla ENTERA: su recorte si lo tiene; si no, la foto ceñida a la tabla. */
+export function Miniatura({ tabla, unidad, className = '' }: { tabla: Tabla; unidad: Unidad; className?: string }) {
+  const recorte = unidad.id === disenoDelRack(tabla).id ? FOTO_RACK[tabla.slug] : undefined;
+  const clave = `${tabla.slug}-${unidad.id.slice(1)}`;
+  const foto = CON_MINI.has(clave) ? `/fotos/tablas/${clave}-mini.webp` : unidad.fotoChica;
+  return (
+    <span className={`flex shrink-0 items-center justify-center overflow-hidden rounded-md p-1.5 ${className}`}>
+      {recorte ? (
+        // el recorte se estira a las medidas reales de la tabla, como en el rack
+        <img src={recorte} alt="" loading="lazy" decoding="async" className="h-full w-auto" style={{ aspectRatio: `${tabla.anchoCm} / ${tabla.largoCm}` }} />
+      ) : foto ? (
+        <img src={foto} alt="" loading="lazy" decoding="async" className="max-h-full max-w-full rounded-sm" />
+      ) : (
+        <SiluetaHorizontal tabla={tabla} />
+      )}
+    </span>
+  );
+}
 
 /** Tabla de pie (nariz arriba), dibujada a `escala` píxeles por centímetro. */
 export function SiluetaVertical({ tabla, escala, resaltada = false, className = '' }: { tabla: Tabla; escala: number; resaltada?: boolean; className?: string }) {

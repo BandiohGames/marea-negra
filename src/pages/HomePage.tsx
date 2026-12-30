@@ -158,7 +158,9 @@ export default function HomePage() {
         {/* Capas: cosas de playa (z-0) < buscador y pizarra (z-[1]); las sombras de palmera van dentro de la pizarra */}
         <div className="relative z-[1]">
           {/* El buscador va pegado a la pizarra: es su antesala, sin un vacío entre medio */}
-          <Seccion className="pb-6 md:pb-8">
+          {/* z-20: la sombra de las palmeras pasa por debajo de las letras. En el celular no va: repetía los
+              dos botones de la portada, que están una pantalla más arriba */}
+          <Seccion className="relative z-20 hidden pb-6 md:block md:pb-8">
             <BuscadorRapido />
           </Seccion>
 
@@ -188,9 +190,9 @@ export default function HomePage() {
               <path d="M0 20 Q 75 2 150 20 T 300 20 T 450 20 T 600 20 T 750 20 T 900 20 T 1050 20 T 1200 20" fill="none" stroke="#F4B63F" strokeWidth="2.5" strokeDasharray="2 9" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
             </svg>
             <ol className="relative ml-[1.1rem] grid gap-8 border-l-2 border-dashed border-sol/60 pl-7 md:ml-0 md:grid-cols-2 md:gap-x-6 md:border-0 md:pl-0 lg:grid-cols-4">
-              {PROGRAMAS.map((p, i) => (
+              {PROGRAMAS.map((p) => (
                 <li key={p.slug} className="relative">
-                  <span className="absolute -left-[2.85rem] top-0 flex h-9 w-9 items-center justify-center rounded-full bg-sol font-display text-[1rem] font-black text-tinta ring-4 ring-cochayuyo md:static" aria-hidden="true">{p.nivel === 'Todos' ? <span className="h-2.5 w-2.5 rounded-full bg-tinta" /> : i + 1}</span>
+                  <span className="absolute -left-[2.85rem] top-0 flex h-9 w-9 items-center justify-center rounded-full bg-sol font-display text-[1rem] font-black text-tinta ring-4 ring-cochayuyo md:static" aria-hidden="true"><span className="h-2.5 w-2.5 rounded-full bg-tinta" /></span>
                   <Link to={`/reservar?tipo=clase&ref=${p.slug}`} className="group mt-0 block md:mt-5">
                     <span className="ancho-condensado block text-[0.9375rem] font-bold text-sol">{t(p.nivel)}</span>
                     <span className="mt-1 block font-display text-[1.25rem] font-extrabold leading-tight group-hover:text-sol">{t(p.nombre).replace(/(\d)-(\w)-(\d)/g, '$1‑$2‑$3')}</span>

@@ -44,7 +44,7 @@ export default function ReservarPage() {
   const [ref, setRef] = useState(params.get('ref') ?? '');
   const unidadParam = params.get('unidad') ?? undefined;
   const [modo, setModo] = useState<'medio' | 'dias'>(params.get('modo') === 'medio' ? 'medio' : 'dias');
-  const [dias, setDias] = useState(Number(params.get('dias')) || 2);
+  const [dias, setDias] = useState(Number(params.get('dias')) || 1);
   const [inicio, setInicio] = useState(params.get('inicio') ?? hoyISO());
   const [traje, setTraje] = useState(params.get('traje') === '1');
   const [botines, setBotines] = useState(params.get('botines') === '1');
@@ -281,7 +281,7 @@ export default function ReservarPage() {
               enviar sin verlo (en escritorio el resumen acompaña al costado) */}
           <div className="flex items-end justify-between gap-4 border-t border-linea pt-4 lg:hidden">
             <div>
-              <p className="ancho-condensado text-[0.8125rem] font-bold uppercase tracking-[0.16em] text-roca">{t('Total')}</p>
+              <p className="ancho-condensado text-[0.875rem] font-bold text-roca">{t('Total')}</p>
               <a href="#resumen" className="inline-flex min-h-11 items-center text-[0.875rem] font-semibold underline underline-offset-4">{t('Ver el resumen')}</a>
             </div>
             <p className="font-display text-[1.625rem] font-extrabold tabular-nums">{tabla || programa ? precio(total) : '—'}</p>
@@ -298,7 +298,7 @@ export default function ReservarPage() {
         <aside id="resumen" className="h-fit scroll-mt-28 lg:sticky lg:top-28" aria-label={t('Resumen de la reserva')}>
           <div className="ticket [filter:drop-shadow(0_2px_1px_rgba(15,42,48,0.14))_drop-shadow(0_18px_20px_rgba(60,40,20,0.22))]">
             <div className="ticket-cuerpo-v relative rounded-t-md bg-[#fffaf2] p-6">
-              <p className="ancho-condensado text-[0.8125rem] font-bold uppercase tracking-[0.2em] text-roca">{NEGOCIO.nombre} · {t('Solicitud')}</p>
+              <p className="ancho-condensado text-[0.875rem] font-bold text-roca">{NEGOCIO.nombre} · {t('Solicitud')}</p>
               {tabla || programa ? (
                 <>
                   <p className="mt-4 font-display text-[1.375rem] font-extrabold leading-tight">{tabla ? nombreDe(tabla) : t(programa!.nombre)}</p>
@@ -311,7 +311,7 @@ export default function ReservarPage() {
                 </>
               )}
               <div className="mt-5 flex items-baseline justify-between border-t border-dashed border-tinta/25 pt-4">
-                <span className="ancho-condensado text-[0.8125rem] font-bold uppercase tracking-[0.16em] text-roca">{t('Total')}</span>
+                <span className="ancho-condensado text-[0.875rem] font-bold text-roca">{t('Total')}</span>
                 <span className="font-display text-[1.625rem] font-extrabold tabular-nums">{tabla || programa ? precio(total) : '—'}</span>
               </div>
               <p className="mt-1 text-right text-[0.8125rem] text-roca">{t('Se paga en el local.')}</p>

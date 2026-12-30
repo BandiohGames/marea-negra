@@ -51,7 +51,7 @@ export default function ConsultarPage() {
         <figure className="m-0" aria-label={t('Dónde está el código en tu comprobante')}>
           <div className="ticket rotate-[1deg] [filter:drop-shadow(0_2px_1px_rgba(15,42,48,0.14))_drop-shadow(0_18px_20px_rgba(60,40,20,0.22))]">
             <div className="ticket-cuerpo-v rounded-t-md bg-[#fffaf2] p-6" aria-hidden="true">
-              <p className="ancho-condensado text-[0.8125rem] font-bold uppercase tracking-[0.2em] text-roca">Quila Surf Club · {t('Comprobante')}</p>
+              <p className="ancho-condensado text-[0.875rem] font-bold text-roca">Quila Surf Club · {t('Comprobante')}</p>
               <span className="mt-4 block h-5 w-3/5 rounded-sm bg-tinta/15" />
               <span className="mt-2 block h-3 w-2/5 rounded-sm bg-tinta/10" />
               <span className="mt-5 grid grid-cols-2 gap-3 border-t border-dashed border-tinta/25 pt-4">

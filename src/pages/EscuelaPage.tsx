@@ -134,7 +134,7 @@ export default function EscuelaPage() {
           <h2 className="font-display text-[1.5rem] font-extrabold">{t('Quiénes dan las clases')}</h2>
           <div className="mt-8 grid gap-6 md:grid-cols-2">
             {INSTRUCTORES.map((i) => (
-              <article key={i.nombre} className="border-l-4 border-sol pl-5">
+              <article key={i.nombre}>
                 <h3 className="text-[1.125rem] font-bold">{i.nombre}</h3>
                 <p className="text-[0.875rem] text-roca">{t(i.rol)} · {i.anios} {t('años')}</p>
                 <p className="mt-3 text-roca">{t(i.bio)}</p>

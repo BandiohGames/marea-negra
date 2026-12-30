@@ -61,7 +61,7 @@ export interface Unidad {
 const TABLAS_BASE: Omit<Tabla, 'unidades'>[] = [
   {
     slug: 'softboard-infantil-150',
-    nombre: 'Softboard infantil 150 cm',
+    nombre: 'Softboard infantil 152 cm',
     categoria: 'Infantil',
     nivel: 'Principiante',
     largo: '5\'0"',

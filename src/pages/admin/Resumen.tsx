@@ -76,7 +76,7 @@ function Dato({ nombre, extra, valor }: { nombre: string; extra?: string; valor:
 }
 
 export default function Resumen({ datos, onCambio }: { datos: Datos; onCambio: () => Promise<void> }) {
-  const { t, precio } = useIdioma();
+  const { t, precio, locale, pct: porcentaje } = useIdioma();
   const [rango, setRango] = useState<7 | 30 | 60>(30);
   const { hoy } = datos;
   const desde = sumarDias(hoy, -(rango - 1));
@@ -86,8 +86,8 @@ export default function Resumen({ datos, onCambio }: { datos: Datos; onCambio: (
   const m = useMemo(() => metricas(datos, desde, hoy), [datos, desde, hoy]);
   // El período anterior completo solo existe en los datos para 7 y 30 días
   const ant = useMemo(() => (rango <= 30 ? metricas(datos, desdeAnt, hastaAnt) : null), [datos, desdeAnt, hastaAnt, rango]);
-  const num = new Intl.NumberFormat('es-CL');
-  const pct = (x: number) => `${new Intl.NumberFormat('es-CL', { maximumFractionDigits: x < 0.1 ? 1 : 0 }).format(x * 100)} %`;
+  const num = new Intl.NumberFormat(locale);
+  const pct = (x: number) => porcentaje(x < 0.1 ? x * 100 : Math.round(x * 100));
 
   const porDia = useMemo(() => {
     const dias = new Map<string, IngresoDia>();

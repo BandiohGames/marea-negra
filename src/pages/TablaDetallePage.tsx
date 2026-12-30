@@ -7,8 +7,8 @@ import { calcularArriendo } from '../lib/precios';
 import { fechaFinDe, hoyISO, unidadesLibres } from '../lib/reservas';
 import { useDisponibilidad } from '../lib/disponibilidad';
 import { enlaceWhatsApp } from '../lib/whatsapp';
-import { btnPrimario, btnTexto, campo, Comparacion, Contador, ControlEstatura, Etiqueta, etiquetaCampo, panel, Segmentos } from '../components/ui';
-import { SiluetaHorizontal, TuYLaTabla } from '../components/Silueta';
+import { btnPrimario, btnSecundario, btnTexto, campo, Comparacion, Contador, ControlEstatura, Etiqueta, etiquetaCampo, panel, Segmentos } from '../components/ui';
+import { Miniatura, SiluetaHorizontal, TuYLaTabla } from '../components/Silueta';
 import { useEstatura } from '../lib/estatura';
 import { ReglaCatalogo } from '../components/ReglaCatalogo';
 import { Galeria } from '../components/Galeria';
@@ -19,7 +19,7 @@ import { IconoWhatsApp } from '../components/IconoWhatsApp';
 const TALLAS = ['XS', 'S', 'M', 'L', 'XL'];
 
 export default function TablaDetallePage() {
-  const { t, precio, locale } = useIdioma();
+  const { t, precio, num, pct, locale } = useIdioma();
   const nombreDe = useNombreTabla();
   const estatura = useEstatura();
   const { slug } = useParams();
@@ -29,7 +29,7 @@ export default function TablaDetallePage() {
   const [modo, setModo] = useState<'medio' | 'dias'>('dias');
   // Se guarda junto al slug para que al cambiar de tabla no quede un diseño de la anterior.
   const [eleccion, setEleccion] = useState('');
-  const [dias, setDias] = useState(2);
+  const [dias, setDias] = useState(1);
   const [inicio, setInicio] = useState(hoyISO());
   const [traje, setTraje] = useState(false);
   const [talla, setTalla] = useState('');
@@ -61,6 +61,11 @@ export default function TablaDetallePage() {
     tabla.unidades.find((u) => libresIds.includes(u.id)) ||
     tabla.unidades[0];
   const unidadLibre = libresIds.includes(unidad.id);
+  // Ocupada: en vez de mandar a probar fechas a ciegas, se busca el próximo día libre
+  const proxima = fechaValida && disponibilidad.estado === 'listo' && libres === 0
+    ? Array.from({ length: 60 }, (_, i) => fechaFinDe(inicio, i + 2))
+        .find((f) => unidadesLibres(disponibilidad.datos.ocupadas, tabla.slug, f, modo === 'medio' ? f : fechaFinDe(f, desglose.dias)).length > 0)
+    : undefined;
   const clave = [tabla.slug, unidad.id, modo, desglose.dias, inicio, traje, talla, botines].join('|');
   const agregado = agregadoClave === clave;
   const puedeAgregar = fechaValida && libres > 0 && unidadLibre && (!traje || !!talla);
@@ -89,8 +94,8 @@ export default function TablaDetallePage() {
   const especificaciones: [string, string][] = [
     [t('Largo'), `${tabla.largoCm} cm (${tabla.largo})`],
     [t('Ancho'), `${tabla.anchoCm} cm (${tabla.ancho})`],
-    [t('Grosor'), `${tabla.grosorCm} cm (${tabla.grosor})`],
-    [t('Volumen'), `${tabla.litros} L`],
+    [t('Grosor'), `${num(tabla.grosorCm)} cm (${tabla.grosor})`],
+    [t('Volumen'), `${num(tabla.litros)} L`],
     [t('Quillas'), t(tabla.quillas)],
     [t('Ola ideal'), t(tabla.olaIdeal)],
   ];
@@ -122,9 +127,7 @@ export default function TablaDetallePage() {
           <div className={`p-5 md:p-6 ${panel} border-tinta`}>
             <h2 className="font-display text-[1.25rem] font-extrabold">{t('Arrienda esta tabla')}</h2>
             <div className="mt-3 flex items-center gap-3 rounded-md bg-arena p-2">
-              {unidad.fotoChica ? (
-                <img src={unidad.fotoChica} alt="" className="h-14 w-14 shrink-0 rounded-md bg-espuma object-contain" />
-              ) : null}
+              <Miniatura tabla={tabla} unidad={unidad} className="h-16 w-16 bg-espuma" />
               <p className="text-[0.9375rem] leading-tight">
                 <span className="block text-[0.8125rem] text-roca">{t('Diseño elegido')}</span>
                 <span className="font-bold">{t(unidad.nombre)}</span>
@@ -157,12 +160,17 @@ export default function TablaDetallePage() {
                   : disponibilidad.estado === 'error'
                   ? t('Ahora no pudimos revisar la disponibilidad. Se confirma al reservar.')
                   : libres === 0
-                  ? t('Sin unidades para esas fechas. Prueba otro rango.')
+                  ? t(proxima ? 'Ocupada en esas fechas. Este es el próximo día libre:' : 'Sin unidades para esas fechas. Prueba otro rango.')
                   : !unidadLibre
                     ? t('Ese diseño está ocupado en esas fechas. Elige otro diseño libre o cambia la fecha.')
                     : t(tabla.stock === 1 ? 'Disponible para esas fechas: {libres} de {stock} unidad' : 'Disponible para esas fechas: {libres} de {stock} unidades').replace('{libres}', String(libres)).replace('{stock}', String(tabla.stock))}
             </p>
-            {fechaValida && modo === 'dias' && (
+            {proxima && (
+              <button type="button" onClick={() => setInicio(proxima)} className={`${btnSecundario} mt-2 w-full`}>
+                {t('Cambiar al {fecha}').replace('{fecha}', fechaLarga(proxima))}
+              </button>
+            )}
+            {fechaValida && libres > 0 && modo === 'dias' && (
               <p className="text-[0.875rem] text-roca">{t('Devuelves el')} {fechaLarga(fin)}</p>
             )}
 
@@ -190,7 +198,7 @@ export default function TablaDetallePage() {
             <dl className="mt-5 space-y-2 border-t border-linea pt-4 text-[0.9375rem]">
               <div className="flex justify-between"><dt>{t('Tabla')}</dt><dd className="tabular-nums">{precio(desglose.base)}</dd></div>
               {desglose.descuentoPct > 0 && (
-                <div className="flex justify-between font-semibold text-ok"><dt>{t('Descuento')} {desglose.descuentoPct}%</dt><dd className="tabular-nums">−{precio(desglose.descuento)}</dd></div>
+                <div className="flex justify-between font-semibold text-ok"><dt>{t('Descuento')} {pct(desglose.descuentoPct)}</dt><dd className="tabular-nums">−{precio(desglose.descuento)}</dd></div>
               )}
               {traje && <div className="flex justify-between"><dt>{t('Lycra')}</dt><dd className="tabular-nums">{precio(desglose.traje)}</dd></div>}
               {botines && <div className="flex justify-between"><dt>{t('Escarpines')}</dt><dd className="tabular-nums">{precio(desglose.botines)}</dd></div>}
@@ -205,6 +213,14 @@ export default function TablaDetallePage() {
 
             {traje && !talla && <p className="mt-4 text-[0.875rem] font-semibold text-aviso">{t('Elige la talla de la lycra para continuar.')}</p>}
 
+            <Link
+              to={`/reservar?${queryReserva.toString()}`}
+              aria-disabled={!puedeAgregar}
+              onClick={(e) => { if (!puedeAgregar) e.preventDefault(); }}
+              className={`${btnPrimario} mt-4 w-full ${!puedeAgregar ? 'cursor-not-allowed opacity-50' : ''}`}
+            >
+              {t('Reservar esta tabla')}
+            </Link>
             {agregado ? (
               <div className="aviso-entra mt-4 rounded-md bg-cochayuyo p-4 text-arena" role="status">
                 <p className="flex items-center gap-2 font-bold">
@@ -223,32 +239,24 @@ export default function TablaDetallePage() {
                   setResultado(agregarAlCarrito({ slug: tabla.slug, unidad: unidad.id, modo, dias: desglose.dias, inicio, traje, talla, botines }));
                   setAgregadoClave(clave);
                 }}
-                className={`${btnPrimario} mt-4 w-full`}
+                className={`${btnSecundario} mt-3 w-full`}
               >
                 {t('Agregar al carrito')}
               </button>
             )}
 
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4">
-              <Link
-                to={`/reservar?${queryReserva.toString()}`}
-                aria-disabled={!puedeAgregar}
-                onClick={(e) => { if (!puedeAgregar) e.preventDefault(); }}
-                className={`${btnTexto} ${!puedeAgregar ? 'pointer-events-none opacity-50' : ''}`}
-              >
-                {t('Reservar solo esta')}
-              </Link>
+            <div className="mt-2 text-center">
               <a href={enlaceWhatsApp(mensaje)} target="_blank" rel="noopener noreferrer" className={`${btnTexto} text-whatsapp`}>
                 <IconoWhatsApp size={20} /> {t('Preguntar por WhatsApp')}
               </a>
             </div>
-            <p className="mt-3 text-[0.8125rem] text-roca">{t('Se paga en el local.')}</p>
+            <p className="mt-1 text-center text-[0.8125rem] text-roca">{t('Se paga en el local.')}</p>
           </div>
         </aside>
 
         {/* Detalle */}
         <div className="min-w-0 lg:col-start-1">
-          <p className="max-w-xl border-l-4 border-sol pl-4 text-[1.0625rem] italic text-tinta">{t(tabla.sensacion)}</p>
+          <p className="max-w-xl font-display text-[1.25rem] font-extrabold leading-snug text-tinta">{t(tabla.sensacion)}</p>
 
           <h2 className="mt-10 font-display text-[1.5rem] font-extrabold">{t('Especificaciones')}</h2>
           <dl className="mt-4 grid grid-cols-1 border-t border-linea sm:grid-cols-2 sm:gap-x-8">

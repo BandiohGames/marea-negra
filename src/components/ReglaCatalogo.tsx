@@ -19,7 +19,7 @@ function marcas(u: Unidades) {
 // Las mismas columnas en el encabezado y en las filas. En el celular: nombre y largo, la tabla a todo
 // el ancho, y debajo la diferencia contigo y el precio.
 const COLUMNAS =
-  'grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 md:grid-cols-[10.5rem_minmax(0,1fr)_8.5rem_5.5rem] md:gap-x-5 lg:grid-cols-[15.75rem_minmax(0,1fr)_9rem_6rem_6.25rem]';
+  'grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 md:grid-cols-[10.5rem_minmax(0,1fr)_8.5rem_7rem] md:gap-x-5 lg:grid-cols-[15.75rem_minmax(0,1fr)_9rem_7rem_6.25rem]';
 
 function TablaAcostada({ tabla }: { tabla: Tabla }) {
   const { largoCm: L, anchoCm: W } = tabla;
@@ -51,7 +51,7 @@ function TablaAcostada({ tabla }: { tabla: Tabla }) {
 type Medida = { cm: number; contra: 'tu' | 'tabla' };
 
 function Fila({ tabla, medida, u }: { tabla: Tabla; medida: Medida; u: Unidades }) {
-  const { t, precio, locale } = useIdioma();
+  const { t, precio, num } = useIdioma();
   const dif = Math.round(tabla.largoCm - medida.cm);
   const [igual, mas, menos] = medida.contra === 'tu' ? ['Tu misma altura', '{n} cm más alta', '{n} cm más baja'] : ['El mismo largo', '{n} cm más larga', '{n} cm más corta'];
   const diferencia =
@@ -84,13 +84,16 @@ function Fila({ tabla, medida, u }: { tabla: Tabla; medida: Medida; u: Unidades 
         {precio(tabla.precioMedioDia)}
       </p>
       <p className="text-[0.875rem] leading-snug text-roca md:col-start-1 md:row-start-2">
-        {t(tabla.nivel)}, {tabla.litros.toLocaleString(locale)} {t('litros')}
+        {t(tabla.nivel)}, {num(tabla.litros)} {t('litros')}
         <span className="block">
           {n} {n === 1 ? t('diseño') : t('diseños')}
           {tabla.stock === 1 && <>, <span className="font-bold text-tinta">{t('Última unidad').toLowerCase()}</span></>}
         </span>
       </p>
-      <p className="text-right text-[0.8125rem] text-roca md:col-start-4 md:row-start-2 md:text-left">{t('medio día')}</p>
+      <p className="text-right text-[0.8125rem] text-roca md:col-start-4 md:row-start-2 md:text-left">
+        {t('medio día')}
+        <span className="block whitespace-nowrap tabular-nums">{precio(tabla.precioDia)} {t('por día')}</span>
+      </p>
       <span
         aria-hidden="true"
         className="hidden min-h-11 items-center justify-center self-center whitespace-nowrap rounded-md bg-tinta text-[0.9375rem] font-bold text-arena lg:col-start-5 lg:row-span-2 lg:row-start-1 lg:flex"

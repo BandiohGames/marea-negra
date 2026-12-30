@@ -38,7 +38,7 @@ export default function ConfirmacionPage() {
       <div className="mx-auto max-w-xl px-4 py-14 md:py-20">
         <div className="ticket [filter:drop-shadow(0_2px_1px_rgba(15,42,48,0.14))_drop-shadow(0_18px_20px_rgba(60,40,20,0.22))]">
           <div className="ticket-cuerpo-v rounded-t-md bg-[#fffaf2] p-6">
-            <p className="ancho-condensado text-[0.8125rem] font-bold uppercase tracking-[0.2em] text-roca">Quila Surf Club · {t('Comprobante')}</p>
+            <p className="ancho-condensado text-[0.875rem] font-bold text-roca">Quila Surf Club · {t('Comprobante')}</p>
             <h1 className="mt-3 font-display text-[1.75rem] font-extrabold leading-tight">{t('No encontramos esa reserva')}</h1>
             <p className="mt-2 text-roca">{t('Revisa el código (por ejemplo QS-ARR-7K3M9W) o vuelve a buscarlo.')}</p>
           </div>

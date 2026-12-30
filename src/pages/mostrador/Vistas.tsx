@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { AlertTriangle, CheckCircle2, Phone } from 'lucide-react';
 import { CATEGORIAS } from '../../data';
+import { Miniatura } from '../../components/Silueta';
 import { useIdioma } from '../../i18n/idioma';
 import { calcularArriendo } from '../../lib/precios';
 import { arriendoActivo, cambiarEstado, disponibilidad, MAX_DIAS, registrarEnPersona, type FormaPago } from '../../lib/mostrador';
@@ -23,11 +24,11 @@ const unidadDe = (r: ReservaPanel, unidades: UnidadPanel[]) => unidades.find((u)
 /** Tarjeta grande de una tabla física: foto, código, modelo y diseño. */
 export function FichaTabla({ u, children }: { u: UnidadPanel; children?: React.ReactNode }) {
   const { t, locale } = useIdioma();
-  const foto = u.tabla.unidades.find((x) => x.id === u.unidadId)?.fotoChica;
+  const unidad = u.tabla.unidades.find((x) => x.id === u.unidadId);
   return (
     <div className="flex gap-4 rounded-md border border-linea bg-white p-3">
       <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-md bg-arena">
-        {foto ? <img src={foto} alt="" className="h-full w-full object-cover" /> : <span className="text-[0.75rem] text-roca">{t('Sin foto')}</span>}
+        {unidad ? <Miniatura tabla={u.tabla} unidad={unidad} className="h-full w-full" /> : <span className="text-[0.75rem] text-roca">{t('Sin foto')}</span>}
       </div>
       <div className="min-w-0 flex-1">
         <p className="font-mono text-[1.125rem] font-black">{u.codigo}</p>

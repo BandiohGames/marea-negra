@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Expand, X } from 'lucide-react';
 import type { Tabla, Unidad } from '../data';
 import { useIdioma } from '../i18n/idioma';
-import { SiluetaHorizontal } from './Silueta';
+import { Miniatura, SiluetaHorizontal } from './Silueta';
 import { AnchoEstable } from './ui';
 import { useNombreTabla } from '../lib/estatura';
 
@@ -161,14 +161,10 @@ export function Galeria({ tabla, unidadId, libres, onElegir }: {
             return (
               <label
                 key={u.id}
-                className={`relative flex w-36 shrink-0 snap-start cursor-pointer flex-col overflow-hidden rounded-md border-2 bg-espuma transition-colors sm:w-auto has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 ${elegida ? 'border-tinta' : 'border-transparent hover:border-linea'} ${!libre ? 'opacity-70' : ''}`}
+                className={`relative flex w-36 shrink-0 snap-start cursor-pointer flex-col overflow-hidden rounded-md border-2 bg-espuma transition-colors sm:w-auto has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 ${elegida ? 'border-tinta' : 'border-transparent hover:border-linea'} `}
               >
                 <input type="radio" name="unidad" value={u.id} checked={elegida} onChange={() => onElegir(u.id)} className="sr-only" />
-                {u.fotoChica ? (
-                  <img src={u.fotoChica} alt="" loading="lazy" decoding="async" className={`h-32 w-full object-cover ${!libre ? 'grayscale' : ''}`} />
-                ) : (
-                  <span className="flex h-32 items-center px-2"><SiluetaHorizontal tabla={tabla} /></span>
-                )}
+                <Miniatura tabla={tabla} unidad={u} className={`h-36 w-full ${libre ? '' : 'opacity-50 grayscale'}`} />
                 <span className="px-3 pb-3 pt-1">
                   <span className="block text-[0.875rem] font-bold leading-tight">{t(u.nombre)}</span>
                   <span className={`ancho-condensado text-[0.8125rem] font-bold ${libre ? 'text-ok' : 'text-peligro'}`}>

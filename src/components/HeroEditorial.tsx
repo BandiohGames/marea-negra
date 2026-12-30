@@ -4,7 +4,7 @@ import { TABLAS } from '../data';
 import { useIdioma } from '../i18n/idioma';
 import { btnPrimario, Comparacion, ControlEstatura } from './ui';
 import { formatoLargo, nombreTabla, useEstatura, useUnidades } from '../lib/estatura';
-import { disenoDelRack, SiluetaVertical } from './Silueta';
+import { disenoDelRack, Miniatura, SiluetaVertical } from './Silueta';
 import { FondoPortada, GEOMETRIA } from './FondoPortada';
 
 const ORDENADAS = [...TABLAS].sort((a, b) => a.largoCm - b.largoCm);
@@ -41,7 +41,7 @@ function useEscala() {
 
 // Portada: el rack completo dibujado a escala, con una línea que marca la estatura del visitante.
 export function HeroEditorial() {
-  const { t, precio } = useIdioma();
+  const { t, num, precio } = useIdioma();
   const escala = useEscala();
   const [slug, setSlug] = useState('softboard-8-0');
   // La estatura es la misma en todo el sitio: la que elijas aquí la usan el catálogo y las fichas.
@@ -169,9 +169,7 @@ export function HeroEditorial() {
       <div className="relative z-10 px-4 pb-8 pt-2">
         <div className="mx-auto grid max-w-[70rem] gap-4 rounded-md bg-espuma/95 p-4 shadow-[0_8px_30px_rgba(15,42,48,0.12)] md:grid-cols-[1.3fr_1fr_auto] md:items-center md:p-5" aria-live="polite">
           <div className="flex items-center gap-4">
-            {disenoDelRack(tabla)?.fotoChica && (
-              <img key={tabla.slug} src={disenoDelRack(tabla).fotoChica} alt="" className="aviso-entra h-20 w-28 shrink-0 rounded-md bg-arena object-cover" />
-            )}
+            <Miniatura key={tabla.slug} tabla={tabla} unidad={disenoDelRack(tabla)} className="aviso-entra h-24 w-24 bg-arena" />
             <div>
               <p className="ancho-condensado text-[0.875rem] font-semibold text-roca">{t(tabla.categoria)}, {t(tabla.nivel).toLowerCase()}</p>
               <p className="font-display text-[1.5rem] font-extrabold leading-tight">{nombreTabla(tabla, u)}</p>
@@ -181,7 +179,7 @@ export function HeroEditorial() {
             </div>
           </div>
           <p className="text-[0.9375rem] text-tinta">
-            {u === 'metrico' ? `${tabla.largoCm} × ${tabla.anchoCm} cm` : tabla.largo}, {tabla.litros} L. <Comparacion tabla={tabla} className="font-semibold" />
+            {u === 'metrico' ? `${tabla.largoCm} × ${tabla.anchoCm} cm` : tabla.largo}, {num(tabla.litros)} L. <Comparacion tabla={tabla} className="font-semibold" />
             <br />
             {t('Desde')} <span className="font-semibold">{precio(tabla.precioMedioDia)}</span> {t('por medio día')}
           </p>

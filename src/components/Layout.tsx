@@ -788,13 +788,14 @@ function BarraCondiciones() {
   const { t, idioma, locale } = useIdioma();
   // Mismo pronóstico que la pizarra (Open-Meteo, guardado una hora); sin conexión, datos de ejemplo
   const hoy = usePronostico().dias[0];
+  const abierto = useAbiertoAhora();
   const m = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(hoy.olasM);
   const datos = [
     { id: 'ciudad', texto: t(NEGOCIO.ciudad) },
     { id: 'agua', texto: `${t('Agua')} ${hoy.aguaC} °C` },
     { id: 'lycra', texto: `${t('Lycra')} ${t(CONDICIONES.traje)}` },
     { id: 'swell', texto: `Swell ${cardinal(hoy.olasDir, idioma)} ${m} m · ${hoy.periodoS} s` },
-    { id: 'horario', texto: `${t('Abierto')} ${CONDICIONES.horario}` },
+    { id: 'horario', texto: abierto ? `${t('Abierto')} ${CONDICIONES.horario}` : t('Cerrado, abre a las {hora}').replace('{hora}', CONDICIONES.horario.split('–')[0].trim()) },
   ];
   const PRIORIDAD = ['lycra', 'swell', 'agua', 'ciudad']; // orden en que se esconden
   const fila = useRef<HTMLDivElement>(null);

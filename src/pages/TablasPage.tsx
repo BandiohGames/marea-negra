@@ -12,7 +12,7 @@ import { SlidersHorizontal } from 'lucide-react';
 const NIVELES: Nivel[] = ['Principiante', 'Intermedio', 'Avanzado'];
 
 // Franja amarilla: calcula los litros que te sirven y, con un botón, los deja puestos como filtro.
-function AsistenteLitros({ onAplicar }: { onAplicar: (min: number, max: number) => void }) {
+function AsistenteLitros({ abierto, alternar, onAplicar }: { abierto: boolean; alternar: () => void; onAplicar: (min: number, max: number) => void }) {
   const { t } = useIdioma();
   const u = useUnidades();
   // Lo escrito, en la unidad en que se escribió. Al cambiar de kg a lb (o al revés) se convierte.
@@ -35,23 +35,35 @@ function AsistenteLitros({ onAplicar }: { onAplicar: (min: number, max: number) 
   const pesoMostrado = `${Math.round(escrito)} ${u === 'imperial' ? 'lb' : 'kg'}`;
 
   return (
-    <div className="rounded-md bg-sol p-5">
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.1fr)_200px_190px_minmax(0,1.3fr)] lg:items-start">
-        <div>
-          {/* en el celular el título ya va en el botón que la despliega */}
-          <h2 className="hidden font-display text-[1.125rem] font-extrabold md:block">{t('¿Qué tabla me corresponde?')}</h2>
-          <p className="text-[0.875rem] text-tinta md:mt-1">
-            {t('Los litros (L) son el volumen de la tabla: más litros, más flota y más fácil es remar y pararse.')}
-          </p>
+    <div className="rounded-md bg-sol p-4 md:p-5">
+      <h2 className="font-display text-[1.125rem] font-extrabold">{t('¿Qué tabla me corresponde?')}</h2>
+      {/* Tres datos en una sola caja: estatura, peso y nivel. En el celular el peso y el nivel van
+          plegados; la estatura no, porque cada fila dice «más alta/baja que tú» */}
+      <div className="mt-3 grid gap-x-8 gap-y-3 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,0.8fr)] md:items-end">
+        <div className="min-w-0">
+          <p className="text-[0.875rem] font-semibold text-tinta">{t('Cada tabla se compara contigo')}</p>
+          <ControlEstatura className="mt-1 md:min-h-12 [&>label]:text-tinta" />
         </div>
-        <div>
+        <button
+          type="button"
+          aria-expanded={abierto}
+          aria-controls="asistente-peso asistente-nivel"
+          onClick={alternar}
+          className="flex min-h-11 items-center justify-between gap-3 border-t border-tinta/20 pt-2 text-left text-[0.9375rem] font-bold text-tinta md:hidden"
+        >
+          {t('Según tu peso y tu nivel')}
+          <svg aria-hidden="true" viewBox="0 0 12 12" className={`h-3.5 w-3.5 shrink-0 transition-transform ${abierto ? 'rotate-180' : ''}`}>
+            <path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </button>
+        <div id="asistente-peso" className={`min-w-0 md:block ${abierto ? '' : 'hidden'}`}>
           <label htmlFor="kg" className="block text-[0.875rem] font-semibold text-tinta">{t('Peso')}</label>
-          <div className="mt-2 flex items-center gap-2">
+          <div className="mt-1 flex items-center gap-2">
             <input
               id="kg"
               type="number"
               inputMode="numeric"
-              className={`${campo} mt-0 min-w-0`}
+              className={`${campo.replace('mt-2 ', '')} min-w-0`}
               value={texto}
               onChange={(e) => setTexto(e.target.value)}
               placeholder={u === 'imperial' ? t('Ej. 165') : t('Ej. 75')}
@@ -59,40 +71,40 @@ function AsistenteLitros({ onAplicar }: { onAplicar: (min: number, max: number) 
             <SelectorUnidades metrico="kg" imperial="lb" />
           </div>
         </div>
-        <div>
+        <div id="asistente-nivel" className={`min-w-0 md:block ${abierto ? '' : 'hidden'}`}>
           <label htmlFor="nivel-kg" className="block text-[0.875rem] font-semibold text-tinta">{t('Tu nivel')}</label>
-          <select id="nivel-kg" className={campo} value={nivel} onChange={(e) => setNivel(e.target.value as typeof nivel)}>
+          <select id="nivel-kg" className={campo.replace('mt-2', 'mt-1')} value={nivel} onChange={(e) => setNivel(e.target.value as typeof nivel)}>
             {NIVELES.map((n) => <option key={n} value={n}>{t(n)}</option>)}
           </select>
         </div>
-        <div className="flex min-h-12 flex-col justify-end gap-2 lg:self-end" aria-live="polite">
-          {rango ? (
-            <>
-              <p className="text-[0.9375rem] font-semibold leading-snug text-tinta">
-                {t('Para {kg} kg en nivel {nivel} recomendamos entre {min} L y {max} L.')
-                  .replace('{kg} kg', pesoMostrado)
-                  .replace('{nivel}', t(nivel).toLowerCase())
-                  .replace('{min}', String(rango.min))
-                  .replace('{max}', String(rango.max))}
-              </p>
-              <button
-                type="button"
-                onClick={() => onAplicar(rango.min, rango.max)}
-                className="inline-flex min-h-11 w-fit items-center rounded-md bg-tinta px-5 text-[0.9375rem] font-bold text-arena hover:bg-tinta/85"
-              >
-                {t('Ver las que me sirven')}
-              </button>
-            </>
-          ) : (
-            <p className="text-[0.9375rem] text-tinta">
-              {!texto
-                ? t('Escribe tu peso y te mostramos las tablas que te sirven.')
-                : u === 'imperial'
-                  ? t('Ingresa un peso entre 77 y 330 lb.')
-                  : t('Ingresa un peso entre 35 y 150 kg.')}
+      </div>
+      <div className={`mt-3 min-h-11 flex-wrap items-center justify-between gap-x-6 gap-y-2 text-[0.9375rem] text-tinta md:flex ${abierto ? 'flex' : 'hidden'}`} aria-live="polite">
+        {rango ? (
+          <>
+            <p className="font-semibold leading-snug">
+              {t('Para {kg} kg en nivel {nivel} recomendamos entre {min} L y {max} L.')
+                .replace('{kg} kg', pesoMostrado)
+                .replace('{nivel}', t(nivel).toLowerCase())
+                .replace('{min}', String(rango.min))
+                .replace('{max}', String(rango.max))}
             </p>
-          )}
-        </div>
+            <button
+              type="button"
+              onClick={() => onAplicar(rango.min, rango.max)}
+              className="inline-flex min-h-11 items-center rounded-md bg-tinta px-5 font-bold text-arena hover:bg-tinta/85"
+            >
+              {t('Ver las que me sirven')}
+            </button>
+          </>
+        ) : (
+          <p>
+            {!texto
+              ? `${t('Escribe tu peso y te mostramos las tablas que te sirven.')} ${t('Los litros (L) son el volumen de la tabla: más litros, más flota y más fácil es remar y pararse.')}`
+              : u === 'imperial'
+                ? t('Ingresa un peso entre 77 y 330 lb.')
+                : t('Ingresa un peso entre 35 y 150 kg.')}
+          </p>
+        )}
       </div>
     </div>
   );
@@ -173,18 +185,19 @@ export default function TablasPage() {
   return (
     <>
       {/* Encabezado: todo el quiver de pie, a escala (en vez de una foto difuminada) */}
-      <div className="relative mx-auto max-w-6xl px-4 pb-10 pt-8 md:pb-16">
+      <div className="relative mx-auto max-w-6xl px-4 pb-10 pt-6 md:pb-16 md:pt-8">
       <div className="grid gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:items-end">
         <div>
           <Titulo as="h1">{t('Elige tu tabla')}</Titulo>
           <p className="mt-3 max-w-2xl text-roca">{t('Medidas en centímetros, con su equivalente en pies y pulgadas.')}</p>
         </div>
-        <QuiverDePie />
+        {/* En el celular no va: la lista de abajo ya las muestra a escala y así se llega antes */}
+        <div className="hidden min-w-0 md:block"><QuiverDePie /></div>
       </div>
 
       {/* Celular: barra de categorías pegada bajo el menú mientras se baja por las tablas (se cambia de
           categoría sin volver arriba), con el botón de filtros y cuántos hay activos */}
-      <div className="sticky top-[4.25rem] z-20 [@media(max-height:500px)]:static -mx-4 mt-6 flex items-center gap-2 border-b border-linea bg-arena px-4 py-2 md:hidden">
+      <div className="sticky top-[4.25rem] z-20 [@media(max-height:500px)]:static -mx-4 mt-4 flex items-center gap-2 border-b border-linea bg-arena px-4 py-2 md:hidden">
         {categorias('min-w-0 flex-1', 'categorias')}
         <button
           type="button"
@@ -207,9 +220,21 @@ export default function TablasPage() {
 
       {/* Filtros: categoría como botones; búsqueda, nivel, volumen y tu estatura. En el celular el panel
           solo se abre con el botón de la barra (las categorías ya van en ella) */}
-      <div id="panel-filtros" className={`mt-4 scroll-mt-36 rounded-md bg-espuma p-4 md:mt-8 md:block md:p-5 ${masFiltros ? '' : 'hidden'}`}>
-        <div className="hidden md:block">{categorias('', undefined)}</div>
-        <div id="filtros-detalle" className="grid gap-4 sm:grid-cols-2 md:mt-4 lg:grid-cols-[minmax(0,1fr)_160px_230px_minmax(0,1.3fr)] lg:items-start">
+      <div id="panel-filtros" className={`mt-4 scroll-mt-36 rounded-md bg-espuma p-4 md:mt-8 md:block md:p-4 ${masFiltros ? '' : 'hidden'}`}>
+        <div className="hidden items-center gap-3 md:flex">
+          {categorias('min-w-0 flex-1 !pb-0', undefined)}
+          <button
+            type="button"
+            aria-expanded={masFiltros}
+            aria-controls="filtros-detalle"
+            onClick={() => setMasFiltros((v) => !v)}
+            className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-md px-3 text-[0.9375rem] font-bold text-tinta hover:bg-arena"
+          >
+            <SlidersHorizontal size={18} strokeWidth={2.2} aria-hidden="true" />
+            {masFiltros ? t('Menos filtros') : t('Más filtros')}{activosDetalle > 0 ? ` (${activosDetalle})` : ''}
+          </button>
+        </div>
+        <div id="filtros-detalle" className={`grid gap-4 sm:grid-cols-2 md:mt-4 md:grid-cols-3 ${masFiltros ? '' : 'md:hidden'}`}>
           <div>
             <label htmlFor="buscar" className="block text-[0.875rem] font-semibold text-roca">{t('Buscar')}</label>
             <input id="buscar" type="search" className={campo} value={q} onChange={(e) => fijar('q', e.target.value)} placeholder={t('Ej. fish')} />
@@ -229,44 +254,15 @@ export default function TablasPage() {
               <input type="number" inputMode="numeric" min={0} aria-label={t('Hasta (L)')} placeholder={t('hasta')} className={`${campo} mt-0 px-3`} value={lmax} onChange={(e) => fijar('lmax', e.target.value)} />
             </div>
           </div>
-          {/* en el celular va fuera del panel (abajo), siempre a la vista */}
-          <div className="hidden min-w-0 md:block">
-            <p className="text-[0.875rem] font-semibold text-roca">{t('Cada tabla se compara contigo')}</p>
-            <ControlEstatura className="mt-2" />
-          </div>
         </div>
-      </div>
-
-      {/* Celular: la estatura no se pliega con los filtros, porque cada fila dice «más alta/baja que
-          tú» y sin la barra a la vista no se entiende contra qué se compara */}
-      <div className="mt-4 rounded-md bg-espuma p-4 md:hidden">
-        <p className="text-[0.875rem] font-semibold text-roca">{t('Cada tabla se compara contigo')}</p>
-        <ControlEstatura className="mt-2" />
       </div>
 
       <div className="mt-4">
-        <button
-          type="button"
-          aria-expanded={asistente}
-          aria-controls="asistente-litros"
-          onClick={() => setAsistente((v) => !v)}
-          className="flex min-h-12 w-full items-center justify-between gap-3 rounded-md bg-sol px-4 text-left text-tinta md:hidden"
-        >
-          <span>
-            <span className="block font-display text-[1rem] font-extrabold">{t('¿Qué tabla me corresponde?')}</span>
-            <span className="block text-[0.8125rem] font-semibold">{t('Según tu peso y tu nivel')}</span>
-          </span>
-          <svg aria-hidden="true" viewBox="0 0 12 12" className={`h-3.5 w-3.5 shrink-0 transition-transform ${asistente ? 'rotate-180' : ''}`}>
-            <path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </button>
-        <div id="asistente-litros" className={asistente ? 'mt-2 md:mt-0' : 'hidden md:block'}>
-          <AsistenteLitros onAplicar={aplicarRecomendacion} />
-        </div>
+        <AsistenteLitros abierto={asistente} alternar={() => setAsistente((v) => !v)} onAplicar={aplicarRecomendacion} />
       </div>
 
-      <div id="resultados" className="mt-10 scroll-mt-32">
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+      <div id="resultados" className="mt-6 md:mt-10 scroll-mt-32">
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-3 md:mb-6">
           <p className="text-[0.9375rem] text-roca" aria-live="polite">
             {tablas.length} {tablas.length === 1 ? t('modelo') : t('modelos')}
             {(lmin || lmax) && (

@@ -54,6 +54,10 @@ export interface ContextoIdioma {
   cambiar: (nuevo: Idioma) => void;
   cambiarMoneda: (nueva: Moneda) => void;
   t: (texto: string) => string;
+  /** Un número con la coma o el punto del idioma: 33,5 en español y portugués, 33.5 en inglés. */
+  num: (n: number) => string;
+  /** Un porcentaje como se escribe en cada idioma: «10 %» en español, «10%» en los otros dos. */
+  pct: (n: number) => string;
   /** Precio base en BRL (reales), mostrado en la moneda elegida. */
   precio: (montoBrl: number) => string;
   /** Igual que precio, pero compacto para cifras grandes ("$14,3 M"): para tarjetas de indicadores. */
@@ -125,7 +129,10 @@ export function ProveedorIdioma({ children }: { children: ReactNode }) {
       if (moneda === 'USD') return `US$ ${n}`;
       return idioma === 'es' ? `$${n}` : `$${n} CLP`;
     };
-    return { idioma, moneda, locale: LOCALES[idioma], cambiar, cambiarMoneda, t, precio, precioCompacto };
+    const decimal = new Intl.NumberFormat(LOCALES[idioma], { maximumFractionDigits: 1 });
+    const num = (n: number) => decimal.format(n);
+    const pct = (n: number) => (idioma === 'es' ? `${num(n)}\u00a0%` : `${num(n)}%`);
+    return { idioma, moneda, locale: LOCALES[idioma], cambiar, cambiarMoneda, t, num, pct, precio, precioCompacto };
   }, [idioma, moneda, cambiar, cambiarMoneda]);
 
   return <Contexto.Provider value={valor}>{children}</Contexto.Provider>;

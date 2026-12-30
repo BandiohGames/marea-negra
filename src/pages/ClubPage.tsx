@@ -21,7 +21,7 @@ const promedioDia = (ids: string[]) => {
 };
 
 export default function ClubPage() {
-  const { t, precio } = useIdioma();
+  const { t, precio, pct } = useIdioma();
   const cuenta = useCuenta();
   const navigate = useNavigate();
   const [anual, setAnual] = useState(true);
@@ -48,7 +48,7 @@ export default function ClubPage() {
     ['Reserva con anticipación de', t('{n} días').replace('{n}', '3'), t('{n} días').replace('{n}', '7')],
     ['Días seguidos por reserva', '2', '4'],
     ['Cambios de tabla', t('Sin límite'), t('Sin límite')],
-    ['Descuento en clases', '15 %', '25 %'],
+    ['Descuento en clases', pct(15), pct(25)],
     ['Lycra incluida', false, true],
     ['Olas al doble en cada reserva', true, true],
   ];
@@ -74,7 +74,7 @@ export default function ClubPage() {
                 className={`min-h-11 rounded px-5 text-[0.9375rem] font-bold transition-colors ${anual === v ? 'bg-[#fff4e0] text-tinta' : 'text-[#fff4e0]'}`}
               >
                 {t(texto as string)}
-                {v === true && <span className="ml-2 tabular-nums">−16 %</span>}
+                {v === true && <span className="ml-2 tabular-nums">−{pct(16)}</span>}
               </button>
             ))}
           </div>
@@ -279,7 +279,7 @@ export default function ClubPage() {
               ['Cuidado de la tabla', 'Los golpes normales del uso están cubiertos. Los daños grandes se conversan, como en cualquier arriendo.'],
               ['Sin sorpresas', 'Mes a mes, cancelas cuando quieras. El plan anual tiene mejor precio y se paga de una vez.'],
             ].map(([titulo, texto]) => (
-              <li key={titulo} className="border-l-4 border-sol pl-4">
+              <li key={titulo}>
                 <p className="font-bold">{t(titulo)}</p>
                 <p className="text-[0.9375rem] text-[#fff4e0]">{t(texto)}</p>
               </li>
